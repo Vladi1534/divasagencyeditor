@@ -51,7 +51,7 @@ index 0000000..a6aa15d
 +
 +Usa `DIVAS_TEST_BROWSER` para indicar un Chromium instalado. Para comprobar el paquete servido: `node scripts/build-static.mjs` y `npm --prefix tests run test:delivery`.
 diff --git a/index.html b/index.html
-index 1d83031..1f35a72 100644
+index 1d83031..98194fc 100644
 --- a/index.html
 +++ b/index.html
 @@ -936,0 +937,5 @@ html[data-theme="dark"] #selectionStrip .selection-delete{color:var(--danger)}
@@ -76,7 +76,7 @@ index 1d83031..1f35a72 100644
 +    <button class="wide template-insert-entry" data-action="templateInsertCatalog"><strong>＋ Insertar plantilla</strong><small>Añade un diseño de la agencia o solo sus textos, sin borrar tu flyer.</small></button>
 @@ -4301,0 +4316,8 @@ function closeLayerMenu(){
 +function canvasTemplateActionsHTML(){
-+  return `<div class="canvas-template-actions"><button data-action="templateInsertCatalog">＋ Insertar plantilla en este flyer</button>${isAdmin()?'<button data-action="templateCurrent">Guardar diseño completo en la agencia</button>':''}</div>`;
++  return `<div class="canvas-template-actions">${isAdmin()?'<button data-action="templateCurrent">Guardar diseño completo en la agencia</button>':''}<button data-action="templateInsertCatalog">＋ Insertar plantilla en este flyer</button></div>`;
 +}
 +function placeLayerMenu(x,y){
 +  const menu=$('layerMenu');dismissHint();menu.hidden=false;const r=menu.getBoundingClientRect();
@@ -90,10 +90,10 @@ index 1d83031..1f35a72 100644
 +  finishBrush();if(!selectedLayers().some(p=>p.id===id))selectLayer(id);S.drag=null;
 @@ -4308 +4332 @@ function openLayerMenu(id,x,y){
 -    menu.innerHTML=`<div class="layer-menu-head"><strong>${esc(selectionLabel())}</strong><button data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>${selectionActionsHTML()}<button class="wide" data-action="selectionProperties">Alinear y ajustar</button>${agencyAddHTML()}`;
-+    menu.innerHTML=`<div class="layer-menu-head"><strong>${esc(selectionLabel())}</strong><button data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>${selectionActionsHTML()}<button class="wide" data-action="selectionProperties">Alinear y ajustar</button>${agencyAddHTML()}${canvasTemplateActionsHTML()}`;
-@@ -4318 +4342 @@ function openLayerMenu(id,x,y){
--    <button class="danger" data-action="delete" ${p.bloqueado?"disabled":""}>Eliminar</button><button data-action="multiSelect">Seleccionar varias</button></div>${agencyAddHTML()}`;
-+    <button class="danger" data-action="delete" ${p.bloqueado?"disabled":""}>Eliminar</button><button data-action="multiSelect">Seleccionar varias</button></div>${agencyAddHTML()}${canvasTemplateActionsHTML()}`;
++    menu.innerHTML=`<div class="layer-menu-head"><strong>${esc(selectionLabel())}</strong><button data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>${canvasTemplateActionsHTML()}${selectionActionsHTML()}<button class="wide" data-action="selectionProperties">Alinear y ajustar</button>${agencyAddHTML()}`;
+@@ -4313 +4337 @@ function openLayerMenu(id,x,y){
+-  menu.innerHTML=`<div class="layer-menu-head"><strong>${esc(p.nombre)}</strong><button class="quiet" data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>
++  menu.innerHTML=`<div class="layer-menu-head"><strong>${esc(p.nombre)}</strong><button class="quiet" data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>${canvasTemplateActionsHTML()}
 @@ -4602,0 +4627,9 @@ function cancelPressTimer(){clearTimeout(pressTimer);pressTimer=null;}
 +function armCanvasPress(event){
 +  cancelPressTimer();if(!['touch','pen'].includes(event.pointerType)||S.tool!=='mover')return;
@@ -155,6 +155,9 @@ index 1d83031..1f35a72 100644
 +  T.queue=files;T.intent=intent;T.epoch=A.epoch;T.edit=null;T.insert=null;await nextImport();
 @@ -7546,0 +7587 @@ function renderImport(){
 +  const inserting=!!T.insert&&existing;$('importDialog').classList.toggle('template-inserting',inserting);$('templateInsertSettings').hidden=!inserting;$('importInsert').hidden=!inserting;
+@@ -7551 +7592 @@ function renderImport(){
+-  $('importReport').insertAdjacentHTML('beforeend',fontArchiveReport(r));
++  if(!inserting)$('importReport').insertAdjacentHTML('beforeend',fontArchiveReport(r));
 @@ -7557,0 +7599,5 @@ function renderImport(){
 +  if(inserting){
 +    for(const id of ['importSettings','importOpen','importPublish','templateSave','templateDelete'])$(id).hidden=true;
@@ -275,10 +278,10 @@ index cce79b2..01abfdd 100644
 +    "test:templates:v46": "node templates-v46.cjs"
 diff --git a/tests/templates-v46.cjs b/tests/templates-v46.cjs
 new file mode 100644
-index 0000000..3c65aaf
+index 0000000..919a2a1
 --- /dev/null
 +++ b/tests/templates-v46.cjs
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,86 @@
 +'use strict';
 +// Real editor code with a local Supabase stub; never writes to agency accounts/storage.
 +const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
@@ -308,7 +311,8 @@ index 0000000..3c65aaf
 +async function closeReview(p){await p.locator('#importDialog [data-action=closeDialog]').click();await p.waitForFunction(()=>!document.querySelector('#importDialog').open);}
 +async function openInsert(p){await p.evaluate(()=>{e.selectLayer(null);e.setTab('logos');});await p.locator('#panelBody [data-action=templateInsertCatalog]').click();await p.locator('#templateGrid [data-id=template]').click();await p.locator('#templateInsertSettings').waitFor({state:'visible'});await ready(p);}
 +async function state(p){return p.evaluate(()=>({doc:structuredClone(e.S.doc),project:e.P.current.id,undo:e.S.undo.length}));}
-+async function touch(p,points,type='touchStart'){const c=await p.context().newCDPSession(p);await c.send('Input.dispatchTouchEvent',{type,touchPoints:points});await c.detach();}
++const touchSessions=new WeakMap();
++async function touch(p,points,type='touchStart'){let c=touchSessions.get(p);if(!c){c=await p.context().newCDPSession(p);touchSessions.set(p,c);}await c.send('Input.dispatchTouchEvent',{type,touchPoints:points});}
 +(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:process.env.DIVAS_TEST_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});const errors=[];let activePage;
 +try{for(const width of [1440,390]){
 + const p=await browser.newPage({viewport:{width,height:width===390?844:960},isMobile:width===390,hasTouch:width===390,deviceScaleFactor:1});activePage=p;p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.stack));await p.route('https://**/*',r=>r.abort());await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});await p.addScriptTag({content:fs.readFileSync(path.join(__dirname,'mock-documents.js'),'utf8')});await p.evaluate(data=>installMock(data),{logo:png,background:png});
