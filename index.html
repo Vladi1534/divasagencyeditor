@@ -934,6 +934,11 @@ html[data-theme="dark"] #selectionStrip .selection-delete{color:var(--danger)}
 .import-compare img{display:block;max-height:360px;object-fit:contain;width:100%;padding:8px}.import-compare figcaption{padding:8px 12px;font-size:12px;text-align:center;color:var(--muted)}
 .import-summary{font-size:14px;line-height:1.6}.import-settings{border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}.import-settings legend{font-weight:650;padding:0 6px}
 #importReport ul{padding-left:20px;font-size:13px;line-height:1.5}.import-actions{display:flex;flex-wrap:wrap;gap:8px}.import-actions button{flex:1 1 155px}.admin-tabs{flex-wrap:wrap}
+.template-insert-entry{display:grid;gap:4px;text-align:left;margin:10px 0 16px;padding:14px}.template-insert-entry small{font-weight:400;color:var(--muted)}
+.canvas-template-actions{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.canvas-template-actions button{white-space:normal;min-height:44px}
+.insert-modes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.insert-modes button{flex:1;min-height:44px;font-size:14px}.insert-modes button[aria-pressed=true]{border-color:var(--pink);background:var(--panel2)}
+.insert-layer-list{display:grid;gap:6px;max-height:240px;overflow:auto;overscroll-behavior:contain}.insert-layer-row{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.insert-layer-row:has(input:checked){border-color:var(--pink)}.insert-layer-row input{width:20px;height:20px;flex:none}.insert-layer-thumb{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:8px;background:var(--bg);overflow:hidden}.insert-layer-thumb img{width:100%;height:100%;object-fit:contain}.insert-layer-copy{display:grid;min-width:0;gap:3px}.insert-layer-copy strong{font-size:14px;overflow-wrap:anywhere}.insert-layer-copy small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+#importDialog.template-inserting .import-compare img{max-height:180px}#importDialog.template-inserting #importReport>.help{display:none}#importDialog.template-inserting .import-settings{margin:10px 0}#importDialog.template-inserting .import-actions{position:sticky;bottom:0;background:var(--panel)}
 body.is-processing #importDialog .dialog-head button,body.is-processing #templatesDialog .dialog-head button{pointer-events:none;opacity:.4}
 @media(max-width:600px){#importDialog,#templatesDialog{max-height:calc(100dvh - 16px);margin:auto}.import-compare{grid-template-columns:1fr 1fr;gap:8px}.import-compare figure:only-child{grid-column:1/-1}.import-compare img{max-height:270px;padding:4px}.import-settings{padding:12px}.import-settings .grid2{grid-template-columns:1fr}.import-actions button{font-size:13px;min-height:44px;padding:8px 12px}.template-admin button{flex:1 1 155px}#templateGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#templateGrid strong{overflow-wrap:anywhere}.template-card .resource-thumb{min-height:110px}}
 
@@ -1753,10 +1758,18 @@ html[data-theme=dark] #teamMenuEntry{background:var(--ux-soft);border-color:var(
   <div class="dialog-head"><div><h2 id="importTitle">Revisa tu diseño</h2><p class="help">El archivo original no se modifica.</p></div><button data-action="closeDialog" aria-label="Cerrar importación">×</button></div>
   <div class="dialog-body">
     <div id="importCompare" class="import-compare"></div><div id="importReport"></div>
+    <fieldset id="templateInsertSettings" class="import-settings" hidden><legend>¿Qué añadimos a tu flyer?</legend>
+      <p class="help">Tu diseño actual se conserva. Todo lo que añadas será una copia editable.</p>
+      <div class="insert-modes" role="group" aria-label="Contenido de la plantilla"><button type="button" data-action="templateInsertMode" data-value="all">Toda la plantilla</button><button type="button" data-action="templateInsertMode" data-value="text">Solo textos</button><button type="button" data-action="templateInsertMode" data-value="custom">Elegir elementos</button></div>
+      <div id="templateInsertLayers" class="insert-layer-list" hidden></div>
+      <label class="check"><input id="templateInsertBackground" type="checkbox">También añadir el fondo como imagen</label>
+      <p class="help">El fondo original de tu flyer no se reemplaza. El fondo añadido puede taparlo; puedes moverlo o eliminarlo.</p>
+      <p id="templateInsertSummary" class="help" role="status" aria-live="polite"></p>
+    </fieldset>
     <fieldset id="importSettings" class="import-settings" hidden><legend>Plantilla de la agencia</legend><div class="grid2"><div class="field"><label for="importName">Nombre</label><input id="importName" maxlength="80" required></div><div class="field"><label for="importCollection">Colección</label><select id="importCollection"></select></div></div><label class="check"><input id="importPublished" type="checkbox" checked>Publicar para las cuentas aprobadas</label><p class="help">Desmárcalo para guardar un borrador. La colección también debe estar publicada y dentro de sus fechas.</p></fieldset>
     <p id="importStatus" class="cloud-status" role="status" aria-live="polite"></p>
   </div>
-  <div id="importActions" class="dialog-footer import-actions" hidden><button id="importOpen" class="primary" data-action="importOpen">Abrir como proyecto</button><button id="importPublish" data-action="importPublish" hidden>Guardar en plantillas</button><button id="templateSave" data-action="templateSave" hidden>Guardar cambios</button><button id="templateDelete" class="danger" data-action="templateDelete" hidden>Eliminar plantilla</button><button id="importNext" data-action="importSkip" hidden>Siguiente archivo</button></div>
+  <div id="importActions" class="dialog-footer import-actions" hidden><button id="importInsert" class="primary" data-action="importInsert" hidden>Añadir al flyer actual</button><button id="importOpen" class="primary" data-action="importOpen">Abrir como proyecto</button><button id="importPublish" data-action="importPublish" hidden>Guardar en plantillas</button><button id="templateSave" data-action="templateSave" hidden>Guardar cambios</button><button id="templateDelete" class="danger" data-action="templateDelete" hidden>Eliminar plantilla</button><button id="importNext" data-action="importSkip" hidden>Siguiente archivo</button></div>
 </dialog>
 
 <input id="resourceFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
@@ -3984,6 +3997,7 @@ function simpleTextsHTML(){
 function simpleLogosHTML(){
   const list=S.doc.capas.filter(p=>p.tipo==="imagen"&&!p.oculto&&p.rol!=="fondo");
   return `<h3 class="section-title">Imágenes de este diseño</h3>
+    <button class="wide template-insert-entry" data-action="templateInsertCatalog"><strong>＋ Insertar plantilla</strong><small>Añade un diseño de la agencia o solo sus textos, sin borrar tu flyer.</small></button>
     <p class="help">Elige una imagen de la plantilla o sube tu archivo original.</p>`+
     list.map(p=>`<div class="asset-row ${S.selected===p.id?"selected":""}">
       ${p.src?`<img class="asset-thumb" src="${p.src}" alt="">`:`<div class="asset-empty">LOGO</div>`}
@@ -4299,13 +4313,23 @@ $("viewport").addEventListener("scroll",positionSelectionToolbar,{passive:true})
 function closeLayerMenu(){
   $("layerMenu").hidden=true;
 }
+function canvasTemplateActionsHTML(){
+  return `<div class="canvas-template-actions"><button data-action="templateInsertCatalog">＋ Insertar plantilla en este flyer</button>${isAdmin()?'<button data-action="templateCurrent">Guardar diseño completo en la agencia</button>':''}</div>`;
+}
+function placeLayerMenu(x,y){
+  const menu=$('layerMenu');dismissHint();menu.hidden=false;const r=menu.getBoundingClientRect();
+  menu.style.left=clamp(x-r.width/2,12,Math.max(12,innerWidth-r.width-12))+'px';menu.style.top=clamp(y+8,12,Math.max(12,innerHeight-r.height-12))+'px';
+  menu.querySelector('button')?.focus({preventScroll:true});
+}
 function openLayerMenu(id,x,y){
-  if(!id)return;finishBrush();if(!selectedLayers().some(p=>p.id===id))selectLayer(id);S.drag=null;
+  if(S.busy||!S.opened)return;
+  if(!id){finishBrush();S.drag=null;selectLayer(null);$('layerMenu').innerHTML=`<div class="layer-menu-head"><strong>Tu diseño completo</strong><button data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>${canvasTemplateActionsHTML()}`;placeLayerMenu(x,y);return;}
+  finishBrush();if(!selectedLayers().some(p=>p.id===id))selectLayer(id);S.drag=null;
   const p=selectedLayer();if(!p)return;
   updateSelectionUI();draw();
   const menu=$("layerMenu"),i=S.doc.capas.indexOf(p);
   if(selectedLayers().length>1){
-    menu.innerHTML=`<div class="layer-menu-head"><strong>${esc(selectionLabel())}</strong><button data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>${selectionActionsHTML()}<button class="wide" data-action="selectionProperties">Alinear y ajustar</button>${agencyAddHTML()}`;
+    menu.innerHTML=`<div class="layer-menu-head"><strong>${esc(selectionLabel())}</strong><button data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>${selectionActionsHTML()}<button class="wide" data-action="selectionProperties">Alinear y ajustar</button>${agencyAddHTML()}${canvasTemplateActionsHTML()}`;
     dismissHint();menu.hidden=false;const r=menu.getBoundingClientRect();
     menu.style.left=clamp(x-r.width/2,12,window.innerWidth-r.width-12)+"px";menu.style.top=clamp(y+8,12,window.innerHeight-r.height-12)+"px";
     menu.querySelector('button')?.focus({preventScroll:true});return;
@@ -4315,7 +4339,7 @@ function openLayerMenu(id,x,y){
     <div class="grid2"><button data-action="lock" data-id="${esc(p.id)}">${p.bloqueado?"🔓 Desbloquear":"🔒 Bloquear"}</button><button data-action="visible" data-id="${esc(p.id)}">${p.oculto?"◉ Mostrar":"○ Ocultar"}</button>
     <button data-action="duplicate">Duplicar</button><button data-action="select" data-id="${esc(p.id)}">Editar</button>
     <button data-action="up" ${p.bloqueado||i===S.doc.capas.length-1?"disabled":""}>Traer adelante</button><button data-action="down" ${p.bloqueado||i===0?"disabled":""}>Enviar atrás</button>
-    <button class="danger" data-action="delete" ${p.bloqueado?"disabled":""}>Eliminar</button><button data-action="multiSelect">Seleccionar varias</button></div>${agencyAddHTML()}`;
+    <button class="danger" data-action="delete" ${p.bloqueado?"disabled":""}>Eliminar</button><button data-action="multiSelect">Seleccionar varias</button></div>${agencyAddHTML()}${canvasTemplateActionsHTML()}`;
   dismissHint();menu.hidden=false;
   const r=menu.getBoundingClientRect();
   menu.style.left=clamp(x-r.width/2,12,window.innerWidth-r.width-12)+"px";
@@ -4600,6 +4624,15 @@ function hitStack(q){
 const touchPointers=new Map();
 let canvasGesture=null,canvasPress=null,pressTimer=null,lastTap=null,suppressClickUntil=0;
 function cancelPressTimer(){clearTimeout(pressTimer);pressTimer=null;}
+function armCanvasPress(event){
+  cancelPressTimer();if(!['touch','pen'].includes(event.pointerType)||S.tool!=='mover')return;
+  const press=canvasPress,doc=S.doc;
+  pressTimer=setTimeout(()=>{
+    if(canvasPress!==press||!press||press.moved||press.handled||press.handle||canvasGesture||touchPointers.size>1||S.busy||S.doc!==doc)return;
+    press.handled=true;S.drag=null;MOB.defer=false;lastTap=null;
+    openLayerMenu(press.id,press.x,press.y);
+  },650);
+}
 function snapPosition(p,event){
   S.snapX=S.snapY=false;S.guides={x:null,y:null};
   if(event.altKey)return;
@@ -4663,14 +4696,14 @@ function canvasPointerDown(event){
   }
   const stack=event.pointerType==="touch"?touchHitStack(q):hitStack(q);
   const found=event.altKey&&stack.length?stack[(stack.findIndex(x=>x.id===S.selected)+1)%stack.length]:stack[0];
-  if(!found){selectLayer(null);canvasPress={id:null,pointerId:event.pointerId,x:event.clientX,y:event.clientY,moved:false,handled:false};canvas.setPointerCapture(event.pointerId);return;}
+  if(!found){selectLayer(null);canvasPress={id:null,pointerId:event.pointerId,x:event.clientX,y:event.clientY,moved:false,handled:false};canvas.setPointerCapture(event.pointerId);armCanvasPress(event);return;}
   if(!selectedLayers().some(p=>p.id===found.id))selectLayer(found.id);
   const targetFrame=selectionFrame();
   if(selectedLayers().length===1&&found.tipo==="tabla"){S.cell=tableCellAt(found,q);renderPanel();draw();}
   canvasPress={id:found.id,pointerId:event.pointerId,x:event.clientX,y:event.clientY,moved:false,handled:false};
   if(!targetFrame.bloqueado)S.drag={kind:"move",id:targetFrame.id,dx:q.x-targetFrame.x,dy:q.y-targetFrame.y,start:copy(targetFrame),members:targetFrame.multiple?selectedLayers().map(copy):null,frame:targetFrame.multiple?copy(targetFrame):null,saved:false};
   canvas.setPointerCapture(event.pointerId);
-
+  armCanvasPress(event);
 }
 canvas.addEventListener("pointerdown",canvasPointerDown);
 $('objectHandles').addEventListener('pointerdown',event=>{if(!event.target.closest('[data-object-handle]'))return;canvasPointerDown(event);event.stopPropagation();});
@@ -4736,6 +4769,7 @@ function endPointer(event){
   cancelPressTimer();touchPointers.delete(event.pointerId);
   if(canvasGesture){if(!touchPointers.size)canvasGesture=null;canvasPress=null;S.drag=null;}
   const press=canvasPress;
+  if(press?.handled&&press.pointerId===event.pointerId)suppressClickUntil=Date.now()+400;
   if(press?.multiId&&press.pointerId===event.pointerId&&event.type==="pointerup"&&!press.moved)toggleSelection(press.multiId);
   if(press?.pointerId===event.pointerId){
     if(event.type==="pointerup"&&!press.moved&&!press.handled&&!press.handle){
@@ -4774,9 +4808,9 @@ canvas.addEventListener("lostpointercapture",event=>{
 });
 canvas.addEventListener("pointerleave",()=>{if(!S.work&&!S.drag&&!canvasPress){S.pointer=null;draw();}});
 canvas.addEventListener("contextmenu",event=>{
-  if(event.pointerType==="touch"||matchMedia("(pointer:coarse)").matches||Date.now()-MOB.touchAt<2000){event.preventDefault();return;}
-  event.preventDefault();const q=point(event),p=hitStack(q)[0]||selectedLayer();
-  if(p)openLayerMenu(p.id,event.clientX,event.clientY);
+  if(event.pointerType==="touch"||Date.now()-MOB.touchAt<800){event.preventDefault();return;}
+  event.preventDefault();const q=point(event),p=hitStack(q)[0];
+  openLayerMenu(p?.id,event.clientX,event.clientY);
 });
 canvas.addEventListener("dblclick",()=>{
   if(Date.now()-MOB.touchAt<800)return;
@@ -5383,7 +5417,7 @@ const STYLE_KEYS=[...Object.keys(PHOTO_SPEC),"brillo","contraste","saturacion",
 async function action(name,button){
   if(!["photoCompare","expandPanel","contextHelp","dismissHint"].includes(name))photoStopCompare();
   if(CO.room){
-    if(["startImage","blankStart","goldStart","newDesign","new","import","templates","surprise","agencyAdd","projectName","renameProject"].includes(name))throw new Error("Sal de la ayuda antes de abrir o publicar otro proyecto.");
+    if(["startImage","blankStart","goldStart","newDesign","new","import","templates","templateCurrent","templateInsertCatalog","importInsert","surprise","agencyAdd","projectName","renameProject"].includes(name))throw new Error("Sal de la ayuda antes de abrir o publicar otro proyecto.");
     const allowed=["closeDialog","closePanel","showPanel","showTools","expandPanel","tab","fit","zoomIn","zoomOut","theme","export","download","save","saveDetails","dismissSaveFeedback","contextHelp","helpTopic","helpGestures","closeHelp","dismissHint","panelExpand","uxTab","uxContext","photoOpen","photoGroup","photoChoose","photoCompare","photoPresets","clearSelection","focusCanvas","focusText","deselect","mobileFocus","projects","home"];
     if(!coEditing()&&!name.startsWith('co')&&!allowed.includes(name))throw new Error("Tu compañera tiene el control. Puedes señalar en el lienzo o pedir el control.");
   }
@@ -5481,10 +5515,13 @@ async function action(name,button){
     case "restoreVisibility":if(p?.tipo==='imagen'&&!p.bloqueado){commit(()=>resetImageVisibility(p));notify('Opacidad al 100 % y color normal. El recorte transparente se conserva.');}break;
     case "metalColor":if(p?.tipo==='imagen'&&!p.bloqueado&&/^#[a-f0-9]{6}$/i.test(v)){commit(()=>{p.bordeMetalico=true;p.bordeImagenColor=v;p.bordeImagen=Math.max(2,p.bordeImagen);});}break;
     case "templates":await run(()=>openTemplates(v==='admin'));break;
+    case "templateInsertCatalog":await run(()=>openTemplates(false,true));break;
+    case "templateInsertMode":setTemplateInsertMode(v);break;
+    case "importInsert":await run(insertTemplate);break;
     case "templateUpload":if(isAdmin())$("templateInput").click();break;
     case "templateCurrent":await run(prepareCurrentTemplate);break;
     case "templateReview":await run(()=>reviewTemplate(button.dataset.id));break;
-    case "templateRefresh":await run(()=>openTemplates(T.manager));break;
+    case "templateRefresh":await run(()=>openTemplates(T.manager,!!T.insert));break;
     case "importOpen":await run(openImportCopy);break;
     case "importPublish":await run(publishImport);break;
     case "importSkip":await run(nextImport);break;
@@ -7318,10 +7355,11 @@ function updateAgencyPreview(){
 }
 
 /* v21 · Importación local de PXZ y catálogo privado de plantillas. */
-const T={items:[],manager:false,cache:new Map(),observer:null,request:0,queue:[],current:null,intent:false,epoch:0,edit:null};
+const T={items:[],manager:false,cache:new Map(),observer:null,request:0,queue:[],current:null,intent:false,epoch:0,edit:null,insert:null};
 const TEMPLATE_BUCKET='divas-templates',TEMPLATE_MAX=23900000;
 function resetTemplateMemory(){
-  T.request++;T.observer?.disconnect();T.observer=null;T.items=[];T.cache.clear();T.queue=[];T.current=null;T.edit=null;
+  T.request++;T.observer?.disconnect();T.observer=null;T.items=[];T.cache.clear();T.queue=[];T.current=null;T.edit=null;T.insert=null;
+  $('templateInsertLayers').replaceChildren();$('templateInsertSettings').hidden=true;$('importInsert').hidden=true;
   $('importName').value='';$('importCollection').replaceChildren();$('importTitle').textContent='Revisa tu diseño';$('importStatus').textContent='';$('templateStatus').textContent='';
   for(const id of ['templateGrid','importCompare','importReport'])$(id).replaceChildren();
 }
@@ -7484,12 +7522,14 @@ async function templateBlob(path,max){
   const blob=await templateResult(A.client.storage.from(TEMPLATE_BUCKET).download(path));templateGuard(epoch);
   if(!blob||blob.size>max)throw new Error('El archivo de la plantilla supera el tamaño permitido.');return blob;
 }
-async function openTemplates(manager=false){
+async function openTemplates(manager=false,insert=false){
   if(A.ready)await A.ready;if(!A.member?.active){await openAccount();return;}requireMember();
+  if(insert&&(!S.opened||S.view!=='editor'))throw new Error('Abre primero el flyer al que quieres añadir contenido.');
+  T.insert=insert?{target:S.doc,projectId:P.current?.id,mode:'all',ids:[]}:null;
   await saveResourceMetadata();T.manager=manager&&isAdmin();T.edit=null;const epoch=A.epoch,request=++T.request;
   for(const id of ['catalogDialog','resourceManager','accountDialog'])$(id).close();
-  $('templateTitle').textContent=T.manager?'Tus plantillas de agencia':'Elige tu próximo diseño';
-  $('templateAdminActions').hidden=!T.manager;$('templateManage').hidden=!isAdmin()||T.manager;
+  $('templateTitle').textContent=insert?'Añadir una plantilla a tu flyer':T.manager?'Tus plantillas de agencia':'Elige tu próximo diseño';
+  $('templateAdminActions').hidden=!T.manager;$('templateManage').hidden=insert||!isAdmin()||T.manager;
   $('templateCurrentButton').disabled=!S.opened;$('templateGrid').replaceChildren();$('templateStatus').textContent='Cargando plantillas…';showDialog('templatesDialog');
   try{
     const [items,collections]=await Promise.all([templateResult(A.client.from('divas_templates').select('*').order('updated_at',{ascending:false})),templateResult(A.client.from('divas_collections').select('*').order('sort_order'))]);
@@ -7500,7 +7540,7 @@ async function openTemplates(manager=false){
 function renderTemplates(){
   const query=$('templateSearch').value.trim().toLocaleLowerCase(),collection=$('templateCollection').value;
   const items=T.items.filter(t=>(T.manager||(t.published&&C.collections.some(c=>c.id===t.collection_id&&visibleCollection(c))))&&(!collection||collection==='todas'||collection===t.collection_id)&&t.name.toLocaleLowerCase().includes(query));
-  $('templateStatus').textContent=items.length+(items.length===1?' plantilla':' plantillas')+(T.manager?' · solo lo publicado en una colección activa se muestra a las emisoras.':' · cada una se abre como un proyecto nuevo.');
+  $('templateStatus').textContent=items.length+(items.length===1?' plantilla':' plantillas')+(T.insert?' · elige qué añadir. Tu flyer actual se conserva.':T.manager?' · solo lo publicado en una colección activa se muestra a las emisoras.':' · cada una se abre como un proyecto nuevo.');
   $('templateGrid').innerHTML=items.map(t=>`<button class="resource-card template-card" data-action="templateReview" data-id="${esc(t.id)}"><span class="resource-thumb" data-template-thumb="${esc(t.id)}"><span class="resource-loading">Cargando…</span></span><strong>${esc(t.name)}</strong><small>${t.width} × ${t.height} · ${t.layer_count} capas · ${t.text_count} textos</small>${T.manager?`<small>${t.published?'Publicado':'Borrador'} · ${esc(C.collections.find(c=>c.id===t.collection_id)?.name||'Colección')}</small>`:''}</button>`).join('')||'<div class="catalog-empty"><strong>Aquí empiezan tus diseños</strong><p>'+(T.manager?'Sube un PXZ o publica el proyecto que tienes abierto.':'Las plantillas aparecerán cuando la agencia las publique.')+'</p></div>';
   T.observer?.disconnect();const epoch=A.epoch,request=T.request;
   const load=async el=>{
@@ -7515,7 +7555,7 @@ function renderTemplates(){
 async function startImport(files,intent=false){
   if(!files.length)return;if(intent)requireMember(true);
   if(files.length>10)throw new Error('Elige hasta 10 archivos por tanda. Los revisarás uno por uno.');
-  T.queue=files;T.intent=intent;T.epoch=A.epoch;T.edit=null;await nextImport();
+  T.queue=files;T.intent=intent;T.epoch=A.epoch;T.edit=null;T.insert=null;await nextImport();
 }
 function validateImportedDocument(raw){
   const d=normalizeProject(raw);if(!d.capas.length||d.capas.length!==raw.capas.length)throw new Error('El proyecto tiene capas no compatibles o está vacío.');
@@ -7544,6 +7584,7 @@ async function nextImport(){
 function renderImportQueue(){const next=$('importNext');next.hidden=!T.queue.length;next.textContent='Siguiente archivo · '+T.queue.length+' pendiente'+(T.queue.length===1?'':'s');}
 function renderImport(){
   const r=T.current;if(!r)return;const d=r.doc,s=sizeOf(d),admin=isAdmin(),existing=!!T.edit;
+  const inserting=!!T.insert&&existing;$('importDialog').classList.toggle('template-inserting',inserting);$('templateInsertSettings').hidden=!inserting;$('importInsert').hidden=!inserting;
   $('importTitle').textContent=existing?T.edit.name:'Revisa tu diseño';
   $('importCompare').innerHTML=(r.original?`<figure><img src="${r.original}" alt="Vista original guardada por Pixlr"><figcaption>Original de Pixlr</figcaption></figure>`:'')+`<figure><img src="${importPreview(d)}" alt="Resultado editable en Divas"><figcaption>Editable en Divas</figcaption></figure>`;
   const texts=d.capas.filter(p=>p.tipo==='texto').length,images=d.capas.filter(p=>p.tipo==='imagen').length,hidden=d.capas.filter(p=>p.oculto).length;
@@ -7555,6 +7596,11 @@ function renderImport(){
   $('importPublish').hidden=!admin||existing;$('importPublish').disabled=false;$('importPublish').textContent='Guardar en plantillas';
   $('templateSave').hidden=!admin||!existing;$('templateDelete').hidden=!admin||!existing;
   $('importStatus').textContent=existing?'La plantilla original se conserva. Cada persona edita su propia copia.':admin?'Abrir como proyecto guarda una copia personal. Guardar en plantillas la añade al catálogo de la agencia.':'Abre una copia editable y guárdala en tus proyectos.';
+  if(inserting){
+    for(const id of ['importSettings','importOpen','importPublish','templateSave','templateDelete'])$(id).hidden=true;
+    $('importStatus').textContent='Se añadirá al proyecto abierto. Puedes deshacerlo en un paso.';
+    setTemplateInsertMode(T.insert.mode);
+  }
   renderImportQueue();
 }
 async function openImportCopy(){
@@ -7568,15 +7614,104 @@ async function prepareCurrentTemplate(source=S.doc,title=projectName()){
   requireMember(true);if(!S.opened)throw new Error('Abre primero el diseño que quieres publicar.');finishBrush();
   const epoch=A.epoch,doc=normalizeProject(compactProject(source));doc.proyecto={nombre:title};await refreshCloudCatalog(false);templateGuard(epoch,true);
   const bytes=new Blob([JSON.stringify(compactProject(doc))]).size;if(!doc.capas.length)throw new Error('Añade al menos una capa.');if(bytes>=TEMPLATE_MAX)throw new Error('El proyecto supera los 23,9 MB.');
-  await hydrate(doc);templateGuard(epoch,true);T.queue=[];T.intent=true;T.current={doc,original:'',warnings:[],bytes,source:'Proyecto Divas'};T.epoch=epoch;T.edit=null;$('templatesDialog').close();renderImport();showDialog('importDialog');
+  await hydrate(doc);templateGuard(epoch,true);T.queue=[];T.intent=true;T.insert=null;T.current={doc,original:'',warnings:[],bytes,source:'Proyecto Divas'};T.epoch=epoch;T.edit=null;$('templatesDialog').close();renderImport();showDialog('importDialog');
 }
 async function reviewTemplate(id){
   requireMember();const item=T.items.find(t=>t.id===id);if(!item)return;const epoch=A.epoch;
   const latest=await templateResult(A.client.from('divas_templates').select('*').eq('id',id).single());templateGuard(epoch);
   const blob=await templateBlob(latest.object_path,TEMPLATE_MAX),raw=JSON.parse(await blob.text()),doc=validateImportedDocument(raw);
+  // A preview must never replace an already loaded font with the same family name.
+  isolateTemplateFonts(doc);
   if(!doc.capas.length||doc.capas.length!==raw.capas.length)throw new Error('La plantilla contiene capas no compatibles.');await hydrate(doc);templateGuard(epoch);
-  T.edit=latest;T.current={doc,original:'',warnings:[],bytes:blob.size};T.queue=[];T.epoch=epoch;$('templatesDialog').close();renderImport();showDialog('importDialog');
+  T.edit=latest;T.current={doc,original:'',warnings:[],bytes:blob.size};T.queue=[];T.epoch=epoch;
+  if(T.insert){T.insert.mode='all';T.insert.ids=[];$('templateInsertBackground').checked=!doc.capas.some(p=>p.rol!=='fondo'&&!p.oculto);}
+  $('templatesDialog').close();renderImport();showDialog('importDialog');
 }
+/* v46 · Reuse agency templates inside the current project, in one undo step. */
+function isolateTemplateFonts(doc){
+  for(const font of doc.fuentes){
+    const original=font.nombre,same=S.doc.fuentes.find(f=>f.datos===font.datos),loaded=fontResources.get(original);
+    if(same)font.nombre=same.nombre;
+    else if(loaded&&loaded.datos!==font.datos)font.nombre='DivasFuente_'+uid();
+    if(font.nombre!==original)for(const p of doc.capas)if(p.fuente===original)p.fuente=font.nombre;
+  }
+}
+function templateInsertPieces(){return T.current?.doc.capas.filter(p=>p.rol!=='fondo')||[];}
+function setTemplateInsertMode(mode){
+  const s=T.insert;if(!s||!['all','text','custom'].includes(mode))return;
+  s.mode=mode;const list=templateInsertPieces();
+  if(mode!=='custom')s.ids=list.filter(p=>!p.oculto&&(mode==='all'||p.tipo==='texto')).map(p=>p.id);
+  if(mode==='text')$('templateInsertBackground').checked=false;
+  document.querySelectorAll('[data-action="templateInsertMode"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===mode)));
+  const box=$('templateInsertLayers');box.hidden=mode!=='custom';
+  box.innerHTML=list.map(p=>`<label class="insert-layer-row"><input type="checkbox" data-template-piece="${esc(p.id)}" ${s.ids.includes(p.id)?'checked':''}><span class="insert-layer-thumb" aria-hidden="true">${p.tipo==='imagen'&&p.src?`<img src="${esc(p.src)}" alt="">`:p.tipo==='texto'?'T':'✦'}</span><span class="insert-layer-copy"><strong>${esc(p.nombre)}</strong><small>${esc(p.tipo==='texto'?p.texto.slice(0,110):p.tipo==='imagen'?'Imagen · conserva su recorte':p.tipo)}${p.oculto?' · oculta en la original':''}</small></span></label>`).join('')||'<p class="help">Esta plantilla solo contiene un fondo. Puedes añadirlo como imagen.</p>';
+  updateTemplateInsertSummary();
+}
+function updateTemplateInsertSummary(){
+  if(!T.insert||!T.current)return;
+  const list=templateInsertPieces().filter(p=>T.insert.ids.includes(p.id)),background=$('templateInsertBackground').checked,count=list.length+Number(background);
+  $('templateInsertSummary').textContent=count?`${count} ${count===1?'elemento listo':'elementos listos'} para añadir. Se ajustan al formato actual sin deformarse.`:'Elige al menos un elemento para añadir.';
+  $('importInsert').disabled=!count;
+  const doc=copy(T.current.doc);doc.capas=background?doc.capas.filter(p=>p.rol==='fondo'||list.some(x=>x.id===p.id)):copy(list);doc.capas.forEach(p=>{if(p.rol!=='fondo')p.oculto=false;});
+  if(!background)doc.fondo.transparente=true;
+  const preview=$('importCompare').querySelector('img');if(preview)preview.src=importPreview(doc);
+  const caption=$('importCompare').querySelector('figcaption');if(caption)caption.textContent='Esto se añadirá sobre tu flyer';
+}
+function templateInsertionPlan(source,ids,{target=S.doc,background=false}={}){
+  const layers=source.capas.filter(p=>p.rol!=='fondo'&&ids.includes(p.id)).map(copy),fonts=[],mapping=new Map(),groups=new Map();
+  if(background){
+    const doc=copy(source);doc.capas=doc.capas.filter(p=>p.rol==='fondo');let src;const prior=S.doc;
+    try{S.doc=doc;src=outputCanvas('png',Math.min(1,2048/doc.lienzo.ancho,2048/doc.lienzo.alto)).toDataURL('image/png');}finally{S.doc=prior;}
+    layers.unshift(layer('imagen',{nombre:'Fondo de '+(source.proyecto?.nombre||'la plantilla'),src,original:src,x:source.lienzo.ancho/2,y:source.lienzo.alto/2,w:source.lienzo.ancho,h:source.lienzo.alto}));
+  }
+  if(!layers.length)throw new Error('Elige al menos un elemento de la plantilla.');
+  if(target.capas.length+layers.length>200)throw new Error('El flyer admite hasta 200 capas. Elige menos elementos o elimina capas que no uses.');
+  const used=new Set(layers.filter(p=>['texto','tabla'].includes(p.tipo)).map(p=>p.fuente));
+  for(const font of source.fuentes.filter(f=>used.has(f.nombre))){
+    const same=[...target.fuentes,...fonts].find(f=>f.datos===font.datos);
+    if(same){mapping.set(font.nombre,same.nombre);continue;}
+    if(target.fuentes.length+fonts.length>=25)throw new Error('El flyer admite hasta 25 fuentes incrustadas. Elige menos textos o usa otro proyecto.');
+    const f=copy(font);if([...target.fuentes,...fonts].some(x=>x.nombre===f.nombre&&x.datos!==f.datos))f.nombre='DivasFuente_'+uid();
+    mapping.set(font.nombre,f.nombre);fonts.push(f);
+  }
+  const scale=Math.min(target.lienzo.ancho/source.lienzo.ancho,target.lienzo.alto/source.lienzo.alto),dx=(target.lienzo.ancho-source.lienzo.ancho*scale)/2,dy=(target.lienzo.alto-source.lienzo.alto*scale)/2;
+  for(const p of layers){
+    p.id=uid();p.x=p.x*scale+dx;p.y=p.y*scale+dy;scaleLayer(p,scale);
+    // Added pieces must not claim the destination's semantic title/background roles.
+    p.rol='';p.campo='';p.requerido=false;p.pendiente=false;p.oculto=false;p.bloqueado=false;
+    if(mapping.has(p.fuente))p.fuente=mapping.get(p.fuente);
+    if(p.grupo){if(!groups.has(p.grupo))groups.set(p.grupo,uid());p.grupo=groups.get(p.grupo);}
+  }
+  normalizeGroups({capas:layers});
+  const candidate={...target,capas:[...target.capas,...layers],fuentes:[...target.fuentes,...fonts]};
+  if(new Blob([JSON.stringify(compactProject(candidate))]).size>=TEMPLATE_MAX)throw new Error('El resultado supera los 23,9 MB. Añade menos elementos para poder guardarlo.');
+  return {layers,fonts};
+}
+async function insertTemplate(){
+  requireMember();const insertion=T.insert,r=T.current,item=T.edit,epoch=A.epoch,target=S.doc,revision=S.revision;
+  if(!insertion||!r||!item)return;
+  const guard=()=>{templateGuard(epoch);if(T.epoch!==epoch||T.insert!==insertion||T.current!==r||S.doc!==target||S.revision!==revision||insertion.target!==target||insertion.projectId!==P.current?.id||!S.opened||S.view!=='editor'||CO.room)throw new Error('El proyecto o la sesión cambió. Vuelve a elegir la plantilla desde Imágenes.');};
+  guard();$('importStatus').textContent='Preparando los elementos para tu flyer…';
+  try{
+    const latest=await templateResult(A.client.from('divas_templates').select('*').eq('id',item.id).single());guard();
+    if(!latest||latest.object_path!==item.object_path)throw new Error('La plantilla cambió. Vuelve a abrirla desde el catálogo.');
+    if(!isAdmin()){
+      const collection=await templateResult(A.client.from('divas_collections').select('*').eq('id',latest.collection_id).single());guard();
+      if(!latest.published||!collection||!visibleCollection(collection))throw new Error('La agencia ya no tiene publicada esta plantilla. Elige otra.');
+    }
+    const plan=templateInsertionPlan(r.doc,insertion.ids,{background:$('templateInsertBackground').checked});
+    await hydrate({capas:plan.layers,fuentes:plan.fonts});guard();
+    commit(()=>{target.fuentes.push(...plan.fonts);target.capas.push(...plan.layers);S.selecting=false;setSelectedPieces(plan.layers);});
+    T.insert=null;T.current=null;T.edit=null;$('importDialog').close();
+    if(mobileCanvas()){MOB.mode='idle';setPanelVisible(false);}draw();
+    notify(`${plan.layers.length} ${plan.layers.length===1?'elemento añadido':'elementos añadidos'}. Tu flyer se conserva; puedes moverlos o deshacer.`);
+  }catch(error){if(epoch===A.epoch)$('importStatus').textContent=error.message;throw error;}
+}
+$('templateInsertLayers').addEventListener('change',event=>{
+  const id=event.target.dataset.templatePiece;if(!id||!T.insert)return;
+  T.insert.ids=event.target.checked?[...new Set([...T.insert.ids,id])]:T.insert.ids.filter(x=>x!==id);updateTemplateInsertSummary();
+});
+$('templateInsertBackground').addEventListener('change',updateTemplateInsertSummary);
 function templateFields(){
   const name=$('importName').value.trim(),collection=$('importCollection').value;if(!name||name.length>80)throw new Error('Escribe un nombre de hasta 80 caracteres.');
   if(!C.collections.some(c=>c.id===collection))throw new Error('Elige una colección. Puedes crearla en Administrar agencia → Temporadas.');
@@ -7622,7 +7757,7 @@ async function deleteTemplate(){
   $('importDialog').close();T.current=null;T.edit=null;await openTemplates(true);notify(result.error?'Plantilla retirada. No se pudo limpiar su archivo privado.':'Plantilla eliminada. Los proyectos personales se conservan.');
 }
 $('templateSearch').addEventListener('input',renderTemplates);$('templateCollection').addEventListener('change',renderTemplates);
-$('importDialog').addEventListener('close',()=>{if(!S.busy){T.queue=[];T.current=null;T.edit=null;}});
+$('importDialog').addEventListener('close',()=>{if(!S.busy){T.queue=[];T.current=null;T.edit=null;T.insert=null;}});
 for(const id of ['importDialog','templatesDialog'])$(id).addEventListener('cancel',event=>{if(S.busy)event.preventDefault();});
 
 /* v24 · recursos reutilizables. Los permisos siguen siendo los de Supabase. */
@@ -9943,7 +10078,7 @@ function uxRenderLatest(){
 }
 function uxHubHTML(kind){
   const item=(icon,title,detail,action,value='')=>`<button class="ux-tool-card" data-action="${action}" ${value?`data-value="${value}"`:''}><span class="ux-tool-symbol">${uiIcon(icon)}</span><strong>${title}</strong><small>${detail}</small><span class="ux-card-arrow" aria-hidden="true">↗</span></button>`;
-  if(kind==='anadir')return `<p class="ux-panel-intro">¿Qué le sumamos a tu diseño?</p><div class="ux-tool-grid">${item('text','Texto','Escribe tu mensaje','addText')}${item('image','Mi imagen','Carga una foto o un logo','addImage')}${item('spark','Adornos','Formas, luces y destellos','tab','figuras')}${item('text','Dorado 3D','Letras con relieve','addGoldText')}${item('layers','De la agencia','Tu colección de recursos','catalog')}${item('background','Fondo','Cambia el ambiente','tab','fondo')}</div>`;
+  if(kind==='anadir')return `<p class="ux-panel-intro">¿Qué le sumamos a tu diseño?</p><div class="ux-tool-grid">${item('text','Texto','Escribe tu mensaje','addText')}${item('image','Mi imagen','Carga una foto o un logo','addImage')}${item('layers','Insertar plantilla','Suma un diseño o solo sus textos','templateInsertCatalog')}${item('spark','Adornos','Formas, luces y destellos','tab','figuras')}${item('text','Dorado 3D','Letras con relieve','addGoldText')}${item('layers','De la agencia','Tu colección de recursos','catalog')}${item('background','Fondo','Cambia el ambiente','tab','fondo')}</div>`;
   return `<button class="ux-find-tool" data-action="helpGestures">¿Dónde está…? Buscar una herramienta <span>⌕</span></button><p class="ux-panel-intro">Dale forma a tu próxima idea.</p><button class="ux-create-flyer" data-action="surprise"><span>${uiIcon('spark')}</span><strong>Crear mi flyer</strong><small>Elige un tema y prueba composiciones.</small><b aria-hidden="true">↗</b></button><div class="ux-tool-grid">${item('background','Ajustar foto','Luz, color y efectos','photoOpen')}${item('background','Fondo','Color, imagen y encuadre','tab','fondo')}${item('layers','Plantillas','Empieza con una base','templates')}${item('image','Formato','Historia, cuadrado o banner','format')}</div><button class="wide quiet" data-action="focusCanvas">Ver mi diseño sin controles ↗</button>`;
 }
 function uxBotHTML(){

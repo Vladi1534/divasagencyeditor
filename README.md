@@ -1,5 +1,9 @@
 # Divas Agency Editor
 
+## v46 · Plantillas dentro de tu flyer
+
+Clic derecho en PC o pulsación mantenida en móvil → **Guardar diseño completo en la agencia** (administración). **Imágenes → Insertar plantilla** permite añadir todo el contenido visible, solo textos o elementos concretos al proyecto abierto. Conserva el flyer actual, con fondo opcional y deshacer en un paso. Sin SQL. [Guía v46](docs/PLANTILLAS-v46.md).
+
 
 ## v45 · El vídeo primero en móvil
 
