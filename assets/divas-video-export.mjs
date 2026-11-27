@@ -15,12 +15,12 @@ export async function encode({project,assets,canvas,render,progress,cancelled,co
   check();progress(0,'Preparando capas y audio…');
   for(const a of assets){if(a.kind==='image')continue;check();const input=new Input({formats:ALL_FORMATS,source:new BlobSource(a.blob)});inputs.set(a.id,input);if(a.kind==='video'){const track=await input.getPrimaryVideoTrack();if(!track||!await track.canDecode())throw Error('No se puede exportar «'+a.name+'» en este navegador. Usa otro MP4 o WebM.');tracks.set(a.id,track);}}
   const offline=new OfflineAudioContext(2,Math.ceil(seconds*48000),48000),master=offline.createGain(),limiter=offline.createDynamicsCompressor();master.gain.value=.8;master.connect(limiter);limiter.connect(offline.destination);let audioPresent=false;
-  async function schedule(assetId,from,to,when,volume,fadeIn=0,fadeOut=0){
+  async function schedule(assetId,from,to,when,volume,fadeIn=0,fadeOut=0,speed=1){
    if(volume<=0||to<=from)return;check();const track=await inputs.get(assetId).getPrimaryAudioTrack();if(!track)return;if(!await track.canDecode())throw Error('No se puede leer el audio. Silencia ese clip o usa otro archivo.');audioPresent=true;
-   const gain=offline.createGain(),length=to-from;gain.gain.setValueAtTime(fadeIn?0:volume,when);if(fadeIn)gain.gain.linearRampToValueAtTime(volume,when+Math.min(length/2,fadeIn));if(fadeOut){gain.gain.setValueAtTime(volume,when+length-Math.min(length/2,fadeOut));gain.gain.linearRampToValueAtTime(0,when+length);}gain.connect(master);const sink=new AudioBufferSink(track);
-   for await(const chunk of sink.buffers(from,to)){check();const start=Math.max(from,chunk.timestamp),end=Math.min(to,chunk.timestamp+chunk.buffer.duration);if(end<=start)continue;const node=offline.createBufferSource();node.buffer=chunk.buffer;node.connect(gain);node.start(when+start-from,start-chunk.timestamp,end-start);}
+   const gain=offline.createGain(),length=(to-from)/speed;gain.gain.setValueAtTime(fadeIn?0:volume,when);if(fadeIn)gain.gain.linearRampToValueAtTime(volume,when+Math.min(length/2,fadeIn));if(fadeOut){gain.gain.setValueAtTime(volume,when+length-Math.min(length/2,fadeOut));gain.gain.linearRampToValueAtTime(0,when+length);}gain.connect(master);const sink=new AudioBufferSink(track);
+   for await(const chunk of sink.buffers(from,to)){check();const start=Math.max(from,chunk.timestamp),end=Math.min(to,chunk.timestamp+chunk.buffer.duration);if(end<=start)continue;const node=offline.createBufferSource();node.buffer=chunk.buffer;node.playbackRate.value=speed;node.connect(gain);node.start(when+(start-from)/speed,start-chunk.timestamp,end-start);}
   }
-  for(const row of [...rows,...M.audioRows(project)])if(['video','audio'].includes(row.scene.kind)){const c=row.scene;await schedule(c.assetId,c.in,c.out,row.start,c.volume,c.fadeIn,c.fadeOut);}
+  for(const row of [...rows,...M.audioRows(project)])if(!row.scene.hidden&&['video','audio'].includes(row.scene.kind)){const c=row.scene;await schedule(c.assetId,c.in,c.out,row.start,c.volume,c.fadeIn,c.fadeOut,M.rate(c));}
   if(project.music){const music=project.music,a=assets.find(a=>a.id===music.assetId),available=a.duration-music.offset;let start=0;while(start<seconds){const length=Math.min(available,seconds-start);await schedule(a.id,music.offset,music.offset+length,start,music.volume);start+=length;if(!music.loop)break;}}
   check();progress(5,'Preparando la mezcla de audio…');const mixed=audioPresent?await offline.startRendering():null;
   output=new Output({format:config.extension==='mp4'?new Mp4OutputFormat({fastStart:'in-memory'}):new WebMOutputFormat(),target:new BufferTarget()});
@@ -31,7 +31,7 @@ export async function encode({project,assets,canvas,render,progress,cancelled,co
    check();const time=frame/fps,active=M.active(project,time),images=new Map();
    for(const [id,it] of iterators)if(!active.some(r=>r.scene.id===id)){await it.return();iterators.delete(id);}
    for(const row of active){const c=row.scene;if(c.kind!=='video')continue;let iterator=iterators.get(c.id);
-    if(!iterator){const a=assets.find(a=>a.id===c.assetId),sink=new CanvasSink(tracks.get(c.assetId),{width:Math.min(a.width,1920),poolSize:2}),end=Math.min(frames,Math.ceil((row.end-1e-8)*fps)),timestamps=Array.from({length:end-frame},(_,i)=>c.in+(frame+i)/fps-row.start);iterator=sink.canvasesAtTimestamps(timestamps);iterators.set(c.id,iterator);}
+    if(!iterator){const a=assets.find(a=>a.id===c.assetId),sink=new CanvasSink(tracks.get(c.assetId),{width:Math.min(a.width,1920),poolSize:2}),end=Math.min(frames,Math.ceil((row.end-1e-8)*fps)),timestamps=Array.from({length:end-frame},(_,i)=>M.sourceTime(c,(frame+i)/fps-row.start));iterator=sink.canvasesAtTimestamps(timestamps);iterators.set(c.id,iterator);}
     const sample=await iterator.next();if(sample.done||!sample.value)throw Error('No se pudo leer un fotograma del clip. Prueba otro archivo.');images.set(c.id,sample.value.canvas);
    }
    render(time,images);await video.add(time,Math.min(1/fps,seconds-time));if(frame%5===0){progress(8+frame/frames*89,'Exportando '+Math.round(frame/frames*100)+'% · '+config.extension.toUpperCase());await yieldUI();}

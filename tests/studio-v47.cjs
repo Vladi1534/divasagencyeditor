@@ -1,0 +1,49 @@
+'use strict';
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict'),{spawnSync}=require('node:child_process'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),out=path.join(root,'test-output/studio-v47');fs.mkdirSync(out,{recursive:true});
+const movie=path.join(out,'reference.webm'),cmd=spawnSync('ffmpeg',['-v','error','-y','-f','lavfi','-i','color=red:size=160x90:rate=15:d=2','-f','lavfi','-i','color=blue:size=160x90:rate=15:d=2','-f','lavfi','-i','sine=frequency=440:duration=4','-filter_complex','[0:v][1:v]concat=n=2:v=1:a=0[v]','-map','[v]','-map','2:a','-c:v','libvpx','-threads','1','-deadline','realtime','-c:a','libopus','-shortest',movie],{encoding:'utf8'});if(cmd.status!==0)throw Error('Synthetic fixture: '+(cmd.stderr||cmd.error));
+const outcome={passed:0,checks:[],errors:[]},ok=(v,msg)=>{assert.ok(v,msg);outcome.passed++;outcome.checks.push(msg);console.log('PASS',msg);};
+const marker='boot().catch(error=>notify(error.message));',fixture={formato:'divas-estudio-2',lienzo:{ancho:1080,alto:1080},fondo:{tipo:'solido',color1:'#491938',color2:'#331142'},proyecto:{nombre:'Gala de otoño'},capas:[{id:'title',tipo:'texto',nombre:'Título',rol:'titulo',x:540,y:540,w:850,h:170,texto:'GALA DIVAS',tamano:80,fuente:'Georgia',color:'#f1d4a2'}]};
+const server=http.createServer((req,res)=>{try{let route=new URL(req.url,'http://localhost').pathname;const file=path.join(root,route==='/'?'index.html':route.slice(1));if(!file.startsWith(root+path.sep))throw Error();const html=file.endsWith('/index.html');
+res.setHeader('Content-Type',html?'text/html;charset=utf-8':/\.m?js$/.test(file)?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':'application/octet-stream');
+if(html){const s=fs.readFileSync(file,'utf8');assert(s.includes(marker));res.end(s.replace(marker,"window.testStudio={start:async d=>{await A.ready;await P.ready;H.enabled=false;await activateDocument(normalizeProject(d));setPanelVisible(false);},state:()=>({id:P.current?.id,doc:JSON.stringify(S.doc),view:S.view})};"+marker));}else res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});
+const ready=p=>p.waitForFunction(()=>document.body.dataset.studio==='video'&&!document.querySelector('#dvBody').inert);
+const move=async(p,t)=>{await p.locator('#dvSeek').evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));},t);};
+const save=async p=>{await p.keyboard.press('Control+s');await p.waitForFunction(()=>/^#video\/.+/.test(location.hash)&&document.querySelector('#dvSaveStatus').textContent==='En este dispositivo');};
+const read=async p=>p.evaluate(async()=>{const id=location.hash.slice(7),db=await new Promise((r,j)=>{const q=indexedDB.open('divas-video-v1');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);});return new Promise((r,j)=>{const q=db.transaction('projects').objectStore('projects').get('local:'+id);q.onsuccess=()=>r(q.result?.project);q.onerror=()=>j(q.error);});});
+const pixel=p=>p.locator('#dvCanvas').evaluate(c=>[...c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data]);
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;const browser=await chromium.launch({executablePath:process.env.DIVAS_TEST_BROWSER||undefined,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});let page;
+try{for(const width of [1440,390]){const mob=width===390,ctx=await browser.newContext({viewport:{width,height:mob?844:900},hasTouch:mob,isMobile:mob,deviceScaleFactor:1,acceptDownloads:true});page=await ctx.newPage();const p=page;p.setDefaultTimeout(16000);p.on('pageerror',e=>outcome.errors.push(e.stack));await p.route('https://**/*',r=>r.abort());await p.goto(base,{waitUntil:'domcontentloaded'});await p.getByRole('button',{name:'▷ Crear video',exact:true}).click();await ready(p);
+ok(await p.locator('main#divasVideoDialog').isVisible()&&!(await p.locator('#projects').isVisible())&&await p.locator('dialog[open]').count()===0,'Video is the only workspace, no modal '+width);
+const box=await p.locator('#divasVideoDialog').boundingBox();ok(box.x===0&&box.y===0&&Math.abs(box.width-width)<=1&&Math.abs(box.height-(mob?844:900))<=1,'edge to edge '+width);
+ok(await p.locator('#dvEmpty [data-dv=media]').isVisible()&&!(await p.locator('#dvEmpty [data-dv=animateFlyer]').isVisible()),'one main import, no unavailable flyer '+width);
+await p.locator('#dvFiles').setInputFiles(movie);await p.waitForFunction(()=>!document.querySelector('#dvBody').inert&&document.querySelectorAll('.dv-scene').length===1);
+if(mob)await p.locator('.dv-mobile-dock [data-tool=clip]').click();else await p.locator('.dv-tool-rail [data-tool=clip]').click();
+ok(await p.locator('#dvRate').isVisible(),'speed in Cut '+width);await p.locator('#dvRate').selectOption('2');await save(p);let project=await read(p);
+ok(project.scenes[0].rate===2&&Math.abs(Number(await p.locator('#dvSeek').getAttribute('max'))-2)<.1,'2× halves the assembled duration '+width);
+await move(p,1.25);await p.waitForFunction(()=>{const c=document.querySelector('#dvCanvas'),v=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data;return v[2]>v[0]+80;});ok((await pixel(p))[2]>140,'preview uses the correct source frame '+width);
+await p.locator('[data-dv=trimEnd]').click();await save(p);project=await read(p);ok(Math.abs(project.scenes[0].out-2.5)<.05,'end at playhead cuts at source 2.5s '+width);
+await p.locator('[data-dv=undo]').click();await move(p,1);await p.locator('[data-dv=split]').click();await save(p);project=await read(p);
+ok(project.scenes.length===2&&Math.abs(project.scenes[0].out-2)<.06&&Math.abs(project.scenes[1].in-2)<.06,'split preserves both source ranges '+width);
+await p.locator('[data-dv=undo]').click();await save(p);
+if(!mob){
+ const dl=p.waitForEvent('download',{timeout:90000});await p.locator('[data-dv=export]').click();const download=await dl,file=path.join(out,'result.'+download.suggestedFilename().split('.').pop());await download.saveAs(file);await ready(p);
+ const probe=spawnSync('ffprobe',['-v','error','-show_format','-show_streams','-of','json',file],{encoding:'utf8'});assert.equal(probe.status,0);const report=JSON.parse(probe.stdout);
+ ok(report.streams.some(x=>x.codec_type==='audio')&&report.streams.some(x=>x.codec_type==='video')&&Math.abs(Number(report.format.duration)-2)<.12,'downloaded video has 2 seconds and a real audio stream');
+ const frame=t=>{const r=spawnSync('ffmpeg',['-v','error','-ss',String(t),'-i',file,'-frames:v','1','-vf','crop=2:2:(iw-2)/2:(ih-2)/2,scale=1:1','-pix_fmt','rgb24','-f','rawvideo','-']);assert.equal(r.status,0);return r.stdout;};
+ const x=frame(.4),y=frame(1.25);ok(x[0]>x[2]+80&&y[2]>y[0]+80,'encoded pixels agree with preview before and after the source cut');
+ const pcm=spawnSync('ffmpeg',['-v','error','-ss','.3'.replace(/^\./,'0.'),'-i',file,'-t','0.5','-vn','-ac','1','-ar','48000','-f','s16le','-']).stdout;let crossings=0;for(let i=2;i<pcm.length;i+=2)if(pcm.readInt16LE(i-2)<0&&pcm.readInt16LE(i)>=0)crossings++;ok(Math.abs(crossings/(pcm.length/2/48000)-880)<12,'exported 440 Hz source plays at 2× in sync');
+}
+const url=p.url();await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(()=>document.body.dataset.studio==='video'&&document.querySelectorAll('.dv-scene').length===1&&!document.querySelector('#dvBody').inert);
+ok(p.url()===url&&(await read(p)).scenes[0].rate===2,'refresh restores the same saved video '+width);
+await move(p,1.3);await p.screenshot({path:path.join(out,'video-'+width+'.png')});await p.locator('.dv-close').click();await p.locator('#projects').waitFor({state:'visible'});ok(!(await p.locator('#divasVideoDialog').isVisible()),'back to project gallery '+width);
+await p.evaluate(d=>testStudio.start(d),fixture);const before=await p.evaluate(()=>testStudio.state());await p.locator(mob?'#mobileBar [data-value=diseno]':'#toolRail [data-value=diseno]').click();
+await p.locator('#panelBody [data-action=videoFromFlyer]').click();await p.waitForFunction(()=>document.body.dataset.studio==='video'&&!document.querySelector('#dvBody').inert&&document.querySelector('#dvName').value.includes('Gala'));await save(p);const flyerVideo=await read(p);
+ok(flyerVideo.id!==project.id&&flyerVideo.scenes.length===1&&flyerVideo.ratio==='1:1','flyer becomes a new square video, separate from the earlier project '+width);
+await p.goBack();await p.locator('#workspace').waitFor({state:'visible'});const after=await p.evaluate(()=>testStudio.state());ok(after.id===before.id&&after.doc===before.doc&&after.view==='editor','browser Back preserves the editable flyer, including layers '+width);
+await p.screenshot({path:path.join(out,'imagen-'+width+'.png')});
+if(mob){await p.goForward();await ready(p);await p.setViewportSize({width:320,height:650});ok(await p.locator('#divasVideoDialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'320px has no horizontal overflow');await p.setViewportSize({width:844,height:390});ok(await p.locator('.dv-mobile-dock').isVisible(),'horizontal phone retains touch tools');}
+await ctx.close();page=null;}
+assert.deepEqual(outcome.errors,[]);console.log('PASS no uncaught page errors');
+}catch(e){outcome.errors.push(String(e.stack));if(page){console.log('STATE',await page.evaluate(()=>[location.hash,document.querySelector('#dvMessage')?.textContent,document.querySelector('#divasVideoDialog')?.dataset.inspector,document.querySelector('#toast')?.textContent]));await page.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});}throw e;}
+finally{fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(outcome,null,2));await browser.close();await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e.stack);process.exitCode=1;});

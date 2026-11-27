@@ -13,6 +13,7 @@
     "test:video:v44": "node video-model.cjs && node video-effects.mjs && node video-v44-effects.mjs && node video-v44.cjs",
     "test:flyer:v44": "node flyer-layouts.cjs && node flyer-v44.cjs",
     "test:video:v45": "node video-mobile-v45.cjs",
+    "test:studio:v47": "node studio-v47-model.cjs && node studio-v47.cjs",
     "test:templates:v46": "node templates-v46.cjs"
   },
   "devDependencies": {
