@@ -1,0 +1,8 @@
+{
+  "parent": "aff72c607ac5dfb62a193d4bb440b1c21a79ea85",
+  "tree": "f7c2fb9e4cfecaff27abf3ba63111fa98a51b745",
+  "patch_sha256": "e944abfb112fea3aae9e663e05ee25b815f514758d7cacb82f12d45615edd5fa",
+  "ready_branch": "codex/ready-divas-templates-v46",
+  "transport_branch": "codex/transport-divas-templates-v46",
+  "message": "v46: guardar dise\u00f1os completos e insertar plantillas sin reemplazar el flyer"
+}

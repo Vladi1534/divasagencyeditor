@@ -1,0 +1,366 @@
+diff --git a/README.md b/README.md
+index f96666a..4e25f24 100644
+--- a/README.md
++++ b/README.md
+@@ -2,0 +3,4 @@
++## v46 · Plantillas dentro de tu flyer
++
++Clic derecho en PC o pulsación mantenida en móvil → **Guardar diseño completo en la agencia** (administración). **Imágenes → Insertar plantilla** permite añadir todo el contenido visible, solo textos o elementos concretos al proyecto abierto. Conserva el flyer actual, con fondo opcional y deshacer en un paso. Sin SQL. [Guía v46](docs/PLANTILLAS-v46.md).
++
+diff --git a/docs/PLANTILLAS-v46.md b/docs/PLANTILLAS-v46.md
+new file mode 100644
+index 0000000..a6aa15d
+--- /dev/null
++++ b/docs/PLANTILLAS-v46.md
+@@ -0,0 +1,37 @@
++# v46 · Guardar e insertar plantillas
++
++## Guardar el diseño completo en la agencia
++
++Con una cuenta administradora, haz clic derecho sobre el lienzo o una imagen. En móvil, mantén el dedo quieto durante un instante. Elige **Guardar diseño completo en la agencia**, pon un nombre y una colección y pulsa **Guardar en plantillas**.
++
++Se guardan todas las capas, también las ocultas, el fondo, los recortes y las fuentes incrustadas. No depende de lo que estuviera seleccionado. **Agregar contenido a la agencia** conserva sus opciones para guardar solo una imagen, una selección o un estilo.
++
++Mover el dedo cancela la pulsación mantenida. Las opciones también siguen accesibles desde **•••** en la selección.
++
++## Reutilizar contenido sin empezar de nuevo
++
++Abre **Imágenes → Insertar plantilla** o **Añadir → Insertar plantilla**. El mismo acceso aparece en el menú contextual del lienzo.
++
++1. Selecciona una plantilla publicada de la agencia.
++2. Elige **Toda la plantilla** (sus capas visibles), **Solo textos** o **Elegir elementos**. Esta última opción permite seleccionar un título concreto y recuperar elementos ocultos en la original.
++3. Pulsa **Añadir al flyer actual**.
++
++El proyecto conserva su nombre, identificador, dimensiones, fondo y capas anteriores. Los nuevos elementos mantienen su proporción y su distribución, centrados en el formato actual. Se añaden por encima del contenido anterior y permanecen seleccionados para moverlos. **Deshacer** retira toda la inserción en un paso.
++
++El fondo de la plantilla es opcional. **También añadir el fondo como imagen** crea una imagen independiente, de hasta 2048 px por lado, con el aspecto de ese fondo. Puede tapar el diseño anterior, pero no lo elimina. Los demás elementos siguen siendo capas editables. Las letras integradas en una fotografía no se convierten en texto editable.
++
++Ejemplo: para reutilizar un título navideño, usa **Elegir elementos** y marca únicamente ese título. Tu texto anterior se conserva hasta que decidas eliminarlo.
++
++## Publicación y compatibilidad
++
++No requiere SQL. Mantiene los permisos y el almacenamiento privados existentes: solo administradores publican; las cuentas aprobadas insertan las plantillas disponibles. Se vuelve a comprobar la publicación al añadir contenido. Cambiar de sesión o proyecto invalida una revisión pendiente.
++
++Las inserciones crean identificadores y grupos independientes; reutilizan fuentes idénticas y separan fuentes de nombre coincidente con datos distintos. Los límites existentes de 200 capas, 25 fuentes incrustadas y 23,9 MB se comprueban antes de modificar el proyecto. No se inserta contenido durante una sesión de ayuda compartida.
++
++**Plantillas** desde Inicio/Diseño conserva su función de crear un proyecto nuevo. La nueva ruta **Insertar plantilla** añade al proyecto abierto.
++
++## Verificación
++
++`npm --prefix tests run test:templates:v46` ejecuta pruebas de navegador sobre el código real, con Supabase simulado. No escribe en cuentas ni almacenamiento de producción. Incluye publicación completa, inserción por selección, fuentes con nombres iguales, recortes/opacidad, deshacer/rehacer, acceso aprobado, revocación, límites y gestos móviles. Las capturas se generan en `test-output/templates-v46/`.
++
++Usa `DIVAS_TEST_BROWSER` para indicar un Chromium instalado. Para comprobar el paquete servido: `node scripts/build-static.mjs` y `npm --prefix tests run test:delivery`.
+diff --git a/index.html b/index.html
+index 1d83031..1f35a72 100644
+--- a/index.html
++++ b/index.html
+@@ -936,0 +937,5 @@ html[data-theme="dark"] #selectionStrip .selection-delete{color:var(--danger)}
++.template-insert-entry{display:grid;gap:4px;text-align:left;margin:10px 0 16px;padding:14px}.template-insert-entry small{font-weight:400;color:var(--muted)}
++.canvas-template-actions{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.canvas-template-actions button{white-space:normal;min-height:44px}
++.insert-modes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.insert-modes button{flex:1;min-height:44px;font-size:14px}.insert-modes button[aria-pressed=true]{border-color:var(--pink);background:var(--panel2)}
++.insert-layer-list{display:grid;gap:6px;max-height:240px;overflow:auto;overscroll-behavior:contain}.insert-layer-row{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.insert-layer-row:has(input:checked){border-color:var(--pink)}.insert-layer-row input{width:20px;height:20px;flex:none}.insert-layer-thumb{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:8px;background:var(--bg);overflow:hidden}.insert-layer-thumb img{width:100%;height:100%;object-fit:contain}.insert-layer-copy{display:grid;min-width:0;gap:3px}.insert-layer-copy strong{font-size:14px;overflow-wrap:anywhere}.insert-layer-copy small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
++#importDialog.template-inserting .import-compare img{max-height:180px}#importDialog.template-inserting #importReport>.help{display:none}#importDialog.template-inserting .import-settings{margin:10px 0}#importDialog.template-inserting .import-actions{position:sticky;bottom:0;background:var(--panel)}
+@@ -1755,0 +1761,8 @@ html[data-theme=dark] #teamMenuEntry{background:var(--ux-soft);border-color:var(
++    <fieldset id="templateInsertSettings" class="import-settings" hidden><legend>¿Qué añadimos a tu flyer?</legend>
++      <p class="help">Tu diseño actual se conserva. Todo lo que añadas será una copia editable.</p>
++      <div class="insert-modes" role="group" aria-label="Contenido de la plantilla"><button type="button" data-action="templateInsertMode" data-value="all">Toda la plantilla</button><button type="button" data-action="templateInsertMode" data-value="text">Solo textos</button><button type="button" data-action="templateInsertMode" data-value="custom">Elegir elementos</button></div>
++      <div id="templateInsertLayers" class="insert-layer-list" hidden></div>
++      <label class="check"><input id="templateInsertBackground" type="checkbox">También añadir el fondo como imagen</label>
++      <p class="help">El fondo original de tu flyer no se reemplaza. El fondo añadido puede taparlo; puedes moverlo o eliminarlo.</p>
++      <p id="templateInsertSummary" class="help" role="status" aria-live="polite"></p>
++    </fieldset>
+@@ -1759 +1772 @@ html[data-theme=dark] #teamMenuEntry{background:var(--ux-soft);border-color:var(
+-  <div id="importActions" class="dialog-footer import-actions" hidden><button id="importOpen" class="primary" data-action="importOpen">Abrir como proyecto</button><button id="importPublish" data-action="importPublish" hidden>Guardar en plantillas</button><button id="templateSave" data-action="templateSave" hidden>Guardar cambios</button><button id="templateDelete" class="danger" data-action="templateDelete" hidden>Eliminar plantilla</button><button id="importNext" data-action="importSkip" hidden>Siguiente archivo</button></div>
++  <div id="importActions" class="dialog-footer import-actions" hidden><button id="importInsert" class="primary" data-action="importInsert" hidden>Añadir al flyer actual</button><button id="importOpen" class="primary" data-action="importOpen">Abrir como proyecto</button><button id="importPublish" data-action="importPublish" hidden>Guardar en plantillas</button><button id="templateSave" data-action="templateSave" hidden>Guardar cambios</button><button id="templateDelete" class="danger" data-action="templateDelete" hidden>Eliminar plantilla</button><button id="importNext" data-action="importSkip" hidden>Siguiente archivo</button></div>
+@@ -3986,0 +4000 @@ function simpleLogosHTML(){
++    <button class="wide template-insert-entry" data-action="templateInsertCatalog"><strong>＋ Insertar plantilla</strong><small>Añade un diseño de la agencia o solo sus textos, sin borrar tu flyer.</small></button>
+@@ -4301,0 +4316,8 @@ function closeLayerMenu(){
++function canvasTemplateActionsHTML(){
++  return `<div class="canvas-template-actions"><button data-action="templateInsertCatalog">＋ Insertar plantilla en este flyer</button>${isAdmin()?'<button data-action="templateCurrent">Guardar diseño completo en la agencia</button>':''}</div>`;
++}
++function placeLayerMenu(x,y){
++  const menu=$('layerMenu');dismissHint();menu.hidden=false;const r=menu.getBoundingClientRect();
++  menu.style.left=clamp(x-r.width/2,12,Math.max(12,innerWidth-r.width-12))+'px';menu.style.top=clamp(y+8,12,Math.max(12,innerHeight-r.height-12))+'px';
++  menu.querySelector('button')?.focus({preventScroll:true});
++}
+@@ -4303 +4325,3 @@ function openLayerMenu(id,x,y){
+-  if(!id)return;finishBrush();if(!selectedLayers().some(p=>p.id===id))selectLayer(id);S.drag=null;
++  if(S.busy||!S.opened)return;
++  if(!id){finishBrush();S.drag=null;selectLayer(null);$('layerMenu').innerHTML=`<div class="layer-menu-head"><strong>Tu diseño completo</strong><button data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>${canvasTemplateActionsHTML()}`;placeLayerMenu(x,y);return;}
++  finishBrush();if(!selectedLayers().some(p=>p.id===id))selectLayer(id);S.drag=null;
+@@ -4308 +4332 @@ function openLayerMenu(id,x,y){
+-    menu.innerHTML=`<div class="layer-menu-head"><strong>${esc(selectionLabel())}</strong><button data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>${selectionActionsHTML()}<button class="wide" data-action="selectionProperties">Alinear y ajustar</button>${agencyAddHTML()}`;
++    menu.innerHTML=`<div class="layer-menu-head"><strong>${esc(selectionLabel())}</strong><button data-action="closeLayerMenu" aria-label="Cerrar acciones">×</button></div>${selectionActionsHTML()}<button class="wide" data-action="selectionProperties">Alinear y ajustar</button>${agencyAddHTML()}${canvasTemplateActionsHTML()}`;
+@@ -4318 +4342 @@ function openLayerMenu(id,x,y){
+-    <button class="danger" data-action="delete" ${p.bloqueado?"disabled":""}>Eliminar</button><button data-action="multiSelect">Seleccionar varias</button></div>${agencyAddHTML()}`;
++    <button class="danger" data-action="delete" ${p.bloqueado?"disabled":""}>Eliminar</button><button data-action="multiSelect">Seleccionar varias</button></div>${agencyAddHTML()}${canvasTemplateActionsHTML()}`;
+@@ -4602,0 +4627,9 @@ function cancelPressTimer(){clearTimeout(pressTimer);pressTimer=null;}
++function armCanvasPress(event){
++  cancelPressTimer();if(!['touch','pen'].includes(event.pointerType)||S.tool!=='mover')return;
++  const press=canvasPress,doc=S.doc;
++  pressTimer=setTimeout(()=>{
++    if(canvasPress!==press||!press||press.moved||press.handled||press.handle||canvasGesture||touchPointers.size>1||S.busy||S.doc!==doc)return;
++    press.handled=true;S.drag=null;MOB.defer=false;lastTap=null;
++    openLayerMenu(press.id,press.x,press.y);
++  },650);
++}
+@@ -4666 +4699 @@ function canvasPointerDown(event){
+-  if(!found){selectLayer(null);canvasPress={id:null,pointerId:event.pointerId,x:event.clientX,y:event.clientY,moved:false,handled:false};canvas.setPointerCapture(event.pointerId);return;}
++  if(!found){selectLayer(null);canvasPress={id:null,pointerId:event.pointerId,x:event.clientX,y:event.clientY,moved:false,handled:false};canvas.setPointerCapture(event.pointerId);armCanvasPress(event);return;}
+@@ -4673 +4706 @@ function canvasPointerDown(event){
+-
++  armCanvasPress(event);
+@@ -4738,0 +4772 @@ function endPointer(event){
++  if(press?.handled&&press.pointerId===event.pointerId)suppressClickUntil=Date.now()+400;
+@@ -4777,3 +4811,3 @@ canvas.addEventListener("contextmenu",event=>{
+-  if(event.pointerType==="touch"||matchMedia("(pointer:coarse)").matches||Date.now()-MOB.touchAt<2000){event.preventDefault();return;}
+-  event.preventDefault();const q=point(event),p=hitStack(q)[0]||selectedLayer();
+-  if(p)openLayerMenu(p.id,event.clientX,event.clientY);
++  if(event.pointerType==="touch"||Date.now()-MOB.touchAt<800){event.preventDefault();return;}
++  event.preventDefault();const q=point(event),p=hitStack(q)[0];
++  openLayerMenu(p?.id,event.clientX,event.clientY);
+@@ -5386 +5420 @@ async function action(name,button){
+-    if(["startImage","blankStart","goldStart","newDesign","new","import","templates","surprise","agencyAdd","projectName","renameProject"].includes(name))throw new Error("Sal de la ayuda antes de abrir o publicar otro proyecto.");
++    if(["startImage","blankStart","goldStart","newDesign","new","import","templates","templateCurrent","templateInsertCatalog","importInsert","surprise","agencyAdd","projectName","renameProject"].includes(name))throw new Error("Sal de la ayuda antes de abrir o publicar otro proyecto.");
+@@ -5483,0 +5518,3 @@ async function action(name,button){
++    case "templateInsertCatalog":await run(()=>openTemplates(false,true));break;
++    case "templateInsertMode":setTemplateInsertMode(v);break;
++    case "importInsert":await run(insertTemplate);break;
+@@ -5487 +5524 @@ async function action(name,button){
+-    case "templateRefresh":await run(()=>openTemplates(T.manager));break;
++    case "templateRefresh":await run(()=>openTemplates(T.manager,!!T.insert));break;
+@@ -7321 +7358 @@ function updateAgencyPreview(){
+-const T={items:[],manager:false,cache:new Map(),observer:null,request:0,queue:[],current:null,intent:false,epoch:0,edit:null};
++const T={items:[],manager:false,cache:new Map(),observer:null,request:0,queue:[],current:null,intent:false,epoch:0,edit:null,insert:null};
+@@ -7324 +7361,2 @@ function resetTemplateMemory(){
+-  T.request++;T.observer?.disconnect();T.observer=null;T.items=[];T.cache.clear();T.queue=[];T.current=null;T.edit=null;
++  T.request++;T.observer?.disconnect();T.observer=null;T.items=[];T.cache.clear();T.queue=[];T.current=null;T.edit=null;T.insert=null;
++  $('templateInsertLayers').replaceChildren();$('templateInsertSettings').hidden=true;$('importInsert').hidden=true;
+@@ -7487 +7525 @@ async function templateBlob(path,max){
+-async function openTemplates(manager=false){
++async function openTemplates(manager=false,insert=false){
+@@ -7488,0 +7527,2 @@ async function openTemplates(manager=false){
++  if(insert&&(!S.opened||S.view!=='editor'))throw new Error('Abre primero el flyer al que quieres añadir contenido.');
++  T.insert=insert?{target:S.doc,projectId:P.current?.id,mode:'all',ids:[]}:null;
+@@ -7491,2 +7531,2 @@ async function openTemplates(manager=false){
+-  $('templateTitle').textContent=T.manager?'Tus plantillas de agencia':'Elige tu próximo diseño';
+-  $('templateAdminActions').hidden=!T.manager;$('templateManage').hidden=!isAdmin()||T.manager;
++  $('templateTitle').textContent=insert?'Añadir una plantilla a tu flyer':T.manager?'Tus plantillas de agencia':'Elige tu próximo diseño';
++  $('templateAdminActions').hidden=!T.manager;$('templateManage').hidden=insert||!isAdmin()||T.manager;
+@@ -7503 +7543 @@ function renderTemplates(){
+-  $('templateStatus').textContent=items.length+(items.length===1?' plantilla':' plantillas')+(T.manager?' · solo lo publicado en una colección activa se muestra a las emisoras.':' · cada una se abre como un proyecto nuevo.');
++  $('templateStatus').textContent=items.length+(items.length===1?' plantilla':' plantillas')+(T.insert?' · elige qué añadir. Tu flyer actual se conserva.':T.manager?' · solo lo publicado en una colección activa se muestra a las emisoras.':' · cada una se abre como un proyecto nuevo.');
+@@ -7518 +7558 @@ async function startImport(files,intent=false){
+-  T.queue=files;T.intent=intent;T.epoch=A.epoch;T.edit=null;await nextImport();
++  T.queue=files;T.intent=intent;T.epoch=A.epoch;T.edit=null;T.insert=null;await nextImport();
+@@ -7546,0 +7587 @@ function renderImport(){
++  const inserting=!!T.insert&&existing;$('importDialog').classList.toggle('template-inserting',inserting);$('templateInsertSettings').hidden=!inserting;$('importInsert').hidden=!inserting;
+@@ -7557,0 +7599,5 @@ function renderImport(){
++  if(inserting){
++    for(const id of ['importSettings','importOpen','importPublish','templateSave','templateDelete'])$(id).hidden=true;
++    $('importStatus').textContent='Se añadirá al proyecto abierto. Puedes deshacerlo en un paso.';
++    setTemplateInsertMode(T.insert.mode);
++  }
+@@ -7571 +7617 @@ async function prepareCurrentTemplate(source=S.doc,title=projectName()){
+-  await hydrate(doc);templateGuard(epoch,true);T.queue=[];T.intent=true;T.current={doc,original:'',warnings:[],bytes,source:'Proyecto Divas'};T.epoch=epoch;T.edit=null;$('templatesDialog').close();renderImport();showDialog('importDialog');
++  await hydrate(doc);templateGuard(epoch,true);T.queue=[];T.intent=true;T.insert=null;T.current={doc,original:'',warnings:[],bytes,source:'Proyecto Divas'};T.epoch=epoch;T.edit=null;$('templatesDialog').close();renderImport();showDialog('importDialog');
+@@ -7576,0 +7623,2 @@ async function reviewTemplate(id){
++  // A preview must never replace an already loaded font with the same family name.
++  isolateTemplateFonts(doc);
+@@ -7578,2 +7626,89 @@ async function reviewTemplate(id){
+-  T.edit=latest;T.current={doc,original:'',warnings:[],bytes:blob.size};T.queue=[];T.epoch=epoch;$('templatesDialog').close();renderImport();showDialog('importDialog');
+-}
++  T.edit=latest;T.current={doc,original:'',warnings:[],bytes:blob.size};T.queue=[];T.epoch=epoch;
++  if(T.insert){T.insert.mode='all';T.insert.ids=[];$('templateInsertBackground').checked=!doc.capas.some(p=>p.rol!=='fondo'&&!p.oculto);}
++  $('templatesDialog').close();renderImport();showDialog('importDialog');
++}
++/* v46 · Reuse agency templates inside the current project, in one undo step. */
++function isolateTemplateFonts(doc){
++  for(const font of doc.fuentes){
++    const original=font.nombre,same=S.doc.fuentes.find(f=>f.datos===font.datos),loaded=fontResources.get(original);
++    if(same)font.nombre=same.nombre;
++    else if(loaded&&loaded.datos!==font.datos)font.nombre='DivasFuente_'+uid();
++    if(font.nombre!==original)for(const p of doc.capas)if(p.fuente===original)p.fuente=font.nombre;
++  }
++}
++function templateInsertPieces(){return T.current?.doc.capas.filter(p=>p.rol!=='fondo')||[];}
++function setTemplateInsertMode(mode){
++  const s=T.insert;if(!s||!['all','text','custom'].includes(mode))return;
++  s.mode=mode;const list=templateInsertPieces();
++  if(mode!=='custom')s.ids=list.filter(p=>!p.oculto&&(mode==='all'||p.tipo==='texto')).map(p=>p.id);
++  if(mode==='text')$('templateInsertBackground').checked=false;
++  document.querySelectorAll('[data-action="templateInsertMode"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===mode)));
++  const box=$('templateInsertLayers');box.hidden=mode!=='custom';
++  box.innerHTML=list.map(p=>`<label class="insert-layer-row"><input type="checkbox" data-template-piece="${esc(p.id)}" ${s.ids.includes(p.id)?'checked':''}><span class="insert-layer-thumb" aria-hidden="true">${p.tipo==='imagen'&&p.src?`<img src="${esc(p.src)}" alt="">`:p.tipo==='texto'?'T':'✦'}</span><span class="insert-layer-copy"><strong>${esc(p.nombre)}</strong><small>${esc(p.tipo==='texto'?p.texto.slice(0,110):p.tipo==='imagen'?'Imagen · conserva su recorte':p.tipo)}${p.oculto?' · oculta en la original':''}</small></span></label>`).join('')||'<p class="help">Esta plantilla solo contiene un fondo. Puedes añadirlo como imagen.</p>';
++  updateTemplateInsertSummary();
++}
++function updateTemplateInsertSummary(){
++  if(!T.insert||!T.current)return;
++  const list=templateInsertPieces().filter(p=>T.insert.ids.includes(p.id)),background=$('templateInsertBackground').checked,count=list.length+Number(background);
++  $('templateInsertSummary').textContent=count?`${count} ${count===1?'elemento listo':'elementos listos'} para añadir. Se ajustan al formato actual sin deformarse.`:'Elige al menos un elemento para añadir.';
++  $('importInsert').disabled=!count;
++  const doc=copy(T.current.doc);doc.capas=background?doc.capas.filter(p=>p.rol==='fondo'||list.some(x=>x.id===p.id)):copy(list);doc.capas.forEach(p=>{if(p.rol!=='fondo')p.oculto=false;});
++  if(!background)doc.fondo.transparente=true;
++  const preview=$('importCompare').querySelector('img');if(preview)preview.src=importPreview(doc);
++  const caption=$('importCompare').querySelector('figcaption');if(caption)caption.textContent='Esto se añadirá sobre tu flyer';
++}
++function templateInsertionPlan(source,ids,{target=S.doc,background=false}={}){
++  const layers=source.capas.filter(p=>p.rol!=='fondo'&&ids.includes(p.id)).map(copy),fonts=[],mapping=new Map(),groups=new Map();
++  if(background){
++    const doc=copy(source);doc.capas=doc.capas.filter(p=>p.rol==='fondo');let src;const prior=S.doc;
++    try{S.doc=doc;src=outputCanvas('png',Math.min(1,2048/doc.lienzo.ancho,2048/doc.lienzo.alto)).toDataURL('image/png');}finally{S.doc=prior;}
++    layers.unshift(layer('imagen',{nombre:'Fondo de '+(source.proyecto?.nombre||'la plantilla'),src,original:src,x:source.lienzo.ancho/2,y:source.lienzo.alto/2,w:source.lienzo.ancho,h:source.lienzo.alto}));
++  }
++  if(!layers.length)throw new Error('Elige al menos un elemento de la plantilla.');
++  if(target.capas.length+layers.length>200)throw new Error('El flyer admite hasta 200 capas. Elige menos elementos o elimina capas que no uses.');
++  const used=new Set(layers.filter(p=>['texto','tabla'].includes(p.tipo)).map(p=>p.fuente));
++  for(const font of source.fuentes.filter(f=>used.has(f.nombre))){
++    const same=[...target.fuentes,...fonts].find(f=>f.datos===font.datos);
++    if(same){mapping.set(font.nombre,same.nombre);continue;}
++    if(target.fuentes.length+fonts.length>=25)throw new Error('El flyer admite hasta 25 fuentes incrustadas. Elige menos textos o usa otro proyecto.');
++    const f=copy(font);if([...target.fuentes,...fonts].some(x=>x.nombre===f.nombre&&x.datos!==f.datos))f.nombre='DivasFuente_'+uid();
++    mapping.set(font.nombre,f.nombre);fonts.push(f);
++  }
++  const scale=Math.min(target.lienzo.ancho/source.lienzo.ancho,target.lienzo.alto/source.lienzo.alto),dx=(target.lienzo.ancho-source.lienzo.ancho*scale)/2,dy=(target.lienzo.alto-source.lienzo.alto*scale)/2;
++  for(const p of layers){
++    p.id=uid();p.x=p.x*scale+dx;p.y=p.y*scale+dy;scaleLayer(p,scale);
++    // Added pieces must not claim the destination's semantic title/background roles.
++    p.rol='';p.campo='';p.requerido=false;p.pendiente=false;p.oculto=false;p.bloqueado=false;
++    if(mapping.has(p.fuente))p.fuente=mapping.get(p.fuente);
++    if(p.grupo){if(!groups.has(p.grupo))groups.set(p.grupo,uid());p.grupo=groups.get(p.grupo);}
++  }
++  normalizeGroups({capas:layers});
++  const candidate={...target,capas:[...target.capas,...layers],fuentes:[...target.fuentes,...fonts]};
++  if(new Blob([JSON.stringify(compactProject(candidate))]).size>=TEMPLATE_MAX)throw new Error('El resultado supera los 23,9 MB. Añade menos elementos para poder guardarlo.');
++  return {layers,fonts};
++}
++async function insertTemplate(){
++  requireMember();const insertion=T.insert,r=T.current,item=T.edit,epoch=A.epoch,target=S.doc,revision=S.revision;
++  if(!insertion||!r||!item)return;
++  const guard=()=>{templateGuard(epoch);if(T.epoch!==epoch||T.insert!==insertion||T.current!==r||S.doc!==target||S.revision!==revision||insertion.target!==target||insertion.projectId!==P.current?.id||!S.opened||S.view!=='editor'||CO.room)throw new Error('El proyecto o la sesión cambió. Vuelve a elegir la plantilla desde Imágenes.');};
++  guard();$('importStatus').textContent='Preparando los elementos para tu flyer…';
++  try{
++    const latest=await templateResult(A.client.from('divas_templates').select('*').eq('id',item.id).single());guard();
++    if(!latest||latest.object_path!==item.object_path)throw new Error('La plantilla cambió. Vuelve a abrirla desde el catálogo.');
++    if(!isAdmin()){
++      const collection=await templateResult(A.client.from('divas_collections').select('*').eq('id',latest.collection_id).single());guard();
++      if(!latest.published||!collection||!visibleCollection(collection))throw new Error('La agencia ya no tiene publicada esta plantilla. Elige otra.');
++    }
++    const plan=templateInsertionPlan(r.doc,insertion.ids,{background:$('templateInsertBackground').checked});
++    await hydrate({capas:plan.layers,fuentes:plan.fonts});guard();
++    commit(()=>{target.fuentes.push(...plan.fonts);target.capas.push(...plan.layers);S.selecting=false;setSelectedPieces(plan.layers);});
++    T.insert=null;T.current=null;T.edit=null;$('importDialog').close();
++    if(mobileCanvas()){MOB.mode='idle';setPanelVisible(false);}draw();
++    notify(`${plan.layers.length} ${plan.layers.length===1?'elemento añadido':'elementos añadidos'}. Tu flyer se conserva; puedes moverlos o deshacer.`);
++  }catch(error){if(epoch===A.epoch)$('importStatus').textContent=error.message;throw error;}
++}
++$('templateInsertLayers').addEventListener('change',event=>{
++  const id=event.target.dataset.templatePiece;if(!id||!T.insert)return;
++  T.insert.ids=event.target.checked?[...new Set([...T.insert.ids,id])]:T.insert.ids.filter(x=>x!==id);updateTemplateInsertSummary();
++});
++$('templateInsertBackground').addEventListener('change',updateTemplateInsertSummary);
+@@ -7625 +7760 @@ $('templateSearch').addEventListener('input',renderTemplates);$('templateCollect
+-$('importDialog').addEventListener('close',()=>{if(!S.busy){T.queue=[];T.current=null;T.edit=null;}});
++$('importDialog').addEventListener('close',()=>{if(!S.busy){T.queue=[];T.current=null;T.edit=null;T.insert=null;}});
+@@ -9946 +10081 @@ function uxHubHTML(kind){
+-  if(kind==='anadir')return `<p class="ux-panel-intro">¿Qué le sumamos a tu diseño?</p><div class="ux-tool-grid">${item('text','Texto','Escribe tu mensaje','addText')}${item('image','Mi imagen','Carga una foto o un logo','addImage')}${item('spark','Adornos','Formas, luces y destellos','tab','figuras')}${item('text','Dorado 3D','Letras con relieve','addGoldText')}${item('layers','De la agencia','Tu colección de recursos','catalog')}${item('background','Fondo','Cambia el ambiente','tab','fondo')}</div>`;
++  if(kind==='anadir')return `<p class="ux-panel-intro">¿Qué le sumamos a tu diseño?</p><div class="ux-tool-grid">${item('text','Texto','Escribe tu mensaje','addText')}${item('image','Mi imagen','Carga una foto o un logo','addImage')}${item('layers','Insertar plantilla','Suma un diseño o solo sus textos','templateInsertCatalog')}${item('spark','Adornos','Formas, luces y destellos','tab','figuras')}${item('text','Dorado 3D','Letras con relieve','addGoldText')}${item('layers','De la agencia','Tu colección de recursos','catalog')}${item('background','Fondo','Cambia el ambiente','tab','fondo')}</div>`;
+diff --git a/tests/package.json b/tests/package.json
+index cce79b2..01abfdd 100644
+--- a/tests/package.json
++++ b/tests/package.json
+@@ -15 +15,2 @@
+-    "test:video:v45": "node video-mobile-v45.cjs"
++    "test:video:v45": "node video-mobile-v45.cjs",
++    "test:templates:v46": "node templates-v46.cjs"
+diff --git a/tests/templates-v46.cjs b/tests/templates-v46.cjs
+new file mode 100644
+index 0000000..0103108
+--- /dev/null
++++ b/tests/templates-v46.cjs
+@@ -0,0 +1,85 @@
++'use strict';
++// Real editor code with a local Supabase stub; never writes to agency accounts/storage.
++const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
++const {chromium}=require('playwright');
++const root=path.resolve(__dirname,'..'),out=path.join(root,'test-output/templates-v46');fs.mkdirSync(out,{recursive:true});
++const hook=`coLobby=async()=>{};coSchedule=()=>{};globalThis.e={A,S,P,C,H,TEAM,CO,T,loadImage,activateDocument,normalizeProject,updateAccountUI,updateBrandLogo,clearCloudMemory,updateShell,selectLayer,setTab,setPanelVisible,closeLayerMenu,openLayerMenu,history,draw,refresh,loadFont,fontResources,templateInsertionPlan,isolateTemplateFonts,insertTemplate,reviewTemplate};`;
++const source=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('boot().catch(error=>notify(error.message));',hook);
++const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL(req.url,'http://localhost').pathname.replace(/^\/$/,'/index.html'));res.setHeader('Content-Type',/\.m?js$/.test(file)?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.png')?'image/png':'text/html');res.end(file.endsWith('/index.html')?source:fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});
++const png='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'fixtures/video/square.png')).toString('base64');
++const regular='data:font/ttf;base64,'+fs.readFileSync(path.join(root,'assets/vendor/pdfjs/standard_fonts/LiberationSans-Regular.ttf')).toString('base64');
++const bold='data:font/ttf;base64,'+fs.readFileSync(path.join(root,'assets/vendor/pdfjs/standard_fonts/LiberationSans-Bold.ttf')).toString('base64');
++const fixture={formato:'divas-estudio-2',lienzo:{ancho:1080,alto:1080},fondo:{tipo:'imagen',color1:'#331142',color2:'#331142',angulo:0,transparente:false},fuentes:[{nombre:'DivasFuente_Collision',etiqueta:'Título navideño',datos:bold}],proyecto:{nombre:'Navidad editable'},capas:[
++ {id:'background',tipo:'imagen',nombre:'Fondo navideño',rol:'fondo',x:540,y:540,w:1080,h:1080,src:png,opacidad:1,bloqueado:true},
++ {id:'title',tipo:'texto',nombre:'Título navideño',rol:'titulo',x:540,y:270,w:850,h:150,texto:'FELIZ NAVIDAD',tamano:80,fuente:'DivasFuente_Collision',color:'#ebc172',glow:30,glowRadio:24,grupo:'same_group',grupoNombre:'Saludo'},
++ {id:'subtitle',tipo:'texto',nombre:'Subtítulo',x:540,y:430,w:800,h:100,texto:'CELEBRA CON DIVAS',tamano:30,fuente:'Arial',grupo:'same_group',grupoNombre:'Saludo'},
++ {id:'logo',tipo:'imagen',nombre:'Logo recortado',x:540,y:750,w:280,h:280,src:png,opacidad:.65,recorte:{x:.1,y:.1,w:.8,h:.8,forma:'ovalo'}},
++ {id:'hidden',tipo:'texto',nombre:'Alternativa oculta',x:540,y:550,w:700,h:100,texto:'OTRA OPCIÓN',oculto:true,tamano:30,fuente:'Arial'}
++]};
++const base={...fixture,lienzo:{ancho:1080,alto:1920},proyecto:{nombre:'Mi flyer actual'},fuentes:[{nombre:'DivasFuente_Collision',etiqueta:'Fuente actual',datos:regular}],capas:[
++ {...fixture.capas[0],nombre:'Mi fondo',y:960,h:1920},
++ {...fixture.capas[1],nombre:'Mi título',texto:'MI FLYER',grupo:'same_group',grupoNombre:'Mi grupo'},
++ {...fixture.capas[2],nombre:'Mi contacto',texto:'@DIVAS',grupo:'same_group',grupoNombre:'Mi grupo'},
++ {...fixture.capas[4],nombre:'Mi alternativa'}
++]};
++let checks=0;const check=(value,label)=>{assert.ok(value,label);checks++;console.log('PASS',label);};
++async function ready(p){await p.waitForFunction(()=>!e.S.busy);}
++async function closeReview(p){await p.locator('#importDialog [data-action=closeDialog]').click();await p.waitForFunction(()=>!document.querySelector('#importDialog').open);}
++async function openInsert(p){await p.evaluate(()=>{e.selectLayer(null);e.setTab('logos');});await p.locator('#panelBody [data-action=templateInsertCatalog]').click();await p.locator('#templateGrid [data-id=template]').click();await p.locator('#templateInsertSettings').waitFor({state:'visible'});await ready(p);}
++async function state(p){return p.evaluate(()=>({doc:structuredClone(e.S.doc),project:e.P.current.id,undo:e.S.undo.length}));}
++async function touch(p,points,type='touchStart'){const c=await p.context().newCDPSession(p);await c.send('Input.dispatchTouchEvent',{type,touchPoints:points});await c.detach();}
++(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:process.env.DIVAS_TEST_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});const errors=[];let activePage;
++try{for(const width of [1440,390]){
++ const p=await browser.newPage({viewport:{width,height:width===390?844:960},isMobile:width===390,hasTouch:width===390,deviceScaleFactor:1});activePage=p;p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.stack));await p.route('https://**/*',r=>r.abort());await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});await p.addScriptTag({content:fs.readFileSync(path.join(__dirname,'mock-documents.js'),'utf8')});await p.evaluate(data=>installMock(data),{logo:png,background:png});
++ await p.evaluate(async({base,fixture,png})=>{
++  e.A.ready=null;e.A.identityChanging=false;e.H.enabled=false;
++  q.tables.divas_collections=structuredClone(e.C.collections);q.tables.divas_assets=[];
++  q.tables.divas_templates=[{id:'template',name:'Navidad editable',collection_id:e.C.collections[0].id,published:true,object_path:'navidad.json',thumb_path:'navidad.png',width:1080,height:1080,layer_count:5,text_count:3}];
++  q.files.set('navidad.json',new Blob([JSON.stringify(fixture)],{type:'application/json'}));q.files.set('navidad.png',await(await fetch(png)).blob());
++  await e.activateDocument(e.normalizeProject(base));e.setPanelVisible(false);e.selectLayer(null);clearTimeout(e.P.saveTimer);
++ },{base,fixture,png});await p.waitForFunction(()=>!document.getElementById('workspace').hidden);const initial=await state(p);
++ const cb=await p.locator('#canvas').boundingBox();const point={x:cb.x+cb.width*.12,y:cb.y+cb.height*.4};
++ if(width===390){await touch(p,[point]);await p.waitForTimeout(720);await touch(p,[],'touchEnd');}
++ else await p.mouse.click(point.x,point.y,{button:'right'});
++ await p.locator('#layerMenu').waitFor({state:'visible'});check(await p.locator('#layerMenu [data-action=templateCurrent]').isVisible(),'full-design save via '+(width===390?'long press':'right click'));
++ await p.locator('#layerMenu [data-action=templateCurrent]').click();await ready(p);
++ check(await p.evaluate(()=>e.T.current.doc.capas.length===e.S.doc.capas.length),'save captures all layers including hidden, not just background '+width);
++ await p.locator('#importName').fill('Mi flyer publicado');await p.locator('#importCollection').selectOption('22222222-2222-4222-8222-222222222222');await p.locator('#importPublish').click();await ready(p);
++ const saved=await p.evaluate(async()=>{const r=q.tables.divas_templates.find(t=>t.name==='Mi flyer publicado');return r&&JSON.parse(await q.files.get(r.object_path).text());});check(saved?.capas.length===initial.doc.capas.length&&saved.fuentes.length===1&&saved.capas.some(p=>p.oculto),'whole project published with fonts and hidden layer '+width);assert.deepEqual((await state(p)).doc,initial.doc);await closeReview(p);
++ await openInsert(p);check(await p.locator('#importOpen').isHidden(),'insertion has no accidental new-project button '+width);
++ check(await p.evaluate(()=>e.fontResources.get('DivasFuente_Collision').datos===e.S.doc.fuentes[0].datos),'preview does not replace destination font '+width);
++ await p.locator('[data-action=templateInsertMode][data-value=text]').click();await p.screenshot({path:path.join(out,'text-choice-'+width+'.png'),animations:'disabled',timeout:10000});await p.locator('#importInsert').click();await ready(p);await p.waitForFunction(()=>!document.getElementById('importDialog').open);
++ let after=await state(p);assert.equal(after.project,initial.project);assert.deepEqual(after.doc.capas.slice(0,initial.doc.capas.length),initial.doc.capas);assert.deepEqual(after.doc.fondo,initial.doc.fondo);assert.deepEqual(after.doc.lienzo,initial.doc.lienzo);assert.equal(after.doc.capas.length,initial.doc.capas.length+2);check(after.undo===initial.undo+1,'text insertion preserves project, all old layers/background/format and is one undo step '+width);
++ const added=after.doc.capas.slice(initial.doc.capas.length);check(added.every(x=>x.tipo==='texto'&&x.rol===''&&!x.bloqueado)&&new Set(after.doc.capas.map(x=>x.id)).size===after.doc.capas.length,'editable text and independent IDs '+width);check(added[0].grupo!==initial.doc.capas[1].grupo&&added[0].grupo===added[1].grupo,'imported groups cannot merge with original groups '+width);check(added[0].fuente!=='DivasFuente_Collision'&&after.doc.fuentes[1].datos===bold,'same font name with different bytes remains independent '+width);check(added[0].w===850&&added[0].y===690,'square template fits portrait without distortion '+width);
++ await p.evaluate(()=>e.history('undo'));assert.deepEqual((await state(p)).doc,initial.doc);await p.evaluate(()=>e.history('redo'));assert.equal((await state(p)).doc.capas.length,after.doc.capas.length);check(true,'undo/redo retains original design and inserted editability '+width);await p.evaluate(()=>e.history('undo'));
++ await openInsert(p);await p.locator('[data-action=templateInsertMode][data-value=custom]').click();for(const id of ['title','subtitle'])await p.locator('[data-template-piece='+id+']').uncheck();await p.locator('#importInsert').click();await ready(p);after=await state(p);const image=after.doc.capas.at(-1);assert.equal(image.tipo,'imagen');assert.equal(image.opacidad,.65);assert.deepEqual(image.recorte,fixture.capas[3].recorte);check(after.doc.fuentes.length===1&&image.src===png,'only selected logo inserted, opacity/crop preserved, unused fonts excluded '+width);await p.evaluate(()=>e.history('undo'));
++ await openInsert(p);await p.locator('#templateInsertBackground').check();await p.locator('#importInsert').click();await ready(p);after=await state(p);check(after.doc.capas.length===initial.doc.capas.length+4&&after.doc.capas[initial.doc.capas.length].tipo==='imagen'&&after.doc.capas.filter(x=>x.rol==='fondo').length===1,'whole visible template with optional background as independent image '+width);assert.deepEqual(after.doc.fondo,initial.doc.fondo);await p.evaluate(()=>e.history('undo'));
++ await openInsert(p);await closeReview(p);assert.deepEqual((await state(p)).doc,initial.doc);check(true,'cancel changes nothing '+width);
++ if(width===1440){
++  const checks=await p.evaluate(({fixture,bold})=>{
++   const target=structuredClone(e.S.doc),src=e.normalizeProject(fixture),before=JSON.stringify(target),result={};
++   for(const [key,t] of [['layers',{...target,capas:Array.from({length:200},(_,i)=>({...target.capas[1],id:'limit'+i}))}],['fonts',{...target,fuentes:Array.from({length:25},(_,i)=>({nombre:'DivasFuente_Limit'+i,datos:'other'+i}))}]]){
++    try{e.templateInsertionPlan(src,['title'],{target:t});result[key]=false;}catch(x){result[key]=x.message.includes(key==='layers'?'200':'25');}
++   }
++   const reused={...target,fuentes:[...target.fuentes,{nombre:'DivasFuente_ExistingBold',datos:bold}]};result.dedupe=e.templateInsertionPlan(src,['title'],{target:reused}).fonts.length===0;
++   result.formats=[[1080,1080],[1080,1920],[1920,1080],[1428,400]].every(([w,h])=>{const plan=e.templateInsertionPlan(src,['title','subtitle','logo'],{target:{...target,lienzo:{ancho:w,alto:h}}});return plan.layers.every(x=>x.x-x.w/2>=0&&x.y-x.h/2>=0&&x.x+x.w/2<=w+.01&&x.y+x.h/2<=h+.01)&&Math.abs(plan.layers[0].w/plan.layers[0].h-850/150)<.001;});
++   result.immutable=JSON.stringify(target)===before;return result;
++  },{fixture,bold});for(const [key,value] of Object.entries(checks))check(value,'merge safeguard: '+key);
++  await p.evaluate(()=>{e.S.doc.capas[0].oculto=true;e.selectLayer('title');e.setPanelVisible(false);});const blank=await p.locator('#canvas').boundingBox();await p.mouse.click(blank.x+blank.width*.1,blank.y+blank.height*.75,{button:'right'});check((await p.locator('#layerMenu strong').innerText())==='Tu diseño completo','right click empty background ignores old selection');await p.evaluate(()=>{e.closeLayerMenu();e.S.doc.capas[0].oculto=false;});
++ }
++ // A member can insert, but cannot publish the whole design.
++ await p.evaluate(()=>{e.A.member.role='editor';e.selectLayer(null);e.openLayerMenu(null,200,200);});check(await p.locator('#layerMenu [data-action=templateCurrent]').count()===0,'member cannot publish agency content '+width);await p.evaluate(()=>e.closeLayerMenu());await openInsert(p);await p.locator('#importInsert').click();await ready(p);check((await state(p)).doc.capas.length===initial.doc.capas.length+3,'approved member inserts all visible content '+width);await p.evaluate(()=>e.history('undo'));
++ await openInsert(p);await p.evaluate(()=>q.tables.divas_templates[0].published=false);await p.locator('#importInsert').click();await ready(p);check((await p.locator('#importStatus').innerText()).includes('ya no tiene publicada'),'revoked publication checked again before insertion '+width);assert.deepEqual((await state(p)).doc,initial.doc);await closeReview(p);await p.evaluate(()=>q.tables.divas_templates[0].published=true);
++ if(width===390){
++  await p.evaluate(()=>{e.A.member.role='admin';e.setPanelVisible(false);e.selectLayer('title',{single:true});e.draw();});const b=await p.locator('#canvas').boundingBox();const pos=await p.evaluate(()=>({x:e.S.doc.capas[1].x,y:e.S.doc.capas[1].y,w:e.S.doc.lienzo.ancho,h:e.S.doc.lienzo.alto}));const start={x:b.x+pos.x/pos.w*b.width,y:b.y+pos.y/pos.h*b.height};
++  await touch(p,[start]);await touch(p,[{x:start.x+25,y:start.y+12}],'touchMove');await p.waitForTimeout(750);check(await p.locator('#layerMenu').isHidden(),'drag cancels long press instead of opening options');await touch(p,[],'touchEnd');check(await p.evaluate(y=>e.S.doc.capas[1].y!==y,pos.y),'touch still moves a selected small object');await p.evaluate(()=>e.history('undo'));
++ }
++ // Long operations cannot apply a stale template after a project or session change.
++ await openInsert(p);const stale=await p.evaluate(async()=>{const before=JSON.stringify(e.S.doc);e.A.epoch++;let error;try{await e.insertTemplate();}catch(x){error=x.message;}return {same:JSON.stringify(e.S.doc)===before,error};});
++ // T.epoch must guard content obtained under a previous account.
++ check(stale.same&&!!stale.error,'stale account review cannot be inserted '+width);await closeReview(p);
++ check(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),'no horizontal overflow '+width);
++ await p.evaluate(()=>{e.setTab('logos');e.selectLayer(null);});await p.screenshot({path:path.join(out,'images-'+width+'.png'),animations:'disabled'});await p.close();
++}
++check(errors.length===0,'no browser errors');fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({passed:checks,errors},null,2));console.log('TOTAL',checks);
++}catch(error){console.error('PAGE ERRORS',errors);if(activePage&&!activePage.isClosed()){console.error('UI STATUS',await activePage.locator('#toast,#importStatus,#templateStatus').allTextContents());await activePage.screenshot({path:path.join(out,'failure.png'),animations:'disabled'}).catch(()=>{});}throw error;}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
