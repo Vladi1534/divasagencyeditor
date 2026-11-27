@@ -1,0 +1,60 @@
+name: Prepare and verify Divas studio v47
+on:
+  push:
+    branches: [codex/transport-divas-studio-v47]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          path: transfer
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: da4bc44258f28a962fd36a14c5132b1d93baaebd
+          path: release
+      - name: Verify and apply exact patch
+        run: python3 transfer/.codex-upload/apply-release.py release prepare
+      - name: Install browser test dependencies
+        working-directory: release
+        run: |
+          npm ci --prefix tests --ignore-scripts
+          node tests/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Check desktop and mobile workflows
+        working-directory: release
+        env:
+          PW_TEST_SCREENSHOT_NO_FONTS_READY: 1
+        run: |
+          set -euo pipefail
+          export DIVAS_TEST_BROWSER="$(node -e 'process.stdout.write(require("./tests/node_modules/playwright").chromium.executablePath())')"
+          mkdir -p test-output
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          node tests/video-model.cjs
+          node tests/studio-v47-model.cjs
+          node tests/video-effects.mjs
+          node tests/video-v44-effects.mjs
+          node tests/studio-v47.cjs 2>&1 | tee test-output/studio-v47.log
+      - name: Regression checks for flyers, video and static packaging
+        if: always()
+        working-directory: release
+        env:
+          PW_TEST_SCREENSHOT_NO_FONTS_READY: 1
+        run: |
+          set -euo pipefail
+          export DIVAS_TEST_BROWSER="$(node -e 'process.stdout.write(require("./tests/node_modules/playwright").chromium.executablePath())')"
+          node tests/templates-v46.cjs 2>&1 | tee test-output/templates-v46.log
+          node scripts/build-static.mjs
+          node tests/static-delivery.cjs 2>&1 | tee test-output/delivery-v46.log
+      - name: Save test reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: divas-studio-v47-qa
+          path: release/test-output/
+          retention-days: 7
+      - name: Prepare verified release branch
+        run: python3 transfer/.codex-upload/apply-release.py release finish
