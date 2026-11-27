@@ -1,8 +1,8 @@
 {
   "parent": "aff72c607ac5dfb62a193d4bb440b1c21a79ea85",
-  "tree": "f7c2fb9e4cfecaff27abf3ba63111fa98a51b745",
-  "patch_sha256": "e944abfb112fea3aae9e663e05ee25b815f514758d7cacb82f12d45615edd5fa",
-  "ready_branch": "codex/ready-divas-templates-v46",
+  "tree": "4f3f519c9ed0cc45c4cb80a7c59415880e82a87d",
+  "patch_sha256": "60bef9dde266ba61cd624276b74ad57e328d93ba4970ae31fdfc1f0d0a45ff6f",
+  "ready_branch": "codex/ready-divas-templates-v46-r2",
   "transport_branch": "codex/transport-divas-templates-v46",
   "message": "v46: guardar dise\u00f1os completos e insertar plantillas sin reemplazar el flyer"
 }

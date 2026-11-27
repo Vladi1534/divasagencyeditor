@@ -29,6 +29,7 @@ jobs:
         env:
           PW_TEST_SCREENSHOT_NO_FONTS_READY: 1
         run: |
+          set -euo pipefail
           export DIVAS_TEST_BROWSER="$(node -e 'process.stdout.write(require("./tests/node_modules/playwright").chromium.executablePath())')"
           mkdir -p test-output
           node tests/templates-v46.cjs 2>&1 | tee test-output/templates-v46.log

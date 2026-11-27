@@ -275,7 +275,7 @@ index cce79b2..01abfdd 100644
 +    "test:templates:v46": "node templates-v46.cjs"
 diff --git a/tests/templates-v46.cjs b/tests/templates-v46.cjs
 new file mode 100644
-index 0000000..0103108
+index 0000000..3c65aaf
 --- /dev/null
 +++ b/tests/templates-v46.cjs
 @@ -0,0 +1,85 @@
@@ -350,7 +350,7 @@ index 0000000..0103108
 + }
 + // A member can insert, but cannot publish the whole design.
 + await p.evaluate(()=>{e.A.member.role='editor';e.selectLayer(null);e.openLayerMenu(null,200,200);});check(await p.locator('#layerMenu [data-action=templateCurrent]').count()===0,'member cannot publish agency content '+width);await p.evaluate(()=>e.closeLayerMenu());await openInsert(p);await p.locator('#importInsert').click();await ready(p);check((await state(p)).doc.capas.length===initial.doc.capas.length+3,'approved member inserts all visible content '+width);await p.evaluate(()=>e.history('undo'));
-+ await openInsert(p);await p.evaluate(()=>q.tables.divas_templates[0].published=false);await p.locator('#importInsert').click();await ready(p);check((await p.locator('#importStatus').innerText()).includes('ya no tiene publicada'),'revoked publication checked again before insertion '+width);assert.deepEqual((await state(p)).doc,initial.doc);await closeReview(p);await p.evaluate(()=>q.tables.divas_templates[0].published=true);
++ await openInsert(p);await p.evaluate(()=>q.tables.divas_templates.find(t=>t.id==='template').published=false);await p.locator('#importInsert').click();await ready(p);check((await p.locator('#importStatus').innerText()).includes('ya no tiene publicada'),'revoked publication checked again before insertion '+width);assert.deepEqual((await state(p)).doc,initial.doc);await closeReview(p);await p.evaluate(()=>q.tables.divas_templates.find(t=>t.id==='template').published=true);
 + if(width===390){
 +  await p.evaluate(()=>{e.A.member.role='admin';e.setPanelVisible(false);e.selectLayer('title',{single:true});e.draw();});const b=await p.locator('#canvas').boundingBox();const pos=await p.evaluate(()=>({x:e.S.doc.capas[1].x,y:e.S.doc.capas[1].y,w:e.S.doc.lienzo.ancho,h:e.S.doc.lienzo.alto}));const start={x:b.x+pos.x/pos.w*b.width,y:b.y+pos.y/pos.h*b.height};
 +  await touch(p,[start]);await touch(p,[{x:start.x+25,y:start.y+12}],'touchMove');await p.waitForTimeout(750);check(await p.locator('#layerMenu').isHidden(),'drag cancels long press instead of opening options');await touch(p,[],'touchEnd');check(await p.evaluate(y=>e.S.doc.capas[1].y!==y,pos.y),'touch still moves a selected small object');await p.evaluate(()=>e.history('undo'));

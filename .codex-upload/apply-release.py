@@ -15,6 +15,9 @@ if sys.argv[2]=='prepare':
 assert git('write-tree')==manifest['tree'],'Release tree mismatch'
 git('diff','--cached','--check')
 if sys.argv[2]=='finish':
+ result=json.loads((repo/'test-output/templates-v46/results.json').read_text())
+ assert result['passed']>=40 and not result['errors'],'Template QA failed'
+ assert 'PASS runtime files match sources' in (repo/'test-output/delivery-v46.log').read_text(),'Delivery QA failed'
  assert not git('diff','--name-only'),'Unexpected test edits'
  git('-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com','commit','-m',manifest['message'])
  git('push','origin','HEAD:refs/heads/'+manifest['ready_branch'])
