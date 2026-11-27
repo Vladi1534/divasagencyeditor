@@ -100,3 +100,11 @@ Ejecutar `CHROMIUM_EXECUTABLE=/ruta/chromium node tests/video-mobile-v45.cjs`. U
 - Pasaron también las regresiones v40/v42/v43/v44, el modelo, recorte, mezcla/exportación, captura del flyer, guardado concurrente, aislamiento por cuenta y entrega estática.
 
 No se ha probado en un Note 9 físico ni con el vídeo original de la captura. La prueba de teclado reduce el viewport; no sustituye una prueba del teclado del sistema en Android/iOS. Los escenarios anteriores se actualizaron únicamente para navegar por los nuevos botones móviles.
+
+### Estudio v47
+
+Video es una vista de la aplicación. Un enlace local `#video/<id>` vuelve al proyecto guardado en ese navegador y cuenta; no comparte los archivos. Atrás guarda y regresa al punto de entrada. «Diseño → Animar este flyer» convierte el lienzo en una escena de un vídeo independiente. El original conserva sus capas.
+
+Al importar en un vídeo vacío se elige el formato más cercano al primer clip o foto (vertical, cuadrado u horizontal). Un formato elegido a mano tiene prioridad. En «Cortar» los tiempos del cabezal y los fundidos se expresan en segundos del montaje; entrada y salida se refieren al archivo original. El intervalo de reproducción admite 0,5× a 3×; la velocidad cambia también el tono del sonido. La música de proyecto mantiene su velocidad.
+
+Para verificar los recorridos: instala las dependencias de `tests`, Chromium de Playwright y FFmpeg con VP8/Opus. Ejecuta `npm --prefix tests run test:studio:v47`. Las pruebas usan archivos sintéticos, leen el vídeo y el audio exportados y comprueban la navegación con ratón y con pantalla táctil emulada. No necesitan Supabase ni proyectos de personas reales.

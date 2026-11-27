@@ -28,7 +28,7 @@
  .dv-advanced>.dv-fields{padding:0}
 }
 @media(max-width:760px), (max-width:1000px) and (max-height:520px) and (pointer:coarse){
- dialog.dv-shell{inset:0 0 auto;margin:0;width:100%;height:var(--dv-mobile-height,100dvh);max-height:100dvh;border:0;border-radius:0;--dv-mobile-panel:min(44dvh,340px);font-size:13px}
+ main.dv-shell{inset:0 0 auto;margin:0;width:100%;height:var(--dv-mobile-height,100dvh);max-height:100dvh;border:0;border-radius:0;--dv-mobile-panel:min(44dvh,340px);font-size:13px}
  .dv-layout{position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
  .dv-shell button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .dv-shell button:focus-visible{outline-offset:-3px}

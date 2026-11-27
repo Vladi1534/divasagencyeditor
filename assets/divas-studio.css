@@ -1,0 +1,64 @@
+/* v47 · One working surface at a time. Preserve native focus and scroll for the returning flyer. */
+body[data-studio=video]{margin:0!important;padding:0!important;overflow:hidden}
+body[data-studio=video]>:is(header,#projects,#home,#workspace,#mobileBar,#layerMenu,#coNotice,#accessNotice,#guestNotice,#recoveryNotice,.font-pack-task){display:none!important}
+#divasVideoDialog[hidden]{display:none!important}
+main#divasVideoDialog.dv-shell{position:relative;inset:auto;z-index:auto;display:block;margin:0;padding:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none;outline:none;isolation:isolate}
+#divasVideoDialog .dv-topbar{position:static;box-shadow:none;border-radius:0;max-width:none;margin:0}
+#divasVideoDialog .dv-inspector-head{position:static;width:100%;box-shadow:none;border-radius:0;margin:0}
+.dv-shell[data-can-capture=false] [data-dv=animateFlyer]{display:none!important}
+.dv-ruler{cursor:crosshair;touch-action:none;user-select:none}
+.dv-ruler span{pointer-events:none}
+.dv-cut-controls{display:grid;gap:9px}
+.dv-cut-controls>small{font-size:10px;font-weight:750;letter-spacing:.1em;color:var(--dv-muted)}
+.dv-cut-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dv-cut-actions button:first-child{grid-column:1/-1;background:var(--dv-soft);color:var(--dv-accent);font-weight:700}
+.dv-shell .dv-scene .dv-trim-handle{z-index:1;width:min(14px,24%);pointer-events:auto;opacity:0}
+.dv-shell .dv-scene:is([aria-pressed=true],:hover,:focus-visible) .dv-trim-handle{opacity:1;background:var(--dv-soft)}
+.dv-shell .dv-scene .dv-trim-handle:after{left:50%;top:28%;bottom:28%;border-left:2px solid var(--dv-accent)}
+.dv-mobile-edit-tabs button[hidden],.dv-cut-controls label[hidden]{display:none!important}
+.dv-shell[data-mobile-selected=false] .dv-targetbar{display:none}
+.dv-shell[data-mobile-empty=true] .dv-media-content [data-dv=overlay]{display:none}
+.dv-shell [data-dv=tool][aria-disabled=true]{opacity:.45}
+.dv-project-menu strong{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dv-cut-controls #dvSpeedField{display:flex;align-items:center;justify-content:space-between;gap:8px}.dv-cut-controls #dvRate{width:auto;flex:0 1 60%}
+.dv-shell .dv-media-tools{position:static;margin:0;flex-wrap:wrap}
+.dv-shell .dv-media-tools:not([hidden])~label:has(#dvFit){display:none}
+.dv-shell .dv-inspector[data-tool=project] .dv-audio-fields{display:none}
+@media(min-width:761px){
+ .dv-layout>.dv-topbar{padding:9px 18px;gap:14px;min-height:58px}
+ .dv-topbar>.dv-close{order:-2;font-size:20px;line-height:1;width:40px;min-width:40px;padding:0;color:var(--dv-accent);border:1px solid var(--dv-line);border-radius:12px}
+ .dv-topbar>.dv-brand{border-right:1px solid var(--dv-line);padding-right:18px}
+ .dv-shell .dv-top-actions [data-dv=export]{min-width:108px}
+ .dv-shell .dv-stage{padding:12px 16px 8px}
+ .dv-shell .dv-preview-wrap{background:radial-gradient(ellipse at 50% 45%,#302332 0,#19151d 58%,#141117);border:1px solid #80658042;border-radius:14px}
+ .dv-empty:not([hidden]){gap:10px;color:#fff}.dv-empty p{color:#d9cad7}
+ .dv-empty button.dv-primary{border-radius:12px;padding:12px 21px;min-height:44px}
+ .dv-shell[data-inspector=open][data-mobile-tool=media] #dvEmpty>.dv-primary{display:none}
+ .dv-shell .dv-media-content{padding:16px;gap:9px}
+ .dv-project-content{padding:15px}.dv-project-content .dv-version{margin-top:10px}
+ .dv-shell .dv-transport{gap:10px}
+ #workspace #toolRail button{min-height:57px;border-radius:12px}
+ #workspace .ux-tool-grid .ux-tool-card{min-height:80px}
+}
+@media(max-width:760px), (max-width:1000px) and (max-height:520px) and (pointer:coarse){
+ main#divasVideoDialog.dv-shell{height:var(--dv-mobile-height,100dvh)}
+ .dv-topbar .dv-project-settings{display:none!important}
+ .dv-shell .dv-mobile-dock{grid-template-columns:repeat(var(--dv-dock-count,5),minmax(0,1fr))}
+ .dv-shell #dvEmpty>.dv-primary{display:block}
+ .dv-shell .dv-project-menu strong{font-size:13px;letter-spacing:0}
+ .dv-shell .dv-scene .dv-trim-handle{width:min(16px,24%)}
+ .dv-shell .dv-cut-actions button{min-height:44px}
+ .dv-inspector-scroll:has(.dv-cut-controls) .dv-cut-controls{margin-bottom:3px}
+}
+@media(prefers-reduced-motion:reduce){.dv-shell *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.dv-frame-step{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dv-frame-step button{font-size:12px;color:var(--dv-muted)}
+.dv-inspector [data-content=layers] .dv-targetbar{flex-wrap:wrap;padding:9px 0;border:0}
+.dv-inspector [data-content=layers] .dv-targetbar select{max-width:100%}
+.dv-shell[data-return-to="Mis proyectos"] .dv-top-actions [data-dv=library]{display:none}
+#workspace .ux-create-flyer:focus-visible,#workspace .ux-tool-card:focus-visible{outline:3px solid var(--ux-accent);outline-offset:-3px}
+#sidePanel .panel-parent{display:none}
+@media(max-width:760px){#sidePanel .panel-parent:not([hidden]){display:inline-flex;align-items:center;min-height:38px;min-width:44px;padding:0 7px 0 0;margin-right:4px;background:none;border:0;color:var(--ux-accent);font-size:12px}#sidePanel .panel-parent:not([hidden])+strong{display:inline}}
+.dv-shell .dv-clip-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dv-shell .dv-clip-tools button{width:auto;min-width:0}
+.dv-shell .dv-clip-tools :is(#dvToLayer,#dvToSequence):not([hidden]){grid-column:1/-1}
