@@ -8,6 +8,7 @@ const html = await readFile(join(root, 'index.html'), 'utf8');
 const references = [...html.matchAll(/(?:src|href)=["'](assets\/[^"'?#]+)(?:[^"']*)["']/g)].map(match => match[1]);
 const required = [...new Set([
   'index.html', 'plantilla-divas.json', ...references,
+  ...['divas','salsa','cafe','buzzcast'].map(k => 'assets/app-logos/'+k+'.png'),
   'assets/divas-video-export.mjs',
   'assets/divas-video-scrub.mjs',
   'assets/divas-video-render.mjs',

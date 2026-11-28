@@ -98,3 +98,7 @@ La prueba de publicación sirve exclusivamente la carpeta generada: ejecuta `nod
 Incluye la biblioteca Manuales → flyers de v38 y el editor de video de v39. Publica `index.html` y toda la carpeta `assets/` juntos. Video guarda sus proyectos en este navegador; Manuales utiliza la migración `supabase/13-divas-documentos.sql`.
 
 Consulta [Divas Video](docs/DIVAS-VIDEO.md) y [pruebas de video](tests/README-video.md).
+
+**Taller de Navidad (v48).** Desde **Mis proyectos → Crear flyer de Navidad** se abre una propuesta en formato historia. **Generar otra** explora seis colecciones; el selector permite volver a una concreta. Puedes editar una frase, desactivar *Estilo Divas* o cambiar el formato en *Formato y recursos*. **Usar esta idea** guarda una copia editable. En un proyecto abierto, **Diseño → Crear flyer de Navidad** parte de sus textos y fotos. En **Añadir → Adornos → Navidad** hay ilustraciones de la colección para colocar por separado.
+
+Cada composición nueva reserva espacio para el logo de Divas y para Salsa, Café y BuzzCast. Una cuenta aprobada que active recursos de agencia también puede incluir las variantes publicadas y vigentes: juntas (hasta tres extras), una firma alternada o solo la principal. Quien administra puede indicar el **Uso del logo en flyers automáticos** al editar un recurso en la categoría Logos. Las tres plantillas guiadas también rellenan los espacios de logo vacíos. El modo *Conservar mi distribución* respeta las capas existentes. No se necesita una migración SQL.
