@@ -37,7 +37,7 @@ nav a[aria-current]::after,nav a:hover::after{scale:1}
 .hero-inner{display:flex;align-items:center;min-height:clamp(555px,44.2vw,695px);padding:clamp(48px,5vw,85px) 0 clamp(76px,7.3vw,125px)}
 .photo{position:absolute;top:0;bottom:0;right:0;width:min(65%,1070px);z-index:-1}
 .photo picture,.photo picture img{display:block;width:100%;height:100%}
-.photo picture{mask-image:linear-gradient(to right,transparent,#000 26%)}
+.photo picture{mask-image:linear-gradient(to right,transparent 4%,#0001 12%,#0008 24%,#000e 35%,#000 46%)}
 .photo picture img{object-fit:cover;object-position:60% 32%}
 .live{position:absolute;display:flex;gap:.48em;align-items:center;top:23%;left:29%;font-size:clamp(14px,1.18vw,20px);line-height:1;font-weight:700;letter-spacing:.07em;border-radius:.7em;padding:.57em .82em;color:white;background:linear-gradient(140deg,#ff4d84,#df105c);box-shadow:0 6px 20px #b41f5b3b,inset 0 1px 2px #ffffffb5;transform:rotate(-8deg);border:1.5px solid #fffc}
 .live span{width:.56em;height:.56em;background:white;border-radius:50%}
@@ -45,13 +45,13 @@ nav a[aria-current]::after,nav a:hover::after{scale:1}
 .heart,.shine{position:absolute;height:auto}
 .heart{filter:drop-shadow(2px 6px 6px #ae054837)}
 .heart.large{width:8%;top:3.7%;left:18%;transform:rotate(-20deg)}
-.heart.tiny{width:4.8%;top:35%;left:44.5%;transform:rotate(12deg)}
-.heart.right{width:7%;top:31%;right:3.1%;transform:rotate(24deg)}
+.heart.tiny{width:4.8%;top:37.5%;left:45.2%;transform:rotate(12deg)}
+.heart.right{width:6.7%;top:31.5%;right:6%;transform:rotate(24deg)}
 .shine{color:white;filter:drop-shadow(0 0 6px #fff);aspect-ratio:36/44}
-.s1{top:15%;left:44%;width:3.5%}
-.s2{top:13%;left:47%;width:1.65%}
-.s3{top:47%;right:8%;width:4%}
-.s4{top:54%;right:5.5%;width:2%}
+.s1{top:12%;left:41%;width:3.5%}
+.s2{top:10%;left:44%;width:1.65%}
+.s3{top:45%;right:13%;width:4%}
+.s4{top:43%;right:11%;width:2%}
 .pitch{width:49%;font-size:clamp(16px,1.26vw,19px)}
 .eyebrow{font-size:clamp(12px,1vw,15px);font-weight:700;letter-spacing:.205em;text-transform:uppercase;color:#a4305b;line-height:1.35;gap:13px}
 .stars{position:relative;display:block;width:29px;height:28px;color:var(--gold)}
@@ -109,16 +109,18 @@ footer a span{margin-left:6px}
 }
 @media(min-width:1650px){
   .photo{right:calc((100% - 1650px)/2)}
-  .photo picture{mask-image:linear-gradient(to right,transparent,#000 26% 90%,transparent)}
+  .photo picture{mask-image:linear-gradient(to right,transparent 4%,#0001 12%,#0008 24%,#000e 35%,#000 46% 83%,#000c 91%,transparent)}
 }
 @media(max-width:1150px){
   :root{--width:88%}
   .pitch{width:50%}
   .photo{width:62%}
+  .photo picture{mask-image:linear-gradient(to right,transparent 4%,#0002 10%,#000b 22%,#000 36%)}
   .photo picture img{object-position:53% 34%}
   .heart.large{top:8%}
   .live{left:25%}
-  .heart.tiny{left:42%}
+  .heart.tiny{left:44%}
+  .heart.right{right:2%;top:24%}
   .actions{gap:12px}
   .actions .pill{padding-inline:19px;min-height:52px;gap:8px}
   .intro{max-width:min(90%,24em)}
@@ -132,7 +134,8 @@ footer a span{margin-left:6px}
   .hero-inner{min-height:490px;padding:48px 0 82px}
   .photo{width:59%}
   .photo picture img{object-position:46% 50%}
-  .heart.tiny{left:43%}
+  .heart.tiny{left:44.5%}
+  .heart.right,.s3,.s4{display:none}
   .live{left:20%}
   h1{font-size:7.15vw}
   .actions{font-size:14px;gap:9px}
@@ -163,16 +166,16 @@ footer a span{margin-left:6px}
   .intro{font-size:clamp(15px,3.8vw,17px);max-width:25em;margin:auto;line-height:1.46;text-wrap:balance}
   .actions{justify-content:center;gap:10px;margin-top:21px}
   .actions .pill{padding-inline:13px;min-height:48px;font-size:clamp(14px,3.5vw,16px);gap:7px}
-  .photo{order:2;position:relative;width:100%;height:clamp(282px,78vw,425px);margin-top:7px;overflow:hidden}
-  .photo picture{mask-image:linear-gradient(transparent,#000 20%);height:100%}
-  .photo picture img{object-position:72% 22%}
-  .live{left:13%;top:27%;font-size:13px}
-  .heart.large{width:10%;left:7%;top:53%}
-  .heart.tiny{width:6%;left:37%;top:32%}
-  .heart.right{right:4%;top:24%;width:9%}
-  .s1{top:10%;left:35%;width:6%}
+  .photo{order:2;position:relative;width:100%;height:clamp(237px,73vw,500px);margin-top:20px;overflow:hidden}
+  .photo picture{mask-image:radial-gradient(ellipse 119% 107% at 59% 107%,#000 99.6%,transparent 100%);height:100%}
+  .photo picture img{object-position:78% 5%}
+  .live{left:14%;top:19%;font-size:13px}
+  .heart.large{width:9%;left:5%;top:38%}
+  .heart.tiny{width:6%;left:42%;top:36.5%}
+  .heart.right{display:block;right:8%;top:30%;width:8%}
+  .s1{top:12%;left:36%;width:5%}
   .s2{top:9%;left:41%;width:3%}
-  .s3{width:6%;right:6%}
+  .s3{display:block;width:5%;right:12%;top:44%}
   .wave{height:36px}
   .platforms{padding:18px 12px 38px}
   .framed{gap:12px}
