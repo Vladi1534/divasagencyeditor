@@ -80,7 +80,9 @@ async function visit(page,base,width) {
   await page.goto(base+'/editor.html');
   await page.locator('#loginForm').waitFor();
   await signIn(page,'invalid');
-  await page.locator('#accountStatus:not(:empty)').waitFor();
+  // Wait for the rejection, not the transient "Entrando…" message.
+  await page.locator('body:not(.is-processing) #accountStatus')
+    .filter({hasText:'El correo o la contraseña no coinciden'}).waitFor();
   assert.ok(!await page.locator('#projects').isVisible());
   state.membership='denied';
   await signIn(page);
