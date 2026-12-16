@@ -6,7 +6,8 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'public');
-const types = { '.html':'text/html', '.js':'application/javascript', '.mjs':'application/javascript', '.css':'text/css', '.json':'application/json', '.wasm':'application/wasm', '.png':'image/png' };
+const { visit,picture } = require('./portada.cjs');
+const types = { '.svg':'image/svg+xml', '.woff2':'font/woff2', '.webp':'image/webp', '.html':'text/html', '.js':'application/javascript', '.mjs':'application/javascript', '.css':'text/css', '.json':'application/json', '.wasm':'application/wasm', '.png':'image/png' };
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -36,19 +37,23 @@ const server = http.createServer(async (req, res) => {
     for (const width of [390, 1440]) {
       const page = await browser.newPage({ viewport:{width, height:900} });
       const errors = []; page.on('pageerror', e => errors.push(e.message));
-      await page.route(/supabase\.(co|in)/, route => route.abort());
-      await page.goto(base);
+      try {
+      await visit(page,base,width);
       await page.getByRole('button', {name:'▷ Crear video', exact:true}).click();
       await page.locator('#divasVideoDialog').waitFor({state:'visible'});
       assert.ok(await page.locator('#dvCanvas').isVisible());
       assert.equal(await page.locator('#divasVideoDialog').evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
       await page.locator('[data-dv=close]').click();
       await page.locator('.manual-home-entry').click();
-      await page.locator('#accountDialog').waitFor({state:'visible'});
+      await page.locator('#manualDialog').waitFor({state:'visible'});
       assert.equal(await page.getByText('Faltan los archivos de la biblioteca.', {exact:false}).count(), 0);
       assert.deepEqual(errors, []);
-      await page.close();
-      console.log('PASS delivered folder: Video opens, Manuales reaches account, no script errors at ' + width + 'px');
+      console.log('PASS delivered folder: Video and Manuales open at ' + width + 'px');
+      } catch (error) {
+        console.error(page.url(),(await page.locator('body').innerText()).slice(0,500));
+        await picture(page,'failure-'+width);
+        throw error;
+      } finally { await page.close(); }
     }
     console.log('PASS runtime files match sources, query strings work, development files excluded');
   } finally { if (browser) await browser.close(); await new Promise(resolve => server.close(resolve)); }

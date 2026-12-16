@@ -1,0 +1,27 @@
+name: Divas Agency – portada y acceso
+on:
+  push:
+    branches: [codex/qa-portada-divas-v49]
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: |
+          node scripts/build-static.mjs
+          npm ci --prefix tests --ignore-scripts
+          node tests/node_modules/playwright/cli.js install chromium --only-shell
+      - name: Verificar escritorio, teléfono y cuenta de prueba
+        run: node tests/static-delivery.cjs
+      - name: Guardar vistas para revisión
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: vistas-divas
+          path: test-output/portada
+          retention-days: 2
