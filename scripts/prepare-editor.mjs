@@ -23,6 +23,8 @@ export function prepareEditor(source, access) {
   <a href="./">Volver a la agencia</a>
 </div>`);
   insert('<h2 id="accountTitle">', '<img class="access-brand" alt="Divas Agency" src="assets/portada/divas.webp" width="132"><h2 id="accountTitle">');
+  // The v48 document adapter calls host.show only after checking membership.
+  insert('window.DivasDocuments?.init({', 'window.DivasDocuments?.init({\n show:showDialog,');
   insert('function updateAccountUI(){', 'function updateAccountUI(){\n  syncAccess();');
   insert('async function initializeProjects(){', `async function initializeProjects(){
   // No leer, migrar ni mostrar los borradores del modo invitada.

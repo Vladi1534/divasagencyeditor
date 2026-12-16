@@ -34,21 +34,28 @@ const server = http.createServer(async (req, res) => {
       assert.equal((await fetch(base + '/' + name)).status, 404, name);
     }
     browser = await chromium.launch({ ...(process.env.DIVAS_TEST_BROWSER ? {executablePath:process.env.DIVAS_TEST_BROWSER} : {}), args:['--no-sandbox','--disable-dev-shm-usage'] });
-    for (const width of [390, 1440]) {
+    for (const width of [1440,390,320,360,768,1024,1920]) {
       const page = await browser.newPage({ viewport:{width, height:900} });
       const errors = []; page.on('pageerror', e => errors.push(e.message));
       try {
-      await visit(page,base,width);
-      await page.getByRole('button', {name:'▷ Crear video', exact:true}).click();
-      await page.locator('#divasVideoDialog').waitFor({state:'visible'});
-      assert.ok(await page.locator('#dvCanvas').isVisible());
-      assert.equal(await page.locator('#divasVideoDialog').evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
-      await page.locator('[data-dv=close]').click();
-      await page.locator('.manual-home-entry').click();
-      await page.locator('#manualDialog').waitFor({state:'visible'});
-      assert.equal(await page.getByText('Faltan los archivos de la biblioteca.', {exact:false}).count(), 0);
-      assert.deepEqual(errors, []);
-      console.log('PASS delivered folder: Video and Manuales open at ' + width + 'px');
+        if (![390,1440].includes(width)) {
+          await page.goto(base);
+          await picture(page,'inicio-'+width);
+          assert.equal(await page.evaluate(()=>document.body.scrollWidth > innerWidth),false);
+          continue;
+        }
+        await visit(page,base,width);
+        await page.getByRole('button', {name:'▷ Crear video', exact:true}).click();
+        await page.locator('#divasVideoDialog').waitFor({state:'visible'});
+        assert.ok(await page.locator('#dvCanvas').isVisible());
+        assert.equal(await page.locator('#divasVideoDialog').evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
+        await page.locator('[data-dv=close]').click();
+        await page.locator('#divasVideoDialog').waitFor({state:'hidden'});
+        await page.locator('.manual-home-entry').click();
+        await page.locator('#manualDialog').waitFor({state:'visible'});
+        assert.equal(await page.getByText('Faltan los archivos de la biblioteca.', {exact:false}).count(), 0);
+        assert.deepEqual(errors, []);
+        console.log('PASS delivered folder: Video and Manuales open at ' + width + 'px');
       } catch (error) {
         console.error(page.url(),(await page.locator('body').innerText()).slice(0,500));
         await picture(page,'failure-'+width);

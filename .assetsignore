@@ -1,6 +1,3 @@
-# Also keep a legacy --assets . deployment limited to the actual website.
+# Only deploy the generated public/ directory (see wrangler.jsonc).
+# In particular, never expose the unbundled QA editor with --assets .
 *
-!index.html
-!plantilla-divas.json
-!assets/
-!assets/**

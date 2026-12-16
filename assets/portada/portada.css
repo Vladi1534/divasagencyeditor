@@ -24,7 +24,7 @@ nav a{position:relative;padding:12px 0;white-space:nowrap;transition:color .18s}
 nav a::after{content:'';position:absolute;height:2px;background:var(--rose);border-radius:100%;bottom:5px;left:0;right:0;scale:0 1;transition:scale .2s}
 nav a[aria-current],nav a:hover,footer a:hover{color:var(--berry)}
 nav a[aria-current]::after,nav a:hover::after{scale:1}
-.pill{width:fit-content;justify-content:center;gap:10px;padding:0 25px;min-height:56px;line-height:1.15;font-weight:700;border-radius:40px;transition:transform .2s,background-color .2s,box-shadow .2s}
+.pill{width:fit-content;white-space:nowrap;justify-content:center;gap:10px;padding:0 25px;min-height:56px;line-height:1.15;font-weight:700;border-radius:40px;transition:transform .2s,background-color .2s,box-shadow .2s}
 .login{border:1.2px solid #d54c80;color:#b91957;min-height:45px;gap:8px;font-size:15px;padding-inline:22px}
 .login svg{width:19px}
 .login:hover,.secondary:hover{background:#ffe5ee}
@@ -60,7 +60,7 @@ nav a[aria-current]::after,nav a:hover::after{scale:1}
 h1,h2:not(.eyebrow){font-family:Playfair,Georgia,serif;font-weight:400;letter-spacing:-.052em;line-height:1.1}
 h1{font-size:clamp(66px,6.92vw,104px);margin:16px 0 24px;white-space:nowrap;line-height:1.03}
 .script{position:relative;display:inline-block;color:var(--rose);font:1.24em/.96 Firma,'Brush Script MT',cursive;letter-spacing:-.035em;transform:rotate(-3deg);margin:.025em 0 0 .045em;-webkit-text-stroke:.007em}
-.signature{position:absolute;inset:0 auto auto -3%;width:136%;height:110%;overflow:visible;pointer-events:none}
+.signature{position:absolute;inset:0 auto auto 3%;width:136%;height:110%;overflow:visible;pointer-events:none}
 .intro{max-width:25em;line-height:1.6;color:#604256;text-wrap:pretty}
 .actions{gap:14px;margin-top:clamp(25px,2.45vw,42px);font-size:clamp(15px,1.17vw,18px)}
 .actions svg{width:1.47em;height:1.47em}
@@ -162,8 +162,8 @@ footer a span{margin-left:6px}
   .script{margin-left:-.36em}
   .intro{font-size:clamp(15px,3.8vw,17px);max-width:25em;margin:auto;line-height:1.46;text-wrap:balance}
   .actions{justify-content:center;gap:10px;margin-top:21px}
-  .actions .pill{padding-inline:17px;min-height:48px;font-size:clamp(14px,3.5vw,16px);gap:7px}
-  .photo{order:2;position:relative;width:100%;height:clamp(287px,80vw,425px);margin-top:-10px;overflow:hidden}
+  .actions .pill{padding-inline:13px;min-height:48px;font-size:clamp(14px,3.5vw,16px);gap:7px}
+  .photo{order:2;position:relative;width:100%;height:clamp(282px,78vw,425px);margin-top:7px;overflow:hidden}
   .photo picture{mask-image:linear-gradient(transparent,#000 20%);height:100%}
   .photo picture img{object-position:72% 22%}
   .live{left:13%;top:27%;font-size:13px}
@@ -198,10 +198,14 @@ footer a span{margin-left:6px}
   .brand img{width:100px}
   .header-row{gap:4px}
   .login{padding-inline:11px}
-  .actions{gap:7px}
+  .actions{gap:9px}
   .actions .pill{padding-inline:11px;gap:5px;font-size:13px}
   nav{gap:5px;font-size:12px}
   h1{font-size:14.5vw}
+}
+@media(max-width:348px){
+  .full-label{display:none}
+  .actions .pill{padding-inline:18px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

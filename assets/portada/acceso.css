@@ -15,7 +15,11 @@ html[data-locked] #accountDialog .dialog-body,html[data-locked] #recoveryDialog 
 html[data-locked] #accountDialog .primary,html[data-locked] #recoveryDialog .primary{border:0;border-radius:35px;min-height:48px;background:linear-gradient(120deg,#dc226a,#bd1053);color:white;font-size:16px}
 html[data-locked] .account-tabs button{font-size:14px;line-height:1.12;border-radius:12px}
 html[data-locked] #accountDialog .help{font-size:14px}
-html[data-locked] #accountDialog input{border-radius:12px}
+html[data-locked] #accountDialog input,html[data-locked] #recoveryDialog input{border-radius:12px;width:100%;font-size:16px}
+html[data-locked] dialog .field label{font-size:14px;font-weight:700}
+html[data-locked] #accountDialog .field{margin-bottom:14px}
+html[data-locked] dialog[open]{animation:none!important}
+html[data-locked] #loginForm [data-action=passwordVisibility]{font-size:14px;margin:0 0 14px}
 html[data-locked] #accountDialog :focus-visible{outline:2px solid #c02662;outline-offset:2px}
 html[data-locked] #accountStatus:not(:empty){margin-top:14px}
 @media(max-width:420px),(max-height:680px){

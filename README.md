@@ -1,5 +1,15 @@
 # Divas Agency Editor
 
+## v49 · Portada de la agencia y acceso de integrantes
+
+La dirección principal muestra la presentación de Divas, BuzzCast, Salsa y Café, las preguntas frecuentes y los enlaces de contacto. La portada no abre proyectos, carga el SDK ni consulta Supabase. Los textos y datos públicos están en `portada.html`. Los estilos, la imagen ilustrativa y las fuentes con sus licencias están en `assets/portada/`.
+
+**Iniciar sesión** lleva al acceso del editor. El cliente comprueba la sesión y la membresía activa con Supabase antes de mostrar las herramientas. Las solicitudes pendientes continúan en la vista de cuenta. Al cerrar sesión se vuelve a la portada. Los enlaces anteriores de solicitud, confirmación de correo, contraseña y video siguen funcionando. Los proyectos locales de invitada no se borran ni se mezclan con una cuenta.
+
+La compilación genera `public/index.html` a partir de la portada y `public/editor.html` a partir de la fuente histórica `index.html` y la integración de acceso de `scripts/`. **Sirve únicamente la carpeta generada**. El HTML fuente del editor conserva el entorno sin conexión para las pruebas antiguas. Los datos privados siguen protegidos por los permisos del servidor. No se requieren cambios en Supabase.
+
+Para comprobar la versión publicada en un entorno local, ejecuta `node scripts/build-static.mjs` y sirve `public/`. Para las pruebas de integración, instala las dependencias con `npm ci --prefix tests`, instala Chromium con `node tests/node_modules/playwright/cli.js install chromium` y ejecuta `npm --prefix tests run test:delivery`. Se simulan las respuestas de Supabase y se prueban el inicio de sesión, la aprobación de cuentas, Video y Manuales sin escribir en producción.
+
 ## v46 · Plantillas dentro de tu flyer
 
 Clic derecho en PC o pulsación mantenida en móvil → **Guardar diseño completo en la agencia** (administración). **Imágenes → Insertar plantilla** permite añadir todo el contenido visible, solo textos o elementos concretos al proyecto abierto. Conserva el flyer actual, con fondo opcional y deshacer en un paso. Sin SQL. [Guía v46](docs/PLANTILLAS-v46.md).
@@ -17,7 +27,7 @@ Editor estático para proyectos, recursos privados de agencia y flyers editables
 
 ## Publicación en Cloudflare
 
-El comando de despliegue es `npx wrangler deploy`, ejecutado desde la raíz del repositorio. `wrangler.jsonc` prepara automáticamente `public/` con `index.html`, la plantilla y **todos los archivos de assets/**. El empaquetado falla si falta un módulo esencial de Manuales o Video. No se requieren dependencias de compilación ni otro SQL para esta corrección.
+El comando de despliegue es `npx wrangler deploy`, ejecutado desde la raíz del repositorio. `wrangler.jsonc` prepara automáticamente `public/` con `index.html`, `editor.html`, la plantilla y **todos los archivos de assets/**. El empaquetado falla si falta un módulo esencial de Manuales o Video. No se requieren dependencias de compilación ni otro SQL para esta corrección.
 
 No publiques solo el HTML: los botones de Manuales y Video necesitan sus módulos, estilos y bibliotecas locales. Un despliegue verde debe comprobarse abriendo ambos botones en la web publicada. `public/` se genera; no se edita ni se sube a Git.
 
@@ -68,7 +78,7 @@ Botón destacado **Quitar fondo** con cuentagotas, detección de color uniforme,
 ### Activación
 
 1. Ejecuta completo [supabase/13-divas-documentos.sql](supabase/13-divas-documentos.sql) en el SQL Editor del proyecto Supabase que ya usa el editor. Es una migración adicional, no una reinstalación. No modifica las cuentas, proyectos ni recursos existentes.
-2. Publica **index.html y la carpeta assets completa**. Esta versión incluye el lector PDF local; reemplazar solo `index.html` no basta.
+2. Publica el contenido de **public/** generado por la compilación. Esta versión incluye el lector PDF local; reemplazar solo `index.html` no basta.
 3. Entra como administrador, abre Manuales → flyers y sube el documento. No hace falta crear otro usuario ni compartir claves privadas.
 
 La configuración crea `divas_documents` y el bucket **privado** `divas-documents`. Requiere las funciones de autorización de la instalación Divas anterior. Si se ejecuta en otro proyecto, muestra un error claro y revierte la migración.
@@ -95,7 +105,7 @@ La prueba de publicación sirve exclusivamente la carpeta generada: ejecuta `nod
 
 ## Divas Video · v39
 
-Incluye la biblioteca Manuales → flyers de v38 y el editor de video de v39. Publica `index.html` y toda la carpeta `assets/` juntos. Video guarda sus proyectos en este navegador; Manuales utiliza la migración `supabase/13-divas-documentos.sql`.
+Incluye la biblioteca Manuales → flyers de v38 y el editor de video de v39. Publica el contenido de `public/` tras compilar. Video guarda sus proyectos en este navegador; Manuales utiliza la migración `supabase/13-divas-documentos.sql`.
 
 Consulta [Divas Video](docs/DIVAS-VIDEO.md) y [pruebas de video](tests/README-video.md).
 
