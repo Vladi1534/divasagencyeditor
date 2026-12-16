@@ -1,0 +1,29 @@
+@font-face{font-family:DM;src:url(dm.woff2) format('woff2');font-display:swap}
+@font-face{font-family:DM;src:url(dm-bold.woff2) format('woff2');font-weight:700;font-display:swap}
+#guestNotice,.access-brand,#acceso{display:none!important}
+html[data-locked] body{background:radial-gradient(ellipse at 23% 15%,#fff9fa 5%,transparent 67%),linear-gradient(125deg,#ffe4ed,#ffccd9);min-height:100dvh}
+html[data-locked] #acceso{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:100dvh;color:#57243f;font:16px/1.5 DM,sans-serif}
+html[data-locked] #acceso a{color:#b41453;text-decoration:underline;text-underline-offset:4px}
+html[data-locked]:has(dialog[open]) #acceso{visibility:hidden}
+html[data-locked] #accountDialog,html[data-locked] #recoveryDialog{font-family:DM,system-ui,sans-serif;border-radius:24px;max-height:94dvh;overflow:auto;box-shadow:0 20px 68px #84235124}
+html[data-locked] dialog::backdrop{background:#ffedf431;backdrop-filter:none}
+html[data-locked] #accountDialog .dialog-head{position:relative;text-align:center;justify-content:center;border:0;padding:22px 22px 0;background:none}
+html[data-locked] #accountDialog .dialog-head button{position:absolute;right:14px;top:14px;background:none;border:0;box-shadow:none;font-size:24px;padding:0;width:40px;height:40px}
+html[data-locked] #accountDialog .dialog-head h2{font-size:24px;letter-spacing:-.05em}
+html[data-locked] .access-brand{display:block!important;height:auto;margin:0 auto 14px}
+html[data-locked] #accountDialog .dialog-body,html[data-locked] #recoveryDialog .dialog-body{padding:18px 24px 22px;max-height:none;overflow:visible}
+html[data-locked] #accountDialog .primary,html[data-locked] #recoveryDialog .primary{border:0;border-radius:35px;min-height:48px;background:linear-gradient(120deg,#dc226a,#bd1053);color:white;font-size:16px}
+html[data-locked] .account-tabs button{font-size:14px;line-height:1.12;border-radius:12px}
+html[data-locked] #accountDialog .help{font-size:14px}
+html[data-locked] #accountDialog input,html[data-locked] #recoveryDialog input{border-radius:12px;width:100%;font-size:16px}
+html[data-locked] dialog .field label{font-size:14px;font-weight:700}
+html[data-locked] #accountDialog .field{margin-bottom:14px}
+html[data-locked] dialog[open]{animation:none!important}
+html[data-locked] #loginForm [data-action=passwordVisibility]{font-size:14px;margin:0 0 14px}
+html[data-locked] #accountDialog :focus-visible{outline:2px solid #c02662;outline-offset:2px}
+html[data-locked] #accountStatus:not(:empty){margin-top:14px}
+@media(max-width:420px),(max-height:680px){
+  html[data-locked] #accountDialog .dialog-body{padding:14px 16px}
+  html[data-locked] #accountDialog .dialog-head{padding-top:15px}
+  html[data-locked] .access-brand{width:106px;margin-bottom:8px}
+}
