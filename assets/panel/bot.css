@@ -48,3 +48,6 @@ p{margin:0 0 14px;color:var(--da-muted);font-size:14px}
 @keyframes appear{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-height:500px){#card{padding:8px 12px}h2{font-size:18px;margin:0 0 4px}p{font-size:13px;margin-bottom:9px}}
+#steps{display:flex;align-items:center;justify-content:space-between;color:var(--da-muted);margin:-4px 0 10px;border-block:1px solid var(--da-border);font-size:12px}
+#steps button{padding:0 4px;background:transparent;font-size:13px}
+#steps button:disabled{cursor:default;color:var(--da-muted);opacity:.56}

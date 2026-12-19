@@ -100,6 +100,7 @@
         <form id="question"><input id="ask" maxlength="160" type="search" required autocomplete="off" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta a Divas Bot"><button aria-label="Preguntar" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
         <div id="suggest"></div><div class="foot"><button type="button" id="pause"></button><button type="button" id="side">Cambiar lado</button></div>
       </div>
+      <div id="steps" hidden><button type="button" id="prev">‹ Anterior</button><span id="position"></span><button type="button" id="next">Siguiente ›</button></div>
       <div id="follow" hidden><button type="button" id="again">Otra pregunta</button><button type="button" class="primary" id="learn">Ver tutorial</button></div>
     </section>`;
   const robot=$('#robot'),card=$('#card'),tip=$('#tip'),ring=$('#ring'),input=$('#ask');
@@ -234,7 +235,7 @@
     return [...(can('team')?['Invitar emisora','Rendimiento','Editar portada']:['Registrar jornada','Mis metas','Mi perfil']), 'Regalos','Soporte'];
   }
   function close(restore=true){
-    sequence++;pending=false;target=null;topic=null;card.hidden=ring.hidden=true;robot.setAttribute('aria-expanded','false');
+    sequence++;pending=false;target=null;topic=null;walk=[];card.hidden=ring.hidden=true;robot.setAttribute('aria-expanded','false');
     input.value='';hideTip();
     if(restore&&shown(openedFrom))openedFrom.focus({preventScroll:true});
     openedFrom=null;
@@ -247,7 +248,7 @@
   function question(message){
     sequence++;pending=false;target=null;hideTip();
     openedFrom=robot;
-    $('#chat').hidden=false;$('#follow').hidden=true;
+    $('#chat').hidden=false;$('#steps').hidden=$('#follow').hidden=true;
     label('¿En qué te ayudo?',message||'Puedo mostrarte dónde está cada herramienta. Pregúntame sin incluir datos privados.');
     $('#suggest').replaceChildren(...choices().map(k=>{
       const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=()=>ask(k);return b;
@@ -279,14 +280,14 @@
   function intent(q){
     if(/cerrar sesion|salir de mi cuenta/.test(q))return 'logout';
     if(/\btema\b|modo|oscuro|claro|noche|apariencia/.test(q))return 'theme';
-    if(/alta manual|rango|permis|suspen|accesos|\brol(es)?\b|visita|administrar cuentas|reactiv/.test(q))return 'accounts';
+    if(/alta manual|crear (una )?cuenta|rango|permis|suspen|accesos|\brol(es)?\b|visita|administrar cuentas|reactiv/.test(q))return 'accounts';
     if(/portada|pagina principal|video.*(app|plataforma|salsa|cafe|buzz|logo)/.test(q))return 'landing';
     if(/regalo|gift|diamante/.test(q))return 'gifts';
     if(/perfil|alias|\bid\b|mis datos/.test(q))return 'profile';
     if(/soporte|problema|contacto|consulta|reclamo|ayuda tecnica|bandeja/.test(q))return 'support';
     if(/cuenta|contrasena|clave|correo/.test(q))return 'account';
-    if(/rendimi|jornada|meta|horas?|tiempo valido|monedas|estadistic|resultado|ganancia|transmisi|reporte/.test(q))return can('report')?'report':/meta|valida/.test(q)?'goals':'performance';
-    if(/invita|registro|registrar.*(chica|emisora)|aprobar|rechaz|solicitud|emisora|equipo|enlace/.test(q))return 'team';
+    if(/rendimi|jornada|meta|\bhoras?\b|tiempo valido|monedas|estadistic|resultado|ganancia|transmisi|reporte/.test(q))return can('report')?'report':/meta|valida/.test(q)?'goals':'performance';
+    if(/invita|registro|registrar.*(chica|emisora)|aprobar|rechaz|solicitud|emisora|chicas|equipo|enlace/.test(q))return 'team';
     if(/manual|documento|pdf|word/.test(q))return 'manuals';
     if(/video|clip|audio|musica/.test(q))return /capa|audio|musica|recortar|clip/.test(q)?'videoLayers':'video';
     if(/recurso|temporada/.test(q)&&can('resources'))return 'resources';
@@ -346,11 +347,12 @@
       }
       if(id==='landing'){
         const app=/salsa/.test(q)?'salsa':/cafe/.test(q)?'cafe':'buzzcast';
-        if(/texto|presentacion|titulo/.test(q))return pageResult(id,'#publishForm input[type=text],#publishForm textarea','Edita la presentación. Revisa la vista previa antes de publicar.');
+        if(/contacto|whatsapp|tiktok/.test(q))return pageResult(id,/tiktok/.test(q)?'[name=tiktok]':'[name=whatsapp]','Revisa tus datos de contacto y comprueba los enlaces en la vista previa.');
+        if(/texto|presentacion|titulo/.test(q))return pageResult(id,'#publishForm [name=headline]','Edita la presentación. Revisa la vista previa antes de publicar.');
         return pageResult(id,'.pick:has([data-video='+app+'])','Elige un MP4 o WebM de hasta 50 MB en la app correspondiente. Revisa el video antes de publicar.');
       }
       if(id==='report')return pageResult(id,'#searchStats,#platform','Elige plataforma y mes. Busca por nombre, alias o ID y pulsa «Ver rendimiento» en la ficha.');
-      if(id==='performance')return pageResult(id,'#addDay','Pulsa «Registrar jornada». Elige la fecha y suma las horas y las monedas de todas tus transmisiones de ese día.');
+      if(id==='performance')return pageResult(id,'#addDay','Aquí registras las horas y monedas del día. Puedes pulsar «Registrar jornada» o seguir el recorrido para revisar los filtros.');
       if(id==='goals')return pageResult(id,'#view details summary','Abre las metas para indicar las horas y monedas que quieres alcanzar en el mes. En BuzzCast cuentan hasta 3 horas al día.');
       if(id==='profile')return pageResult(id,'#view form input','Completa tu ficha y los ID de tus plataformas. Pulsa «Guardar perfil» cuando termines.');
       if(id==='support')return pageResult(id,'#view summary,#view .thread,#view .box h2,#view textarea',can('accounts')?'Abre una consulta en tu bandeja para leerla y responder.':'Abre la opción de contacto y explica en qué paso te quedaste. Vuelve a Soporte para leer la respuesta.');
@@ -377,12 +379,54 @@
     return result(id,visible('#projects .panel-return'),'Vuelve a Mi panel para acceder a esta sección. Puedes revisar los pasos aquí.');
   }
 
+  // Un recorrido apunta a controles existentes. Nunca pulsa, rellena ni envía un formulario.
+  function tour(id,first){
+    if(!first||!shown(first))return [];
+    const base=first.getRootNode();
+    const routes={
+      start:[['.apps','Conoce las apps','Si ves el símbolo de reproducción en un logo, tócalo para conocer la plataforma.'],['.actions a.primary','Habla con la agencia','Envía tus dudas por WhatsApp antes de inscribirte.'],['.join-register','Solicita tu acceso','Completa el formulario de registro y confirma tu correo.']],
+      access:[['#registerEmail','Revisa tu correo','Usa un correo al que tengas acceso. Aquí recibirás la confirmación.'],['#registerPassword','Elige tu contraseña','Usa al menos 12 caracteres y repite la misma contraseña abajo. No la compartas.'],['#registerForm [type=submit]','Envía tu solicitud','Después de confirmar tu correo, espera la aprobación de la agencia.']],
+      profile:[['[name=schedule]','Tu horario habitual','Indica los días y las horas en que sueles transmitir.'],['[name=buzzcast]','Tus plataformas','Anota el identificador de cada app que uses. Puedes dejar las otras vacías.'],['#view form [type=submit]','Guarda tu ficha','Revisa los datos y pulsa aquí cuando quieras conservar los cambios.']],
+      performance:[['#platform','Comprueba la plataforma','Cada app tiene su propio historial. Verifica cuál estás viendo.'],['#month','Elige el mes','Selecciona el mes que contiene la fecha de tu transmisión.'],['.performance .box h2','Revisa tus metas','Compara lo acumulado con tu objetivo mensual. Para anotar el total del día, vuelve a «Registrar jornada».']],
+      report:[['#platform','Elige la plataforma','Los resultados corresponden a la app seleccionada.'],['#month','Cambia el período','Elige el mes que quieres comparar.'],['[data-report]','Consulta una ficha','Cada emisora tiene este botón. Pulsa el de la persona que quieres revisar para ver su detalle.']],
+      team:[['#invite','Comparte el registro','Este enlace sirve para varias personas y no caduca.'],['.team .box h2','Revisa las solicitudes','Comprueba el nombre y el correo. La aprobación se habilita tras confirmar el correo.'],['.team input[type=search]','Busca en el equipo','Busca por nombre, país o ID para consultar la ficha de una emisora.']],
+      accounts:[['#memberSearch','Encuentra la cuenta','Busca por nombre o correo y comprueba que la ficha sea la correcta.'],['.roleSwitch','Revisa los permisos','La marca indica el rango actual de esta ficha. Un cambio de rango requiere confirmación.']],
+      landing:[['[name=headline]','Presenta la agencia','Revisa el título, la firma y la presentación.'],['[name=whatsapp]','Comprueba el contacto','Incluye el código de país y verifica también el usuario de TikTok.'],['#preview','Prueba tu portada','Usa la vista previa antes de publicar. Los cambios se muestran al público cuando pulsas «Publicar cambios».']],
+      gifts:[['#giftSort','Ordena los regalos','Cambia el orden para encontrar el valor que buscas.'],['#giftMode','Elige la presentación','Prueba «Icono para flyer». Si faltan detalles, selecciona «Tarjeta original».'],['#withPicture','Filtra por imagen','Activa esta casilla si quieres ver solo regalos que ya tienen imagen.']],
+      video:[['#dvRatio','Elige el formato','Prueba el formato vertical para una historia.'],['.dv-timeline-head','Organiza los clips','En la línea de tiempo puedes recortar o añadir capas.'],['#dvExport','Exporta tu video','Reproduce todo el proyecto y comprueba el audio antes de exportar.']]
+    };
+    const seen=new Set([first]);
+    return (routes[id]||[]).flatMap(([selector,title,text])=>{
+      const element=visible(selector,base);
+      if(!element||seen.has(element))return [];
+      seen.add(element);return [{element,title,text}];
+    });
+  }
+  let walk=[],step=0;
+  function showStep(index){
+    const item=walk[index];
+    if(!item||!can(topic))return close();
+    step=index;
+    target=shown(item.element)?item.element:null;
+    if(target)target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+    $('#follow').hidden=false;
+    $('#steps').hidden=walk.length<2;
+    $('#prev').disabled=index===0;
+    $('#next').disabled=index===walk.length-1;
+    $('#position').textContent=(index+1)+' de '+walk.length;
+    label(item.title,item.text);
+    if(!index)$('#learn').focus({preventScroll:true});
+    else if($('#next').disabled)$('#prev').focus({preventScroll:true});
+    schedule();
+  }
+  $('#prev').onclick=()=>showStep(step-1);
+  $('#next').onclick=()=>showStep(step+1);
   async function ask(raw){
     if(!raw.trim())return;
     const ticket=++sequence;
     pending=true;hideTip();target=null;
     input.blur();input.value='';
-    $('#chat').hidden=true;$('#follow').hidden=true;
+    $('#chat').hidden=true;$('#steps').hidden=$('#follow').hidden=true;
     label('Un momento…','Estoy buscando la herramienta.');
     let answer;
     try{answer=await route(raw,ticket)}catch{}
@@ -391,12 +435,8 @@
     if(!answer||!can(answer.id))return question('No encontré esa herramienta. Prueba con una de estas preguntas o escribe el nombre del botón.');
     topic=answer.id;
     const info=guide.lookup(topic);
-    target=shown(answer.element)?answer.element:null;
-    if(target)target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
-    $('#follow').hidden=false;
-    label(answer.title||info.title,answer.text||info.description);
-    $('#learn').focus({preventScroll:true});
-    schedule();
+    walk=[{element:answer.element,title:answer.title||info.title,text:answer.text||info.description},...tour(topic,answer.element)];
+    showStep(0);
   }
   window.DivasBot={ask};
   robot.onclick=()=>card.hidden?question():close();
@@ -427,6 +467,15 @@
     hideTip();
     if(!card.hidden&&!pending)close(false);
   });
+  // La apertura de ventanas y la carga de datos también pueden desplazar el control.
+  let lastBounds='';
+  setInterval(()=>{
+    if(document.hidden||!target||card.hidden)return;
+    if(!shown(target))return close(false);
+    const {x,y,width,height}=target.getBoundingClientRect();
+    const rect=[x,y,width,height].join(',');
+    if(rect!==lastBounds){lastBounds=rect;schedule()}
+  },150);
   const observer=new MutationObserver(records=>{
     if(records.some(r=>r.attributeName==='data-locked')&&!card.hidden)close(false);
     sync();

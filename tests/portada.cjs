@@ -98,6 +98,12 @@ async function askBot(page,q,selector,photo,opts={}){
     assert.ok(b&&Math.abs(a.x-b.x+4)<3&&Math.abs(a.y-b.y+4)<3,JSON.stringify({q,a,b}));
   }
   if(photo)await picture(page,photo);
+  if(opts.next){
+    await page.locator('#divasBot #next').click();
+    await page.waitForTimeout(740);
+    const a=await ring.boundingBox(),b=await page.locator(opts.next).boundingBox();
+    assert.ok(b&&Math.abs(a.x-b.x+4)<3&&Math.abs(a.y-b.y+4)<3,JSON.stringify({q,a,b}));
+  }
   if(opts.tutorial){
     await page.locator('#divasBot #learn').click();
     await page.locator('#dgTitle').filter({hasText:opts.tutorial}).waitFor();
@@ -175,7 +181,7 @@ async function visit(page,base,width) {
   await picture(page,'emisora-'+width);
   await askBot(page,'Cambiar rango','.tile[data-page=support]');
   assert.equal(await page.locator('#resourceManager').isVisible(),false);
-  await askBot(page,'¿Cómo registro mis horas?','#addDay','bot-jornada-'+width);
+  await askBot(page,'¿Cómo registro mis horas?','#addDay','bot-jornada-'+width,{next:'#platform'});
   await page.locator('#main .back').click();
   await page.locator('#guideButton').click();
   await page.locator('#dgIndex').click();
