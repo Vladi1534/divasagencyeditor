@@ -19,7 +19,9 @@ export function prepareEditor(source, access) {
   insert('></svg>Noche</span>', '></svg>Oscuro</span>');
   insert('</head>', `<meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="assets/portada/brillo.svg">
+<link rel="icon" href="/favicon.png?v=55" type="image/png">
+  <link rel="icon" href="/assets/portada/beso.svg?v=55" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/favicon.png?v=55">
 <link rel="stylesheet" href="assets/portada/acceso.css?v=51">
 <link rel="stylesheet" href="assets/panel/shell.css?v=54">
 <script src="assets/panel/gifts.js?v=54"></script>

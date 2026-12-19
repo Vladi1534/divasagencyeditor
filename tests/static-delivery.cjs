@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'public');
 const { visit,picture,adminStats,owner } = require('./portada.cjs');
 const { testVisits } = require('./visitas.cjs');
-const types = { '.svg':'image/svg+xml', '.woff2':'font/woff2', '.webp':'image/webp', '.html':'text/html', '.js':'application/javascript', '.mjs':'application/javascript', '.css':'text/css', '.json':'application/json', '.wasm':'application/wasm', '.png':'image/png' };
+const types = { '.ico':'image/x-icon', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.webp':'image/webp', '.html':'text/html', '.js':'application/javascript', '.mjs':'application/javascript', '.css':'text/css', '.json':'application/json', '.wasm':'application/wasm', '.png':'image/png' };
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -57,10 +57,12 @@ const server = http.createServer(async (req, res) => {
         await page.locator('#divasVideoDialog').waitFor({state:'visible'});
         assert.ok(await page.locator('#dvCanvas').isVisible());
         assert.equal(await page.locator('#divasVideoDialog').evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
+        await picture(page,'video-'+width);
         await page.locator('[data-dv=close]').click();
         await page.locator('#divasVideoDialog').waitFor({state:'hidden'});
         await page.locator('.manual-home-entry').click();
         await page.locator('#manualDialog').waitFor({state:'visible'});
+        await picture(page,'manuales-'+width);
         assert.equal(await page.getByText('Faltan los archivos de la biblioteca.', {exact:false}).count(), 0);
         assert.deepEqual(errors, []);
         console.log('PASS delivered folder: Video and Manuales open at ' + width + 'px');
