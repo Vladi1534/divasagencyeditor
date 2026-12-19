@@ -95,6 +95,8 @@ async function visit(page,base,width) {
   await page.waitForURL(base+'/');
   await page.goto(base+'/registro');
   await page.locator('#registerForm').waitFor();
+  await page.locator('#manualHelp').waitFor();
+  assert.equal(new URL(await page.locator('#manualHelp').getAttribute('href')).hostname,'wa.me');
   await page.goto(base+'/#solicitar');
   await page.locator('#registerForm').waitFor();
   await page.goto(base+'/#divas-recovery=example-link-not-for-real-use');
@@ -165,6 +167,16 @@ async function visit(page,base,width) {
   await signIn(page);
   await page.locator('#launchEditor').click();
   await page.locator('#projects').waitFor();
+  await page.locator('#projects [data-action=newDesign]').first().click();
+  await page.locator('[data-action=blankStart]').click();
+  await page.locator('#createFormatButton').click();
+  await page.locator('#mainMenu summary').first().click();
+  await page.locator('#mainMenu [data-action=gifts]').click();
+  await page.getByRole('button',{name:'Añadir al flyer'}).click();
+  await page.locator('#giftGallery').waitFor({state:'hidden'});
+  if(width<=760)await page.locator('[data-ux-tab=capas]').click();
+  await page.locator(width<=760?'body':'#layerDock').filter({hasText:'Rosa - 12'}).waitFor({state:'attached'});
+  console.log('PASS flyer gift layer '+width);
   assert.deepEqual(state.errors,[]);
   console.log('PASS '+width+'px: home, navigation, contact, recovery, approval, denial, logout, sign-in and session');
 }

@@ -12,7 +12,9 @@ const openGifts=window.createDivasGifts({
   }
 });
 function giftPicker(){
-  requireMember();giftDocument=S.doc;
+  requireMember();closeMenus();
+  if(!S.opened||S.view!=='editor')return openGifts();
+  giftDocument=S.doc;
   $('assetDialog').close();
   return openGifts(true);
 }
@@ -32,6 +34,16 @@ function displayAccount(m){
     <button data-action="memberActive" data-id="${id}" data-value="${!m.active}" class="${m.active?'quiet':'primary'}">${m.active?'Suspender':'Reactivar'}</button>
     ${m.active?'':`<button class="danger" data-action="memberDelete" data-id="${id}">Eliminar cuenta…</button>`}</div></article>`;
 }
+$('accountDialog').addEventListener('toggle',async()=>{
+  if(!$('accountDialog').open||A.member||!A.client)return;
+  try{
+    const {data}=await A.client.from('divas_landing').select('whatsapp').single();
+    if(/^[1-9]\d{6,14}$/.test(data?.whatsapp)){
+      const url=new URL($('manualHelp').href);url.pathname='/'+data.whatsapp;
+      $('manualHelp').href=url.href;
+    }
+  }catch{/* Mantener el contacto publicado en la portada inicial. */}
+});
 let nextConfirmation=0;
 $('resendConfirm').onclick=async()=>{
   const input=$('loginEmail'),email=input.value.trim(),button=$('resendConfirm'),status=$('accountStatus');

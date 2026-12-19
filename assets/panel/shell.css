@@ -40,3 +40,17 @@ html[data-theme="dark"] #homeVisits :is(dt,dd,svg,#homeVisitsNote){color:#f4c1d8
 #giftAdmin input{display:block;width:100%;margin:8px 0}
 #giftStatus,#giftProgress{font-size:14px}
 @media(max-width:540px){#giftGrid{gap:8px}#giftGrid button{font-size:13px;padding:9px}#giftGallery .dialog-body{padding:12px}.giftTools select{width:100%}}
+
+#giftGallery .giftTools select{width:auto;flex:1 0 165px}
+#giftGallery .giftTools input{flex:4 1 220px;width:auto}
+#giftGallery .giftMode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+#giftGallery .giftMode select{width:auto;min-height:42px;font-size:15px}
+#giftGallery .giftMode label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}
+#giftGallery .giftMode input{width:18px;height:18px;accent-color:var(--pink)}
+#giftGrid img{background:radial-gradient(ellipse at center,#d299b23b,transparent 70%)}
+#giftGrid article>label{max-width:100%;overflow:hidden}
+#adminMembers #homeVisits:not([hidden]){margin:22px 0 0}
+#manualSupport{font-size:14px;text-align:center;margin-block:14px;line-height:1.5}
+#manualSupport a{display:inline-block;color:#a50f4e;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+html[data-theme=dark] #manualSupport a{color:#ffa5cd}
+@media(max-width:480px){#giftGallery .giftMode select{width:100%}}

@@ -12,7 +12,7 @@ export function prepareEditor(source, access) {
   insert('<html lang="es">', '<html lang="es" data-locked>');
   const appearance = source.match(/<script id="appearance-script">[\s\S]*?<\/script>/)?.[0];
   if (!appearance) throw new Error('Falta el control de apariencia');
-  insert(appearance, '<script src="assets/panel/theme.js?v=53"></script>');
+  insert(appearance, '<script src="assets/panel/theme.js?v=54"></script>');
   insert(source.match(/<label class="appearance-option"><input type="radio" name="appearance" value="auto".*?<\/label>/)[0], '');
   insert('Sigue la apariencia de tu navegador.', 'Claro por defecto');
   insert('></svg>Día</span>', '></svg>Claro</span>');
@@ -21,9 +21,9 @@ export function prepareEditor(source, access) {
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="assets/portada/brillo.svg">
 <link rel="stylesheet" href="assets/portada/acceso.css?v=51">
-<link rel="stylesheet" href="assets/panel/shell.css?v=53">
-<script src="assets/panel/gifts.js?v=53"></script>
-<script src="assets/panel/panel.js?v=53"></script>
+<link rel="stylesheet" href="assets/panel/shell.css?v=54">
+<script src="assets/panel/gifts.js?v=54"></script>
+<script src="assets/panel/panel.js?v=54"></script>
 <style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast){display:none!important}</style>
 </head>`);
   insert('<body>', `<body>
@@ -69,12 +69,20 @@ export function prepareEditor(source, access) {
     const who=C.members.find(m=>m.user_id===id&&m.role==='editor');if(!who||who.account_title===title)return;
     if (!confirm(who.display_name+' · '+(title==='Dueña'?'¿Dar permiso para publicar la portada, ver perfiles, atender consultas y decidir solicitudes?':'¿Quitar a esta cuenta los permisos de dueña?'))) return;`);
   insert('Identificación actualizada a ', 'Rango actualizado a ');
+  insert('<button id="teamMenuEntry"', '<button data-action="gifts">Regalos de BuzzCast</button><button id="teamMenuEntry"');
+  insert('<p id="accountStatus"', `<div id="manualSupport" hidden>¿No te llega el correo? <a id="manualHelp" href="https://wa.me/573143457935?text=Hola%20Divas%2C%20necesito%20ayuda%20para%20activar%20mi%20cuenta." rel="noopener noreferrer" target="_blank">Pide el alta por WhatsApp</a>. Nunca compartas tu contraseña.</div><p id="accountStatus"`);
+  insert("$('accountTabs').hidden=signed||pending;", "$('manualSupport').hidden=signed||pending;$('accountTabs').hidden=signed||pending;");
+  insert('    if(error)throw cloudError(error);\n    J.submittedEmail=',`    if(error&&(/email (address )?not authorized|sending confirmation email|rate limit/i.test(error.message)||error.status===429)){
+      $('accountStatus').textContent='No se pudo enviar la confirmación. Pide el alta a la agencia por WhatsApp. Solo necesitarás tu nombre y tu correo.';return;
+    }
+    if(error)throw cloudError(error);
+    J.submittedEmail=`);
   insert('>Solicitar acceso</button>','>Registrarme</button>');
   insert('El administrador revisará tu solicitud','La agencia revisará tu solicitud');
   insert('El administrador debe aprobar tu acceso.', 'La agencia debe aprobar tu acceso.');
   insert('Los recursos de la agencia requieren aprobación del administrador.', '¿Es tu primera vez? Elige Registrarme y solicita acceso a la agencia.');
   insert('document.title=S.view==="video"?', 'document.title=document.documentElement.hasAttribute("data-panel")?"Mi panel · Divas Agency":S.view==="video"?');
-  insert('<div class="member-tools">', `<section id="homeVisits" aria-labelledby="homeVisitsTitle" hidden>
+  insert('<details id="accountSettings"', `<section id="homeVisits" aria-labelledby="homeVisitsTitle" hidden>
         <div><h4 id="homeVisitsTitle"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Visitas a la portada</h4>
           <p id="homeVisitsNote" role="status"></p></div>
         <dl>
@@ -83,7 +91,7 @@ export function prepareEditor(source, access) {
           <div><dt>Total</dt><dd id="visitsTotal">—</dd></div>
         </dl>
       </section>
-      <div class="member-tools">`);
+      <details id="accountSettings"`);
   insert('async function loadMembers({quiet=false}={}){', `async function loadMembers({quiet=false}={}){
  if(!quiet && isAdmin()) void loadHomeVisits();`);
   insert('async function initializeProjects(){', `async function initializeProjects(){
