@@ -9,3 +9,34 @@ html[data-theme="light"] #projects {background:linear-gradient(145deg,#fff2f6,#f
 html[data-theme="light"] #projectsTitle {font-family:DivasTitle,Georgia,serif;color:#4a1833}
 html[data-theme="dark"] #homeVisits{background:#362433;border-color:#67435a;color:#fff}
 html[data-theme="dark"] #homeVisits :is(dt,dd,svg,#homeVisitsNote){color:#f4c1d8}
+
+#resourceManager:has(#adminMembers:not([hidden])) .admin-tabs{display:none}
+#resourceManager:has(#adminMembers:not([hidden])){max-width:1000px}
+#resourceManager .admin-tabs [data-value=members]{display:none}
+#resourceManager .admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#adminMembers .roleSwitch{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:13px;padding:4px;margin:16px 0 8px;border:1px solid var(--line)}
+#adminMembers .roleSwitch>*{font-size:14px;display:grid;min-height:40px;place-items:center;border:none;background:none;border-radius:10px}
+#adminMembers .roleSwitch span{color:white;background:#ae1956;font-weight:650}
+#adminMembers .roleSwitch button:hover{color:var(--pink);background:var(--panel)}
+#adminMembers .account-card-actions{gap:6px;border-top:1px solid var(--line);padding-top:12px}
+#adminMembers .account-card-actions button{font-size:12px;padding-inline:10px}
+#adminMembers .members-heading{margin-bottom:10px}
+#adminMembers .member-tools{margin-bottom:7px}
+#adminMembers .account-card{min-width:0;padding:16px}
+#giftGallery{width:min(940px,96vw);max-height:92dvh}
+#giftGallery[open]{display:flex;flex-direction:column}
+#giftGallery .dialog-body{overflow:auto;min-height:0}
+#giftGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,45%),1fr));gap:12px;margin:12px 0}
+#giftGrid article{min-width:0;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;overflow-wrap:anywhere}
+#giftGrid img{width:100%;max-height:110px;aspect-ratio:1;object-fit:contain;background:radial-gradient(ellipse,#f4d3e480,transparent 70%)}
+#giftGrid span,#giftGrid a{color:var(--pink);font-weight:bold}
+#giftGrid span{margin-top:auto}
+#giftGrid a{font-size:13px;display:grid;place-items:center;min-height:40px}
+.giftTools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.giftTools input{flex:1 1 190px;min-width:0}
+.giftTools select,.giftTools input,#giftAdmin input{min-height:42px;font-size:16px}
+#giftAdmin{border:1px solid var(--line);padding:14px;border-radius:16px;margin-bottom:16px}
+#giftAdmin summary{cursor:pointer;font-weight:bold}
+#giftAdmin input{display:block;width:100%;margin:8px 0}
+#giftStatus,#giftProgress{font-size:14px}
+@media(max-width:540px){#giftGrid{gap:8px}#giftGrid button{font-size:13px;padding:9px}#giftGallery .dialog-body{padding:12px}.giftTools select{width:100%}}

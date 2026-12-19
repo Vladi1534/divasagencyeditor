@@ -1,6 +1,50 @@
 // Runs in the editor closure. Supabase verifies the user and divas_members
 // before updateAccountUI receives an active membership. Nothing here handles
 // passwords, stores its own session or grants permissions.
+let giftDocument;
+const openGifts=window.createDivasGifts({
+  session:()=>A, admin:isAdmin,esc,
+  insert:async file=>{
+    requireMember();
+    if(!S.opened||S.view!=='editor'||S.doc!==giftDocument)throw Error('Abre el diseño de nuevo.');
+    S.imageIntent={kind:'add',doc:S.doc,epoch:A.epoch};
+    await importImages([file]);
+  }
+});
+function giftPicker(){
+  requireMember();giftDocument=S.doc;
+  $('assetDialog').close();
+  return openGifts(true);
+}
+function displayAccount(m){
+  const label=esc(m.display_name), id=esc(m.user_id);
+  if(m.role!=='editor')return `<article class="account-card"><strong>${label}</strong><p>Administrador · permisos protegidos</p></article>`;
+  const owner=m.account_title==='Dueña', role=owner?'Dueña':'Emisora';
+  const last=m.last_sign_in_at?'Último acceso · '+new Date(m.last_sign_in_at).toLocaleDateString('es-CL'):'Aún no ha iniciado sesión';
+  const roleOption=name=>name===role?`<span aria-current="true">✓ ${name}</span>`:`<button data-action="memberTitle" data-id="${id}" data-value="${name}" aria-label="Cambiar a ${label} a ${name}">${name}</button>`;
+  return `<article class="account-card" data-member="${id}">
+    <div class="account-card-heading"><strong>${label}</strong><span class="account-state ${m.active?'':'paused'}">${m.active?'Activa':'Suspendida'}</span></div>
+    <p class="account-card-email">${esc(m.email||'')}</p><p class="help">${last}</p>
+    <div class="roleSwitch" role="group" aria-label="Rango de ${label}">${roleOption('Emisora')}${roleOption('Dueña')}</div>
+    <p class="help">${owner?'Gestiona solicitudes, rendimiento del equipo, portada y soporte.':'Usa el editor, registra su actividad y consulta sus metas.'}</p>
+    <div class="account-card-actions"><button data-action="memberEdit" data-id="${id}">Editar datos</button>
+    ${m.active?`<button data-action="memberRecovery" data-id="${id}">Restablecer contraseña</button>`:''}
+    <button data-action="memberActive" data-id="${id}" data-value="${!m.active}" class="${m.active?'quiet':'primary'}">${m.active?'Suspender':'Reactivar'}</button>
+    ${m.active?'':`<button class="danger" data-action="memberDelete" data-id="${id}">Eliminar cuenta…</button>`}</div></article>`;
+}
+let nextConfirmation=0;
+$('resendConfirm').onclick=async()=>{
+  const input=$('loginEmail'),email=input.value.trim(),button=$('resendConfirm'),status=$('accountStatus');
+  if(!input.reportValidity())return;
+  if(Date.now()<nextConfirmation){status.textContent='Espera un minuto antes de pedir otro correo.';return}
+  button.disabled=true;nextConfirmation=Date.now()+60000;
+  try{
+    const {error}=await A.client.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/editor'}});
+    if(error)throw error;
+    status.textContent='Si tu correo sigue pendiente, revisa la carpeta de entrada y spam. Usa el mensaje más reciente.';
+  }catch{status.textContent='No pudimos reenviar el correo. Espera unos minutos o contacta a la agencia para revisar tu acceso.'}
+  finally{button.disabled=false}
+};
 const divasPanel = window.createDivasPanel($('divasPanel'), {
   esc, notify,
   session: () => A,
@@ -11,6 +55,7 @@ const divasPanel = window.createDivasPanel($('divasPanel'), {
       if(S.view==='editor') { updateShell(); requestAnimationFrame(fitCanvas); }
       else await showProjects();
     }
+    if(page==='gifts') await openGifts();
     if(page==='accounts') await run(openMembers);
     if(page==='resources') await run(openResourceManager);
     if(page==='account') await run(openAccount);
@@ -19,6 +64,7 @@ const divasPanel = window.createDivasPanel($('divasPanel'), {
 });
 function syncAccess() {
   const locked = !(A.user && A.member?.active);
+  if (locked) document.getElementById('giftGallery')?.close();
   if (locked || !isAdmin()) {
     homeVisitRequest++;
     $('homeVisits').hidden = true;
