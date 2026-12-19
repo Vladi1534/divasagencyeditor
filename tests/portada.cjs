@@ -9,7 +9,7 @@ const session = {user, access_token:'local-test-only', refresh_token:'test', tok
 // Exercise the real SDK and editor UI against synthetic Supabase responses.
 // No browser request may leave the local test server.
 async function connect(page, base) {
-  const state = {membership:'active', requests:[],errors:[]};
+  const state = {membership:'active', role:'editor', requests:[],errors:[]};
   page.setDefaultTimeout(9500);
   page.on('pageerror', e => { state.errors.push(e.message); console.log('JS:', e.message); });
   await page.route('**/*', async route => {
@@ -26,10 +26,15 @@ async function connect(page, base) {
     if (api.endsWith('/user')) return reply(user);
     if (api.endsWith('/logout')) return reply({});
     if (api.endsWith('/divas_members')) return reply(state.membership==='active' ? [
-      {user_id:user.id,active:true,role:'member',display_name:'Prueba'}
+      {user_id:user.id,active:true,role:state.role,display_name:'Prueba'}
     ] : []);
     if (api.endsWith('/divas_access_requests')) return reply(state.membership==='denied' ? [] :
       [{user_id:user.id,status:state.membership,display_name:'Prueba'}]);
+    if (api.endsWith('/divas_admin_accounts')) return reply({ok:true, members:[], requests:[],
+      settings:{version:1,member_limit:10,app_url:base+'/editor'}});
+    if (api.endsWith('/divas_admin_access_summary')) return reply({pending:0,ready:0});
+    if (api.endsWith('/divas_home_stats')) return state.statsError ? reply({message:'offline'},503)
+      : reply({today:12,last7:85,total:321});
     return reply([]);
   });
   return state;
@@ -97,6 +102,8 @@ async function visit(page,base,width) {
   await page.locator('#projects').waitFor();
   await page.reload();
   await page.locator('#projects').waitFor();
+  assert.ok(!state.requests.some(api=>api.endsWith('/divas_home_stats')));
+  assert.ok(!await page.locator('#homeVisits').isVisible());
   await page.locator('#accountButton').click();
   await page.locator('#accountSession [data-action=logout]').click();
   await page.waitForURL(base+'/');
@@ -107,4 +114,24 @@ async function visit(page,base,width) {
   assert.deepEqual(state.errors,[]);
   console.log('PASS '+width+'px: home, navigation, contact, recovery, approval, denial, logout, sign-in and session');
 }
-module.exports = {visit,picture};
+async function adminStats(page,base,width) {
+  const state = await connect(page,base);
+  state.role = 'admin';
+  await page.goto(base+'/editor.html');
+  await signIn(page);
+  await page.locator('#projects').waitFor();
+  await page.locator('#accountButton').click();
+  await page.locator('#accountMembers').click();
+  await page.locator('#visitsTotal').filter({hasText:'321'}).waitFor();
+  assert.deepEqual(await page.locator('#homeVisits dd').allTextContents(), ['12','85','321']);
+  assert.ok(await page.locator('#homeVisits').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await picture(page,'visitas-'+width);
+  state.statsError = true;
+  await page.getByRole('button',{name:'Actualizar cuentas'}).click();
+  await page.locator('#homeVisitsNote').filter({hasText:'no disponibles'}).waitFor();
+  assert.ok(await page.locator('#memberSearch').isVisible());
+  assert.equal(await page.locator('#visitsToday').textContent(), '—');
+  assert.deepEqual(state.errors,[]);
+  console.log('PASS '+width+'px: admin totals and independent error handling');
+}
+module.exports = {visit,picture,adminStats};

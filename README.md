@@ -1,8 +1,16 @@
 # Divas Agency Editor
 
+## v51 · Visitas a la portada
+
+La portada publicada registra una visita en Supabase cuando se hace visible. Guarda solo la hora del último intento en el navegador para evitar recargas duplicadas durante 30 minutos por origen. Con almacenamiento de sesión solamente, el intervalo se aplica por pestaña. No hay eventos programados ni rastreo entre dispositivos. Si se bloquean ambos tipos de almacenamiento o falla la red, la portada sigue disponible y la visita puede quedar sin contar.
+
+En **Cuentas y solicitudes → Visitas a la portada**, la administración puede consultar hoy, los últimos siete días (incluido hoy) y el total desde la instalación. **Actualizar** vuelve a consultar. Son visitas aproximadas. Un mismo navegador puede volver a contar después de 30 minutos y la API pública de incremento no proporciona verificación de personas únicas.
+
+En una instalación nueva, aplica una vez [14-divas-visitas.sql](supabase/14-divas-visitas.sql) después de la configuración de cuentas. El proyecto de producción ya lo tiene aplicado. La tabla privada guarda un único total por día de Santiago. La llamada pública solo suma uno y no recibe información personal como parámetros. Los servicios de alojamiento pueden generar sus propios registros técnicos. Los dominios admitidos están en el SQL y en `assets/portada/visitas.js`. El uso real genera actividad en la base, sin garantía de impedir la pausa del plan gratuito.
+
 ## v49 · Portada de la agencia y acceso de integrantes
 
-La dirección principal muestra la presentación de Divas, BuzzCast, Salsa y Café, las preguntas frecuentes y los enlaces de contacto. La portada no abre proyectos, carga el SDK ni consulta Supabase. Los textos y datos públicos están en `portada.html`. Los estilos, la imagen ilustrativa y las fuentes con sus licencias están en `assets/portada/`.
+La dirección principal muestra la presentación de Divas, BuzzCast, Salsa y Café, las preguntas frecuentes y los enlaces de contacto. La portada no abre proyectos ni carga el SDK del editor. Los textos y datos públicos están en `portada.html`. Los estilos, la imagen ilustrativa y las fuentes con sus licencias están en `assets/portada/`.
 
 **Iniciar sesión** lleva al acceso del editor. El cliente comprueba la sesión y la membresía activa con Supabase antes de mostrar las herramientas. Las solicitudes pendientes continúan en la vista de cuenta. Al cerrar sesión se vuelve a la portada. Los enlaces anteriores de solicitud, confirmación de correo, contraseña y video siguen funcionando. Los proyectos locales de invitada no se borran ni se mezclan con una cuenta.
 

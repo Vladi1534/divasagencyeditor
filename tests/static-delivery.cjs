@@ -6,7 +6,8 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'public');
-const { visit,picture } = require('./portada.cjs');
+const { visit,picture,adminStats } = require('./portada.cjs');
+const { testVisits } = require('./visitas.cjs');
 const types = { '.svg':'image/svg+xml', '.woff2':'font/woff2', '.webp':'image/webp', '.html':'text/html', '.js':'application/javascript', '.mjs':'application/javascript', '.css':'text/css', '.json':'application/json', '.wasm':'application/wasm', '.png':'image/png' };
 const server = http.createServer(async (req, res) => {
   try {
@@ -34,6 +35,11 @@ const server = http.createServer(async (req, res) => {
       assert.equal((await fetch(base + '/' + name)).status, 404, name);
     }
     browser = await chromium.launch({ ...(process.env.DIVAS_TEST_BROWSER ? {executablePath:process.env.DIVAS_TEST_BROWSER} : {}), args:['--no-sandbox','--disable-dev-shm-usage'] });
+    await testVisits(browser);
+    for (const width of [390,1440]) {
+      const admin = await browser.newPage({ viewport:{width, height:900} });
+      try { await adminStats(admin, base, width); } finally { await admin.close(); }
+    }
     for (const width of [1440,390,320,360,768,1024,1920]) {
       const page = await browser.newPage({ viewport:{width, height:900} });
       const errors = []; page.on('pageerror', e => errors.push(e.message));
