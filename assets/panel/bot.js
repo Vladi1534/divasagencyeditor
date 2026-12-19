@@ -108,7 +108,6 @@
   const account=()=>find('#accountDialog[open]');
   const video=()=>shown(find('#divasVideoDialog'));
   const canvas=()=>bridge()?.canvas&&!video();
-  const stage=()=>video()?'video':canvas()?'canvas':inPanel()?'panel':bridge()?'studio':'public';
   const modal=()=>currentDialog()?.id;
   const clamp=(val,min,max)=>Math.max(min,Math.min(max,val));
 
@@ -279,8 +278,8 @@
   }
   function intent(q){
     if(/cerrar sesion|salir de mi cuenta/.test(q))return 'logout';
-    if(/tema|modo|oscuro|claro|noche|apariencia/.test(q))return 'theme';
-    if(/alta manual|rango|permis|suspen|accesos|rol(es)?\b|visita|administrar cuentas|reactiv/.test(q))return 'accounts';
+    if(/\btema\b|modo|oscuro|claro|noche|apariencia/.test(q))return 'theme';
+    if(/alta manual|rango|permis|suspen|accesos|\brol(es)?\b|visita|administrar cuentas|reactiv/.test(q))return 'accounts';
     if(/portada|pagina principal|video.*(app|plataforma|salsa|cafe|buzz|logo)/.test(q))return 'landing';
     if(/regalo|gift|diamante/.test(q))return 'gifts';
     if(/perfil|alias|\bid\b|mis datos/.test(q))return 'profile';

@@ -44,7 +44,7 @@ p{margin:0 0 14px;color:var(--da-muted);font-size:14px}
 @keyframes hello{0%,60%,88%,100%{transform:none}66%,79%{transform:rotate(-12deg)}72%{transform:rotate(5deg)}}
 @keyframes wave{to{transform:rotate(-13deg)}}
 @keyframes blink{0%,43%,48%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
-@keyframes reveal{from{opacity:.1;transform:scale(1.1)}}
+@keyframes reveal{from{opacity:.1}}
 @keyframes appear{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-height:500px){#card{padding:8px 12px}h2{font-size:18px;margin:0 0 4px}p{font-size:13px;margin-bottom:9px}}

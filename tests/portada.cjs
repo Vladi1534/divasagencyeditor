@@ -86,16 +86,18 @@ async function guide(page,trigger,title,name){
 async function askBot(page,q,selector,photo,opts={}){
   await page.locator('#divasBot #robot').click();
   const field=page.locator('#divasBot #ask');
+  if(photo?.includes('bot-jornada'))await picture(page,'pregunta-'+page.viewportSize().width);
   await field.fill(q);
   await field.press('Enter');
   const ring=page.locator('#divasBot #ring');
   await page.locator('#divasBot #learn').waitFor();
   if(selector){
     await ring.waitFor();
+    await page.waitForTimeout(730);
     const a=await ring.boundingBox(),b=await page.locator(selector).first().boundingBox();
     assert.ok(b&&Math.abs(a.x-b.x+4)<3&&Math.abs(a.y-b.y+4)<3,JSON.stringify({q,a,b}));
   }
-  if(photo){await page.waitForTimeout(750);await picture(page,photo)}
+  if(photo)await picture(page,photo);
   if(opts.tutorial){
     await page.locator('#divasBot #learn').click();
     await page.locator('#dgTitle').filter({hasText:opts.tutorial}).waitFor();
