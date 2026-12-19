@@ -13,7 +13,7 @@ export function prepareEditor(source, access) {
   insert('</head>', `<meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="assets/portada/brillo.svg">
-<link rel="stylesheet" href="assets/portada/acceso.css?v=49">
+<link rel="stylesheet" href="assets/portada/acceso.css?v=51">
 <style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast){display:none!important}</style>
 </head>`);
   insert('<body>', `<body>
@@ -26,6 +26,18 @@ export function prepareEditor(source, access) {
   // The v48 document adapter calls host.show only after checking membership.
   insert('window.DivasDocuments?.init({', 'window.DivasDocuments?.init({\n show:showDialog,');
   insert('function updateAccountUI(){', 'function updateAccountUI(){\n  syncAccess();');
+  insert('<div class="member-tools">', `<section id="homeVisits" aria-labelledby="homeVisitsTitle" hidden>
+        <div><h4 id="homeVisitsTitle"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Visitas a la portada</h4>
+          <p id="homeVisitsNote" role="status"></p></div>
+        <dl>
+          <div><dt>Hoy</dt><dd id="visitsToday">—</dd></div>
+          <div><dt>Últimos 7 días</dt><dd id="visitsWeek">—</dd></div>
+          <div><dt>Total</dt><dd id="visitsTotal">—</dd></div>
+        </dl>
+      </section>
+      <div class="member-tools">`);
+  insert('async function loadMembers({quiet=false}={}){', `async function loadMembers({quiet=false}={}){
+ if(!quiet && isAdmin()) void loadHomeVisits();`);
   insert('async function initializeProjects(){', `async function initializeProjects(){
   // No leer, migrar ni mostrar los borradores del modo invitada.
   if (!A.member?.active) { P.initialized=true; return; }`);

@@ -27,3 +27,13 @@ html[data-locked] #accountStatus:not(:empty){margin-top:14px}
   html[data-locked] #accountDialog .dialog-head{padding-top:15px}
   html[data-locked] .access-brand{width:106px;margin-bottom:8px}
 }
+
+#homeVisits:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;padding:16px;border:1px solid #f4cfdd;border-radius:16px;color:#542037;background:linear-gradient(115deg,#fff3f7,#fffafb)}
+#homeVisits h4{margin:0;display:flex;align-items:center;gap:7px;font-size:15px}
+#homeVisits svg,#homeVisits dd{color:#ad104c}
+#homeVisitsNote{margin:5px 0 0;font-size:12px;line-height:1.45;color:#785064}
+#homeVisits dl{margin:0;display:grid;grid-template-columns:1fr 1.45fr 1fr;flex:1 1 300px;max-width:420px;text-align:center}
+#homeVisits dl>div+div{border-left:1px solid #efcfdd}
+#homeVisits dt{font-size:12px;line-height:1.5;color:#785064}
+#homeVisits dd{font-variant-numeric:tabular-nums;font-size:21px;font-weight:700;margin:3px 0 0;overflow-wrap:anywhere}
+@media(max-width:480px){#homeVisits:not([hidden]){padding:12px}#homeVisits dt{font-size:11px}#homeVisits dd{font-size:18px}}
