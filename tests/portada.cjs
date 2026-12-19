@@ -10,7 +10,14 @@ const session = {user, access_token:'local-test-only', refresh_token:'test', tok
 // No browser request may leave the local test server.
 async function connect(page, base) {
   const state = {membership:'active', role:'editor', requests:[],errors:[]};
-  page.setDefaultTimeout(9500);
+  const samplePng=await page.evaluate(()=>{
+    const c=document.createElement('canvas');c.width=180;c.height=200;
+    const ctx=c.getContext('2d');ctx.fillStyle='#1b1b20';ctx.fillRect(0,0,180,200);
+    ctx.fillStyle='#ff5092';ctx.beginPath();ctx.arc(90,62,45,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='white';ctx.font='20px Arial';ctx.fillText('Rosa',66,146);ctx.fillText('12',80,184);
+    return c.toDataURL('image/png');
+  });
+  page.setDefaultTimeout(12000);
   page.on('pageerror', e => { state.errors.push(e.message); console.log('JS:', e.stack||e.message); });
   await page.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url());
@@ -43,7 +50,7 @@ async function connect(page, base) {
       if(req.method()==='POST'){state.day=req.postDataJSON();return reply(state.day)}
       return reply(state.day?[state.day]:[]);
     }
-    if(api.endsWith('/divas_gifts'))return reply([{code:'1',name:'Rosa',diamonds:12,png:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/w8AAgMBgEeYjlkAAAAASUVORK5CYII='}]);
+    if(api.endsWith('/divas_gifts'))return reply([{code:'1',name:'Rosa',diamonds:12,png:samplePng}]);
     if(api.endsWith('/divas_profiles')){
       if(req.method()==='POST')state.profile=req.postDataJSON();
       return reply(state.profile?[state.profile]:[]);
@@ -143,6 +150,10 @@ async function visit(page,base,width) {
   await page.locator('.tile[data-page=gifts]').click();
   await page.locator('#giftGrid a').waitFor();
   assert.equal(await page.locator('#giftAdmin').count(),0);
+  await page.locator('#giftGrid img').evaluate(i=>i.decode());
+  assert.ok(await page.locator('#giftGrid img').evaluate(i=>i.naturalHeight<120&&i.naturalWidth<120));
+  await page.locator('#giftMode').selectOption('original');
+  await page.waitForFunction(()=>document.querySelector('#giftGrid img')?.naturalHeight===200);
   await page.locator('#giftClose').click();
   await page.locator('.tile[data-page=profile]').click();
   await page.locator('#divasPanel [name=alias]').fill('Estrella');
@@ -177,6 +188,9 @@ async function visit(page,base,width) {
   if(width<=760)await page.locator('[data-ux-tab=capas]').click();
   await page.locator(width<=760?'body':'#layerDock').filter({hasText:'Rosa - 12'}).waitFor({state:'attached'});
   console.log('PASS flyer gift layer '+width);
+  await page.locator('#mainMenu summary').first().click();
+  await page.locator('#mainMenu [data-action=home]').click();
+  await page.locator('#projects').waitFor();
   assert.deepEqual(state.errors,[]);
   console.log('PASS '+width+'px: home, navigation, contact, recovery, approval, denial, logout, sign-in and session');
 }
@@ -245,7 +259,7 @@ async function owner(page,base,width){
   await page.locator('#local-cafe').evaluate(v=>v.readyState>=1?true:new Promise(r=>v.onloadedmetadata=r));
   await page.locator('#preview').click();
   const preview=page.frameLocator('#previewBox iframe');
-  await preview.locator('#headline').filter({hasText:'En vivo'}).waitFor();
+  await preview.locator('#headline').filter({hasText:/^En vivo$/}).waitFor();
   assert.equal(await preview.locator('.app-guide').count(),2);
   await preview.getByRole('button',{name:'Ver video de Café'}).click();
   await preview.locator('#guideDialog video').waitFor();
