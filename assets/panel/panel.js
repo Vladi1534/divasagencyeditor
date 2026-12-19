@@ -1,0 +1,345 @@
+// El panel es una vista del editor. Toda lectura y escritura usa la sesión de Supabase existente.
+window.createDivasPanel = function(host,bridge){
+  const {esc,session,notify}=bridge;
+  const root=host.attachShadow({mode:'open'});
+  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=52"><div id="panel"></div>';
+  const $=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
+  const icons={
+    home:'M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
+    profile:'M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0ZM4 21v-2a8 6 0 0 1 16 0v2',
+    editor:'m13 6 5 5M4 16 16 4q2-2 4 0t0 4L8 20l-5 1Z M14 20h7',
+    team:'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 20q0-5 7-5t7 5M16 4a4 4 0 0 1 0 8m2 4q4 1 4 4',
+    accounts:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 11l3 3 5-5',
+    resources:'M2 7a2 2 0 0 1 2-2h6l2 2h8q2 0 2 2v9a2 2 0 0 1-2 2H4q-2 0-2-2ZM2 11h20',
+    landing:'M3 5h18v15H3ZM3 9h18m-13 0v11',
+    support:'M3 14v-3a9 9 0 0 1 18 0v5q0 5-6 5h-3M3 12h4v6H5q-2 0-2-2Zm18 0h-4v6h3',
+    logout:'M10 4H4v16h6m-1-8h12m-4-4 4 4-4 4',
+    next:'M5 12h14m-6-6 6 6-6 6',menu:'M3 6h18M3 12h18M3 18h18',
+    moon:'M21 14A9 9 0 0 1 10 3q-3 13 11 11Z',sun:'M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+    refresh:'M20 9a8.5 8.5 0 1 0 0 7m0-13v6h-6',play:'M7 4v16l13-8Z',
+    close:'M6 6l12 12M6 18 18 6',check:'M4 12l5 5 11-11'
+  };
+  const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
+  const names={home:'Mi panel',editor:'Editor creativo',profile:'Mi perfil',team:'Emisoras',support:'Soporte',landing:'Editar portada',accounts:'Cuentas y rangos',resources:'Recursos',account:'Mi cuenta',logout:'Cerrar sesión'};
+  const hints={editor:'Crear flyers y videos',profile:'Datos y plataformas',team:'Registro y solicitudes',support:'Consultas y respuestas',landing:'Textos, contacto y videos',accounts:'Accesos, permisos y visitas',resources:'Logos, fondos y plantillas'};
+  const apps={buzzcast:'BuzzCast',salsa:'Salsa',cafe:'Café'};
+  const date=s=>new Date(s).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
+  let uid,identity,role,manager,admin,current,serial=0,dispose,dirty=false,busy=false;
+  const db=()=>session().client;
+  const sessionOK=()=>uid&&session().user?.id===uid&&session().member?.active&&!session().identityChanging;
+  function navBtn(id,label=names[id],cls=''){
+    return '<button type="button" data-page="'+id+'" class="'+cls+'">'+icon(id)+'<span>'+label+'</span></button>';
+  }
+  function theme(){
+    if(!$('#theme'))return;
+    const dark=document.documentElement.dataset.theme==='dark';
+    $('#theme').innerHTML=icon(dark?'sun':'moon')+'<span>'+(dark?'Modo claro':'Modo oscuro')+'</span>';
+    $('#theme').title=dark?'Cambiar a modo claro':'Cambiar a modo oscuro';
+    $('#theme').setAttribute('aria-label',$('#theme').title);
+  }
+  document.addEventListener('divas-theme',theme);
+  document.addEventListener('divas-theme-local',()=>notify('El cambio de tema no se pudo sincronizar con tu cuenta.'));
+  function sidebar(){
+    const label=esc(session().member.display_name);
+    const sections=['home','editor','profile','support',...(manager?['team','landing']:[]),...(admin?['accounts','resources']:[])];
+    $('#panel').innerHTML=`<div class="bar">
+      <button id="mobile" aria-label="Abrir menú del panel" aria-expanded="false">${icon('menu')}</button>
+      <a class="brand" href="./" aria-label="Ver portada de Divas Agency"><img src="assets/portada/divas.webp" alt="Divas Agency"></a>
+      <button id="theme"></button><button data-page="account" class="badge" title="Mi cuenta"><b>${esc(session().member.display_name.trim()[0]||'D')}</b><span>${label}<small>${role}</small></span></button>
+    </div>
+    <div class="frame"><aside id="side">
+      <nav aria-label="Panel de Divas">${sections.map(id=>navBtn(id)).join('')}</nav>
+      <div class="bottom"><a href="./" target="_blank" rel="noopener">Ver portada ${icon('next')}</a>${navBtn('logout')}</div>
+    </aside><main tabindex="-1" id="main"></main></div>`;
+    theme();
+  }
+  function cleanup(){serial++;dispose?.();dispose=null;dirty=false;busy=false}
+  function hide(){cleanup();host.hidden=true;document.documentElement.removeAttribute('data-panel');$('#panel').replaceChildren()}
+  function home(){
+    if(!sessionOK())return;
+    document.documentElement.setAttribute('data-panel','');
+    host.hidden=false;document.title='Mi panel · Divas Agency';sidebar();show('home');
+  }
+  function bind(next,member){
+    const key=next?[next,member.role,member.account_title,session().epoch].join('|'):'';
+    if(key===identity)return;
+    identity=key;uid=next;hide();
+    if(!uid)return;
+    admin=member.role==='admin';
+    manager=admin||member.account_title==='Dueña';
+    role=admin?'Administrador':manager?'Dueña':'Emisora';
+    if(!/^#video(?:\/|$)/.test(location.hash))home();
+  }
+  function menu(on){
+    $('#side').classList.toggle('open',on);
+    $('#mobile').setAttribute('aria-expanded',String(on));
+    $('#mobile').setAttribute('aria-label',on?'Cerrar menú del panel':'Abrir menú del panel');
+    $('#mobile').innerHTML=icon(on?'close':'menu');
+  }
+  function message(text,err=false){
+    const el=$('#message');
+    if(!el){if(text)notify(text);return}
+    el.textContent=text;el.classList.toggle('error',err);
+    if(text && (el.getBoundingClientRect().top<0 || el.getBoundingClientRect().bottom>innerHeight))
+      el.scrollIntoView({block:'center'});
+  }
+  const fail=err=>err?.message&&['P0001','22023'].includes(err.code)?err.message:
+    err?.code==='42501'?'Tu cuenta no tiene este permiso. Vuelve a entrar para actualizar tu rango.':
+    err?.friendly||'No se pudo completar la operación. Revisa la conexión e inténtalo de nuevo.';
+  const warn=friendly=>Object.assign(new Error(friendly),{friendly});
+  function usable(token){return token===serial&&sessionOK()&&!host.hidden}
+  async function request(query,token){
+    const {data,error}=await query;
+    if(!usable(token))throw warn('La sesión cambió.');
+    if(error)throw error;
+    return data;
+  }
+  async function task(fn){
+    if(busy||!sessionOK())return;
+    const token=serial;
+    busy=true;$('#main').setAttribute('aria-busy','true');
+    try{await fn(token)}catch(e){if(usable(token))message(fail(e),true)}
+    finally{if(usable(token)){busy=false;$('#main').removeAttribute('aria-busy')}}
+  }
+  async function open(page){
+    if(!sessionOK()||busy)return;
+    if(['team','landing'].includes(page)&&!manager||['accounts','resources'].includes(page)&&!admin)return;
+    menu(false);
+    if(page==='account')return bridge.open(page);
+    if(dirty&&!confirm('¿Salir sin guardar tus cambios?'))return;
+    if(['editor','logout','accounts','resources'].includes(page)){
+      if(dirty)show('home');
+      return bridge.open(page);
+    }
+    show(page);
+  }
+  function show(page,id){
+    cleanup();current=page;
+    $('#main').removeAttribute('aria-busy');
+    all('nav [data-page]').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'));
+    $('#main').innerHTML=`${page==='home'?'':`<div class="heading"><div><button class="back" data-page="home">‹ Mi panel</button><h1>${names[page]}</h1></div>
+      ${['team','support'].includes(page)?'<button data-page="'+page+'" class="line">'+icon('refresh')+' Actualizar</button>':''}</div>`}
+      <div role="status" id="message"></div><div id="view" class="${page}"></div>`;
+    host.scrollTop=0;$('#main').focus({preventScroll:true});
+    if(page==='home')return dashboard();
+    $('#view').innerHTML='<p class="muted">Cargando…</p>';
+    void task(async token=>{
+      try {await ({team,profile,landing,support})[page](token,id)}
+      catch(e){if(usable(token))$('#view').innerHTML='<button class="line" data-page="'+page+'">Reintentar</button>';throw e}
+    });
+  }
+  function dashboard(){
+    const entries=manager?['team','landing','support',...(admin?['accounts','resources']:[]),'profile']:['profile','support'];
+    const first=session().member.display_name.trim().split(/\s+/)[0];
+    $('#view').innerHTML=`<div class="hero">
+      <div class="welcome"><p class="eyebrow">${role} · Divas</p>
+      <h1>Hola, <em>${esc(first)}</em></h1>
+      <p>${manager?'Tu equipo y tus herramientas, en un solo lugar.':'Tu espacio para crear, aprender y pedir ayuda.'}</p>
+      <button data-page="editor" class="primary" id="launchEditor">${icon('editor')} Abrir editor ${icon('next')}</button></div></div>
+      <h2>${manager?'Gestiona tu agencia':'Tu espacio'}</h2>
+      <div class="tiles">${entries.map(id=>`<button class="tile" data-page="${id}"><i>${icon(id)}</i><span><strong>${names[id]}</strong><small>${hints[id]}</small></span>${icon('next')}</button>`).join('')}</div>
+      <div class="foot">${navBtn('account')} ${navBtn('logout')}</div>`;
+  }
+  function field(name,label,value='',max=60,multi=false,req=false){
+    const attrs='name="'+name+'" maxlength="'+max+'" '+(req?'required':'');
+    return '<label>'+esc(label)+(multi?'<textarea rows="3" '+attrs+'>'+esc(value||'')+'</textarea>':'<input '+attrs+' value="'+esc(value||'')+'">')+'</label>';
+  }
+  function values(form){return Object.fromEntries(Array.from(new FormData(form)).filter(([,v])=>typeof v==='string').map(([k,v])=>[k,v.trim()]))}
+  const save=(label)=>'<button class="primary" type="submit">'+icon('check')+label+'</button>';
+  async function profile(t){
+    const p=await request(db().from('divas_profiles').select('*').eq('user_id',uid).maybeSingle(),t)||{};
+    $('#view').innerHTML=`<form class="box"><h2>${esc(session().member.display_name)}</h2><p class="muted">${role} · ${esc(session().user.email)}</p>
+      <div class="fields">${field('alias','Nombre artístico',p.alias)}${field('country','País',p.country)}</div>
+      ${field('bio','Sobre mí',p.bio,350,true)}${field('schedule','Horario habitual de transmisión',p.schedule,90)}
+      <h3>Mis plataformas</h3><div class="fields">${Object.entries(apps).map(([key,name])=>field(key,'ID en '+name,p[key])).join('')}</div>
+      <p class="muted">Los campos son opcionales. ${manager?'Esta ficha es privada.':'La dueña y administración pueden consultar tu ficha.'} Evita incluir contraseñas o datos de pago.</p>
+      ${save('Guardar perfil')}</form>`;
+    $('form').onsubmit=e=>{
+      e.preventDefault();const data=values(e.target);
+      void task(async token=>{
+        await request(db().from('divas_profiles').upsert({...data,user_id:uid},{onConflict:'user_id'}),token);
+        dirty=false;message('Tu perfil se guardó.');
+      });
+    };
+  }
+  async function team(t){
+    const [roster,review]=await Promise.all(['divas_panel_roster','divas_panel_requests'].map(fn=>request(db().rpc(fn),t)));
+    const {members,occupied,capacity}=roster, requests=review.requests;
+    const active=members.filter(m=>m.active).length;
+    const metric=(n,k)=>'<div class="metric"><b>'+Number(n)+'</b><small>'+k+'</small></div>';
+    $('#view').innerHTML=`<div class="metrics">${metric(members.length,'Registradas')}${metric(active,'Activas')}${metric(review.approved_by_me,'Aprobadas por mí')}${metric(requests.length,'Pendientes')}</div>
+      <div class="row"><p class="muted">${capacity===null?'Sin límite de accesos aprobados':occupied+' de '+capacity+' cupos ocupados'}</p>
+      <button class="line" id="invite">Copiar enlace de registro</button></div><input id="inviteAddress" aria-label="Enlace de registro" hidden readonly>
+      <section class="box"><h2>Solicitudes</h2>${requests.map((r,i)=>`<article class="row item"><div><strong>${esc(r.name)}</strong><small>${esc(r.email)} · ${date(r.created)}</small>
+        <small>${r.verified?'Correo confirmado':'Falta confirmar el correo'}</small></div><div class="row">
+        <button class="line" data-verdict="reject" data-i="${i}">Rechazar</button>
+        <button class="primary" data-verdict="approve" data-i="${i}" ${r.verified?'':'disabled'}>Aprobar</button></div></article>`).join('')||'<p class="muted">No hay solicitudes pendientes.</p>'}</section>
+      <section class="box"><h2>Registro de emisoras</h2><input type="search" aria-label="Buscar emisora" placeholder="Buscar por nombre, país o ID">
+      ${members.map(m=>`<details class="item"><summary>${esc(m.name)} <small>${m.active?'Activa':'Suspendida'} · ${date(m.created)}</small></summary>
+      ${m.profile?Object.entries({alias:'Nombre artístico',country:'País',bio:'Sobre mí',schedule:'Horario',...apps}).filter(([k])=>m.profile[k]).map(([k,l])=>'<p><strong>'+l+'</strong> · '+esc(m.profile[k])+'</p>').join('')||'Ficha pendiente':'Ficha pendiente'}</details>`).join('')||'<p>Aún no se han aprobado emisoras.</p>'}</section>`;
+    $('[type=search]').oninput=e=>all('details').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim()));
+    $('#invite').onclick=async()=>{
+      const url=new URL('/editor#solicitar',location.origin).href;
+      try{await navigator.clipboard.writeText(url);if(usable(t))message('Enlace de registro copiado.')}
+      catch{if(usable(t)){const el=$('#inviteAddress');el.value=url;el.hidden=false;el.select()}}
+    };
+    all('[data-verdict]').forEach(b=>b.onclick=()=>{
+      const r=requests[Number(b.dataset.i)],verdict=b.dataset.verdict;
+      if(!confirm('¿'+(verdict==='approve'?'Aprobar a ':'Rechazar la solicitud de ')+r.name+'?'))return;
+      void task(async token=>{
+        await request(db().rpc('divas_panel_decide',{target:r.id,verdict}),token);
+        show('team');message(verdict==='approve'?'Acceso aprobado. Ya puede entrar con su contraseña.':'Solicitud rechazada.');
+      });
+    });
+  }
+  async function support(t,id){
+    if(id){
+      const [c,replies]=await Promise.all([
+        request(db().from('divas_cases').select('*').eq('id',id).single(),t),
+        request(db().from('divas_replies').select('*').eq('case_id',id).order('created_at'),t)
+      ]);
+      const post=(author,sender,body,when)=>`<div class="post ${author===uid?'mine':''}"><small>${author===uid?'Tú':esc(sender)} · ${date(when)}</small><p>${esc(body)}</p></div>`;
+      $('#view').innerHTML=`<section class="box"><button class="back" data-page="support">‹ Consultas</button><h2>${esc(c.subject)}</h2>
+        <p class="muted">${c.team==='admin'?'Soporte técnico':'Atención de la agencia'} · ${c.closed?'Resuelta':'Abierta'}</p>
+        ${post(c.creator,c.sender,c.detail,c.created_at)}${replies.map(r=>post(r.author,r.sender,r.body,r.created_at)).join('')}
+        ${c.closed?'':`<form>${field('body','Tu respuesta','',1500,true,true)}${save('Responder')}</form>`}
+        <button id="closeCase" class="line">${c.closed?'Reabrir consulta':'Marcar como resuelta'}</button></section>`;
+      $('#closeCase').onclick=()=>task(async token=>{
+        await request(db().from('divas_cases').update({closed:!c.closed}).eq('id',c.id).select('id').single(),token);
+        show('support',id);
+      });
+      if($('form'))$('form').onsubmit=e=>{
+        e.preventDefault();const {body}=values(e.target);if(!body)return;
+        void task(async token=>{
+          await request(db().from('divas_replies').insert({case_id:c.id,body}),token);
+          show('support',id);
+        });
+      };
+      $('.heading .line').onclick=e=>{e.stopPropagation();if(!dirty||confirm('¿Descartar el borrador y actualizar?'))show('support',id)};
+      return;
+    }
+    const cases=await request(db().from('divas_cases').select('id,creator,sender,team,subject,closed,created_at').order('closed').order('created_at',{ascending:false}),t);
+    const title=manager?'Contactar al administrador':'Escribir a la dueña';
+    $('#view').innerHTML=`${admin?'':`<details class="box" ${cases.length?'':'open'}><summary>${title}</summary>
+      <form>${field('subject','Asunto','',100,false,true)}${field('detail','¿Qué necesitas resolver?','',1500,true,true)}
+      <p class="muted">${manager?'Tu consulta va a soporte técnico.':'La dueña y el administrador pueden responder.'} No compartas contraseñas ni códigos.</p>${save('Enviar consulta')}</form></details>`}
+      <section class="box"><h2>${manager?'Bandeja de soporte':'Mis consultas'}</h2>
+      ${cases.map((c,i)=>`<button class="thread" data-case="${i}"><span><strong>${esc(c.subject)}</strong><small>${c.creator===uid?'Tú':esc(c.sender)} · ${c.team==='admin'?'Técnica':'Agencia'} · ${date(c.created_at)}</small></span><span class="tag">${c.closed?'Resuelta':'Abierta'}</span></button>`).join('')||'<p class="muted">No hay consultas todavía.</p>'}</section>`;
+    all('[data-case]').forEach(b=>b.onclick=()=>{if(!dirty||confirm('¿Descartar el borrador?'))show('support',cases[b.dataset.case].id)});
+    if($('form'))$('form').onsubmit=e=>{
+      e.preventDefault();const {subject,detail}=values(e.target);
+      if(!subject||!detail)return message('Completa el asunto y la consulta.',true);
+      void task(async token=>{
+        const result=await request(db().from('divas_cases').insert({subject,detail,team:manager?'admin':'agency'}).select('id').single(),token);
+        show('support',result.id);message('Consulta enviada.');
+      });
+    };
+  }
+  async function landing(t){
+    const saved=await request(db().from('divas_landing').select('*').single(),t);
+    const bucket=db().storage.from('divas-guides');
+    const files={},local={},removed=new Set();
+    const release=k=>{if(local[k])URL.revokeObjectURL(local[k]);delete local[k];delete files[k]};
+    dispose=()=>Object.keys(local).forEach(release);
+    $('#view').innerHTML=`<form id="publishForm" class="box">
+      <h2>Videos de las plataformas</h2><p class="muted">MP4 o WebM, hasta 50 MB por video. Cada guía se abrirá al pulsar el logo. Los cambios se muestran al publicar.</p>
+      ${Object.entries(apps).map(([k,title])=>`<div class="clip item">
+        <div class="row"><img width="40" height="40" src="assets/portada/${k}.webp" alt=""><strong>${title}</strong><small id="state-${k}">${saved[k]?'Publicado':'Sin video'}</small></div>
+        <div class="row"><label class="pick">${saved[k]?'Reemplazar':'Elegir video'}<input type="file" data-video="${k}" aria-label="Video de ${title}" accept="video/mp4,video/webm"></label>
+        <button type="button" id="remove-${k}" class="line" ${saved[k]?'':'hidden'}>Quitar</button></div>
+        <video hidden controls playsinline preload="metadata" id="local-${k}"></video>
+      </div>`).join('')}
+      <h2>Presentación</h2>
+      <div class="fields">${field('headline','Título',saved.headline,22,false,true)}${field('signature','Firma',saved.signature,18,false,true)}</div>
+      ${field('intro','Presentación',saved.intro,220,true,true)}${field('invitation','Cómo unirte',saved.invitation,220,true,true)}
+      <h2>Contacto</h2>
+      <div class="fields">${field('whatsapp','WhatsApp con código de país',saved.whatsapp,18,false,true)}${field('tiktok','Usuario de TikTok',saved.tiktok,25,false,true)}</div>
+      <h2>Preguntas frecuentes</h2>
+      ${['¿Puedo empezar sin experiencia?','¿Qué plataforma me conviene?','¿Cómo puedo monetizar mis lives?'].map((q,i)=>field('faq'+(i+1),q,saved['faq'+(i+1)],400,true,true)).join('')}
+      <div class="row sticky"><button type="button" class="line" id="preview">Vista previa</button>${save('Publicar cambios')}</div>
+      </form>
+      <dialog id="previewBox"><div class="row"><strong>Vista previa</strong><button class="line" id="endPreview">Cerrar</button></div><iframe title="Vista previa de la portada"></iframe></dialog>`;
+    const form=$('#publishForm');
+    all('[data-video]').forEach(input=>{
+      const k=input.dataset.video,player=$('#local-'+k),status=$('#state-'+k),remove=$('#remove-'+k);
+      input.onchange=()=>{
+        const f=input.files[0];
+        if(!f)return;
+        if(!['video/mp4','video/webm'].includes(f.type)||!f.size||f.size>50000000){
+          input.value='';message('Elige un video MP4 o WebM de hasta 50 MB.',true);return;
+        }
+        release(k);removed.delete(k);files[k]=f;local[k]=URL.createObjectURL(f);
+        status.textContent=f.name;player.hidden=false;player.src=local[k];remove.hidden=false;dirty=true;
+        player.onerror=()=>{if(files[k]===f)message('Este navegador no puede reproducir '+apps[k]+'. Usa un MP4 compatible.',true)};
+      };
+      remove.onclick=()=>{
+        release(k);input.value='';player.pause();player.removeAttribute('src');player.load();player.hidden=true;
+        removed.add(k);remove.hidden=true;status.textContent=saved[k]?'Se retirará al publicar':'Sin video';dirty=true;
+      };
+    });
+    function read(){
+      if(!form.reportValidity())return;
+      const data=values(form);
+      data.whatsapp=data.whatsapp.replace(/[+ ()-]/g,'');
+      data.tiktok=data.tiktok.replace(/^@/,'');
+      if(!/^[1-9]\d{6,14}$/.test(data.whatsapp)||!/^\w[\w.]{1,23}$/.test(data.tiktok)||Object.values(data).some(v=>!v)){
+        message('Revisa los textos, el número internacional de WhatsApp y el usuario de TikTok.',true);return;
+      }
+      for(const k of Object.keys(apps)){
+        if(local[k]&&(!$('#local-'+k).videoWidth||$('#local-'+k).error)){
+          message('Comprueba que se reproduzca el video de '+apps[k]+' antes de continuar.',true);return;
+        }
+        data[k]=removed.has(k)?null:saved[k];
+      }
+      return data;
+    }
+    const box=$('#previewBox'), frame=$('iframe');
+    $('#preview').onclick=()=>{
+      const data=read();if(!data)return;
+      all('video').forEach(v=>v.pause());
+      frame.onload=()=>frame.contentWindow.postMessage({type:'divas-preview',data,local},location.origin);
+      frame.src='./?preview=1';box.showModal();
+    };
+    $('#endPreview').onclick=()=>box.close();
+    box.onclose=()=>{frame.onload=null;frame.removeAttribute('src')};
+    form.onsubmit=e=>{
+      e.preventDefault();const data=read();
+      if(!data||!confirm('¿Publicar esta versión en la página de Divas Agency?'))return;
+      void task(async token=>{
+        const uploaded=[],old=[];
+        try{
+          for(const k of Object.keys(apps)){
+            if(files[k]){
+              message('Subiendo '+apps[k]+'…');
+              const file=files[k],path=k+'/'+crypto.randomUUID()+(file.type==='video/mp4'?'.mp4':'.webm');
+              await request(bucket.upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'}),token);
+              uploaded.push(path);data[k]=path;
+            }
+            if(saved[k]&&saved[k]!==data[k])old.push(saved[k]);
+          }
+          const result=await request(db().from('divas_landing').update(data).eq('revision',saved.revision).select('revision').maybeSingle(),token);
+          if(!result)throw warn('La portada cambió en otra sesión. Vuelve a abrirla antes de publicar.');
+        }catch(error){
+          // La política de borrado protege cualquier archivo que ya esté publicado.
+          if(uploaded.length&&usable(token))await bucket.remove(uploaded).catch(()=>{});
+          throw error;
+        }
+        const cleanup=old.length?await bucket.remove(old).catch(()=>({error:true})):null;
+        if(!usable(token))return;
+        show('landing');
+        message(cleanup?.error?'Portada publicada. No se pudo retirar el archivo anterior.':'¡Portada publicada! Ya puedes verla en el sitio.');
+      });
+    };
+  }
+  root.addEventListener('input',e=>{if(e.target.closest('form'))dirty=true});
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.id==='mobile')return menu(!$('#side').classList.contains('open'));
+    if(b.id==='theme')return window.DivasTheme.choose(document.documentElement.dataset.theme==='dark'?'light':'dark');
+    if(b.dataset.page)void open(b.dataset.page).catch(e=>message(fail(e),true));
+  });
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side')?.classList.contains('open'))menu(false)});
+  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+  return {home,bind,hide};
+};

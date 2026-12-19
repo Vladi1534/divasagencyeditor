@@ -31,6 +31,8 @@
   <link rel="stylesheet" href="assets/portada/portada.css?v=50">
   <script defer src="assets/portada/portada.js?v=49"></script>
   <script defer src="assets/portada/visitas.js?v=51"></script>
+  <link rel="stylesheet" href="assets/portada/guias.css?v=52">
+  <script defer src="assets/portada/guias.js?v=52"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -86,8 +88,8 @@
       <div class="wrap hero-inner">
         <div class="pitch">
           <p class="eyebrow"><span class="stars" aria-hidden="true"><svg><use href="#spark"/></svg><svg><use href="#spark"/></svg></span>Agencia de streamers</p>
-          <h1 id="titulo">Brilla en vivo<br>
-            <span class="script">con Divas<svg class="signature" viewBox="0 0 380 112" fill="none" aria-hidden="true">
+          <h1 id="titulo"><span id="headline">Brilla en vivo</span><br>
+            <span class="script"><span id="signature">con Divas</span><svg class="signature" viewBox="0 0 380 112" fill="none" aria-hidden="true">
               <path d="M20 101Q123 73 273 95C189 87 102 94 25 106Z" fill="#f279a4"/>
               <path d="M303 71C289 48 285 27 297 26Q307 25 311 47C318 27 344 3 351 22C358 42 321 60 303 71Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"/>
             </svg></span>
@@ -119,8 +121,9 @@
       <div class="wrap join-inner">
         <div>
           <h2 id="join-title">¿Cómo me uno<br> a <em>Divas Agency</em>?</h2>
-          <p>Escríbenos por WhatsApp y cuéntanos si ya transmites o si quieres hacer tu primer live.</p>
+          <p id="invitation">Escríbenos por WhatsApp y cuéntanos si ya transmites o si quieres hacer tu primer live.</p>
           <a class="text-link" href="https://wa.me/573143457935?text=Hola%2C%20Divas%20Agency.%20Me%20gustar%C3%ADa%20recibir%20informaci%C3%B3n%20para%20ser%20streamer." target="_blank" rel="noopener noreferrer">Hablar con la agencia <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="join-register" href="./editor.html#solicitar">Registrarme en Divas <span aria-hidden="true">→</span></a>
         </div>
         <div class="questions">
           <details>
@@ -136,8 +139,8 @@
             <p>Cada app tiene sus propias condiciones. Antes de unirte, pregúntanos por los requisitos, las metas y las formas de pago de la plataforma que te interesa.</p>
           </details>
           <details>
-            <summary>¿Para qué sirve iniciar sesión?</summary>
-            <p>Es el acceso al editor de flyers y videos de Divas. Si ya eres parte del equipo, puedes <a href="./editor.html">iniciar sesión</a> o <a href="./editor.html#solicitar">solicitar acceso</a>. La agencia revisa cada solicitud.</p>
+            <summary>¿Cómo accedo a mi panel?</summary>
+            <p>Puedes <a href="./editor.html#solicitar">registrarte</a> con tu correo. Cuando la agencia apruebe tu solicitud, podrás <a href="./editor.html">iniciar sesión</a> para completar tu perfil, pedir ayuda o abrir el editor.</p>
           </details>
         </div>
       </div>
@@ -151,5 +154,9 @@
     </section>
   </main>
   <footer class="wrap"><span>© Divas Agency</span><a href="#inicio">Volver al inicio <span aria-hidden="true">↑</span></a></footer>
+  <dialog id="guideDialog" aria-labelledby="guideTitle">
+    <div><strong id="guideTitle"></strong><button aria-label="Cerrar video" autofocus>×</button></div>
+    <p role="status"></p><video controls playsinline preload="none"></video>
+  </dialog>
 </body>
 </html>

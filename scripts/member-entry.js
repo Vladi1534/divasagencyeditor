@@ -1,6 +1,22 @@
 // Runs in the editor closure. Supabase verifies the user and divas_members
 // before updateAccountUI receives an active membership. Nothing here handles
 // passwords, stores its own session or grants permissions.
+const divasPanel = window.createDivasPanel($('divasPanel'), {
+  esc, notify,
+  session: () => A,
+  open: async page => {
+    requireMember();
+    if(page==='editor') {
+      divasPanel.hide();
+      if(S.view==='editor') { updateShell(); requestAnimationFrame(fitCanvas); }
+      else await showProjects();
+    }
+    if(page==='accounts') await run(openMembers);
+    if(page==='resources') await run(openResourceManager);
+    if(page==='account') await run(openAccount);
+    if(page==='logout') await run(logoutAccount);
+  }
+});
 function syncAccess() {
   const locked = !(A.user && A.member?.active);
   if (locked || !isAdmin()) {
@@ -9,9 +25,12 @@ function syncAccess() {
     clearVisitNumbers();
   }
   document.documentElement.toggleAttribute('data-locked', locked);
+  window.DivasTheme.bind(locked?null:A.user.id,A.client);
+  divasPanel.bind(locked?null:A.user.id,A.member);
   $('acceso').hidden = !locked;
   $('estadoAcceso').textContent = A.switching ? 'Preparando tu cuenta…' : 'Acceso al editor';
   if (locked) document.title = 'Divas Agency · Iniciar sesión';
+  else if (!$('divasPanel').hidden) document.title = 'Mi panel · Divas Agency';
   else if (S.view === 'projects') document.title = 'Divas Agency · Mis proyectos';
 }
 let homeVisitRequest = 0;

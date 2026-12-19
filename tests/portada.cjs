@@ -11,7 +11,7 @@ const session = {user, access_token:'local-test-only', refresh_token:'test', tok
 async function connect(page, base) {
   const state = {membership:'active', role:'editor', requests:[],errors:[]};
   page.setDefaultTimeout(9500);
-  page.on('pageerror', e => { state.errors.push(e.message); console.log('JS:', e.message); });
+  page.on('pageerror', e => { state.errors.push(e.message); console.log('JS:', e.stack||e.message); });
   await page.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url());
     if (url.origin === base) return route.continue();
@@ -26,13 +26,27 @@ async function connect(page, base) {
     if (api.endsWith('/user')) return reply(user);
     if (api.endsWith('/logout')) return reply({});
     if (api.endsWith('/divas_members')) return reply(state.membership==='active' ? [
-      {user_id:user.id,active:true,role:state.role,display_name:'Prueba'}
+      {user_id:user.id,active:true,role:state.role,account_title:state.title||'Emisora',display_name:'Andrea'}
     ] : []);
     if (api.endsWith('/divas_access_requests')) return reply(state.membership==='denied' ? [] :
       [{user_id:user.id,status:state.membership,display_name:'Prueba'}]);
     if (api.endsWith('/divas_admin_accounts')) return reply({ok:true, members:[], requests:[],
       settings:{version:1,member_limit:10,app_url:base+'/editor'}});
     if (api.endsWith('/divas_admin_access_summary')) return reply({pending:0,ready:0});
+    if (api.endsWith('/divas_panel_roster')) return reply({members:[{name:'Isabel',active:true,created:'2026-12-01',profile:{alias:'Luna'}}],capacity:null,occupied:2});
+    if (api.endsWith('/divas_panel_requests')) return reply({approved_by_me:1,requests:state.decided?[]:[{name:'Ana',id:'fake',email:'test@example.invalid',created:'2026-12-18',verified:true}]});
+    if (api.endsWith('/divas_panel_decide')) {state.decided=req.postDataJSON();return reply(null)}
+    if (api.startsWith('/storage/v1/object/divas-guides/') && req.method()==='POST'){
+      state.upload = api;return reply({Key:api,Id:'file-test'});
+    }
+    if(api.endsWith('/divas_profiles')){
+      if(req.method()==='POST')state.profile=req.postDataJSON();
+      return reply(state.profile?[state.profile]:[]);
+    }
+    if(api.endsWith('/divas_landing')){
+      if(req.method()==='PATCH'){state.saved=req.postDataJSON();return reply([{revision:2}])}
+      return reply({revision:1,headline:'Brilla en vivo',signature:'con Divas',intro:'Bienvenida',invitation:'Escríbenos',whatsapp:'573143457935',tiktok:'divass_agency',faq1:'Uno',faq2:'Dos',faq3:'Tres',buzzcast:'buzzcast/11111111-1111-4111-8111-111111111111.mp4'});
+    }
     if (api.endsWith('/divas_home_stats')) return state.statsError ? reply({message:'offline'},503)
       : reply({today:12,last7:85,total:321});
     return reply([]);
@@ -42,7 +56,7 @@ async function connect(page, base) {
 async function picture(page,name) {
   await fs.mkdir(out,{recursive:true});
   await page.evaluate(()=>document.fonts.ready);
-  await page.screenshot({path:path.join(out,name+'.jpg'),fullPage:true,type:'jpeg',quality:88});
+  await page.screenshot({path:path.join(out,name+'.jpg'),fullPage:true,type:'jpeg',quality:88,animations:'disabled'});
 }
 async function signIn(page,pass='only-a-test') {
   await page.locator('#loginEmail').fill(user.email);
@@ -99,9 +113,25 @@ async function visit(page,base,width) {
   assert.ok(!await page.locator('#projects').isVisible());
   state.membership='active';
   await page.locator('#checkApprovalButton').click();
-  await page.locator('#projects').waitFor();
+  await page.locator('#launchEditor').waitFor();
+  assert.ok(!await page.locator('#projects').isVisible());
   await page.reload();
+  await page.locator('#launchEditor').waitFor();
+  assert.equal(await page.locator('#divasPanel [data-page=landing]').count(),0);
+  assert.equal(await page.locator('#divasPanel [data-page=team]').count(),0);
+  await page.locator('.tile[data-page=profile]').click();
+  await page.locator('#divasPanel [name=alias]').fill('Estrella');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await page.getByText('Tu perfil se guardó.').waitFor();
+  assert.equal(state.profile.alias,'Estrella');
+  await page.locator('#main .back').click();
+  await page.locator('.tile[data-page=support]').click();
+  await page.getByText('Escribir a la dueña').waitFor();
+  await page.locator('#main .back').click();
+  await page.locator('#launchEditor').click();
   await page.locator('#projects').waitFor();
+  await page.locator('#projects .panel-return').click();
+  await page.locator('#launchEditor').click();
   assert.ok(!state.requests.some(api=>api.endsWith('/divas_home_stats')));
   assert.ok(!await page.locator('#homeVisits').isVisible());
   await page.locator('#accountButton').click();
@@ -110,6 +140,7 @@ async function visit(page,base,width) {
   await page.locator('.login').click();
   await page.locator('#loginForm').waitFor();
   await signIn(page);
+  await page.locator('#launchEditor').click();
   await page.locator('#projects').waitFor();
   assert.deepEqual(state.errors,[]);
   console.log('PASS '+width+'px: home, navigation, contact, recovery, approval, denial, logout, sign-in and session');
@@ -117,11 +148,19 @@ async function visit(page,base,width) {
 async function adminStats(page,base,width) {
   const state = await connect(page,base);
   state.role = 'admin';
+  await page.emulateMedia({colorScheme:'dark'});
   await page.goto(base+'/editor.html');
   await signIn(page);
-  await page.locator('#projects').waitFor();
-  await page.locator('#accountButton').click();
-  await page.locator('#accountMembers').click();
+  await page.locator('#launchEditor').waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+  await picture(page,'panel-'+width);
+  await page.locator('#theme').click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  await page.reload();
+  await page.locator('#launchEditor').waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  await page.locator('#theme').click();
+  await page.locator('.tile[data-page=accounts]').click();
   await page.locator('#visitsTotal').filter({hasText:'321'}).waitFor();
   assert.deepEqual(await page.locator('#homeVisits dd').allTextContents(), ['12','85','321']);
   assert.ok(await page.locator('#homeVisits').evaluate(el=>el.scrollWidth<=el.clientWidth));
@@ -134,4 +173,52 @@ async function adminStats(page,base,width) {
   assert.deepEqual(state.errors,[]);
   console.log('PASS '+width+'px: admin totals and independent error handling');
 }
-module.exports = {visit,picture,adminStats};
+async function owner(page,base,width){
+  const state=await connect(page,base);
+  state.title='Dueña';
+  await page.goto(base+'/editor.html');
+  await signIn(page);
+  await page.locator('#launchEditor').waitFor();
+  assert.equal(await page.locator('#divasPanel [data-page=accounts]').count(),0);
+  await picture(page,'duena-'+width);
+  await page.locator('.tile[data-page=team]').click();
+  await page.getByText('Sin límite de accesos aprobados').waitFor();
+  await picture(page,'equipo-'+width);
+  page.on('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Aprobar',exact:true}).click();
+  await page.getByText('No hay solicitudes pendientes.').waitFor();
+  assert.equal(state.decided.verdict,'approve');
+  await page.locator('#main .back').click();
+  await page.locator('.tile[data-page=landing]').click();
+  await page.locator('#publishForm [name=headline]').fill('En vivo');
+  await picture(page,'personalizar-'+width);
+  const bytes = await page.evaluate(async()=>{
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    const rec=new MediaRecorder(canvas.captureStream(10),{mimeType:'video/webm'});
+    const clip=new Promise(resolve=>{rec.ondataavailable=async e=>resolve(Array.from(new Uint8Array(await e.data.arrayBuffer())))});
+    rec.start();ctx.fillStyle='#f33';ctx.fillRect(0,0,40,40);
+    await new Promise(resolve=>setTimeout(resolve,350));rec.stop();return clip;
+  });
+  await page.locator('[data-video=cafe]').setInputFiles({name:'demo.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)});
+  await page.locator('#local-cafe').evaluate(v=>v.readyState>=1?true:new Promise(r=>v.onloadedmetadata=r));
+  await page.locator('#preview').click();
+  const preview=page.frameLocator('#previewBox iframe');
+  await preview.locator('#headline').filter({hasText:'En vivo'}).waitFor();
+  assert.equal(await preview.locator('.app-guide').count(),2);
+  await preview.getByRole('button',{name:'Ver video de Café'}).click();
+  await preview.locator('#guideDialog video').waitFor();
+  await preview.locator('#guideDialog button').click();
+  await page.locator('#endPreview').click();
+  await page.locator('#remove-buzzcast').click();
+  await page.getByRole('button',{name:'Publicar cambios'}).click();
+  await page.getByText('¡Portada publicada!',{exact:false}).waitFor();
+  assert.equal(state.saved.headline,'En vivo');
+  assert.equal(state.saved.buzzcast,null);
+  assert.equal(state.upload,'/storage/v1/object/divas-guides/'+state.saved.cafe);
+  await page.locator('#main .back').click();
+  await page.locator('.tile[data-page=support]').click();
+  await page.getByText('Contactar al administrador').waitFor();
+  assert.deepEqual(state.errors,[]);
+  console.log('PASS owner permissions, team, preview, publication, support '+width);
+}
+module.exports = {visit,picture,adminStats,owner};

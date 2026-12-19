@@ -1,5 +1,23 @@
 # Divas Agency Editor
 
+## v52 · Panel de la agencia
+
+Entra en [Mi panel](https://divas-agency.com/editor) y selecciona **Abrir editor** para ver los proyectos. La opción **Mi panel** permite regresar. El tema inicial es claro. El botón de la luna guarda la preferencia de la cuenta. La portada pública conserva el diseño claro.
+
+| Rango | Acceso |
+| --- | --- |
+| Emisora | Perfil, editor y consultas a la agencia |
+| Dueña | También puede aprobar y rechazar solicitudes, ver fichas de emisoras, responder consultas, pedir soporte técnico y publicar cambios en la portada |
+| Administrador | Además gestiona rangos, contraseñas, cuentas, visitas y recursos, y responde consultas técnicas |
+
+Comparte [el registro](https://divas-agency.com/editor#solicitar) desde **Emisoras**. La solicitante confirma su correo y el equipo revisa su solicitud. La aprobación da acceso de emisora. Los registros y aprobaciones se cuentan por separado. Los perfiles se completan después de entrar. Solo el administrador puede asignar el rango de dueña en **Cuentas y rangos → Activas → Rango y otras opciones**. El cupo de producción queda sin límite interno. Siguen vigentes las cuotas del proveedor.
+
+En **Editar portada**, elige un MP4 o WebM de hasta 50 MB para BuzzCast, Salsa o Café. **Vista previa** muestra los archivos locales y el texto en una copia de la portada. **Publicar cambios** sube los videos y guarda la versión. Si otra persona ha publicado, vuelve a abrir el formulario. Al retirar un video el logo vuelve a ser estático. Los videos publicados se pueden ver sin cuenta. El contenido que se está editando se descarta al salir sin publicar.
+
+El buzón **Soporte** permite responder, resolver y reabrir consultas. Usa **Actualizar** para revisar respuestas. Las consultas técnicas de la dueña se comparten con administración y las consultas de las emisoras se comparten con la dueña y administración.
+
+En producción ya están aplicados [15-divas-panel.sql](supabase/15-divas-panel.sql) y [16-divas-altas.sql](supabase/16-divas-altas.sql). En una instalación nueva se aplican una vez después de configurar cuentas y rangos. El bucket privado `divas-guides` solo permite a visitantes solicitar enlaces temporales para videos asociados a la portada publicada. Mantén la dirección del editor en los ajustes de la agencia y en Supabase Auth. La compilación sigue usando `node scripts/build-static.mjs`.
+
 ## v51 · Visitas a la portada
 
 La portada publicada registra una visita en Supabase cuando se hace visible. Guarda solo la hora del último intento en el navegador para evitar recargas duplicadas durante 30 minutos por origen. Con almacenamiento de sesión solamente, el intervalo se aplica por pestaña. No hay eventos programados ni rastreo entre dispositivos. Si se bloquean ambos tipos de almacenamiento o falla la red, la portada sigue disponible y la visita puede quedar sin contar.
