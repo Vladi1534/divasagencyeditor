@@ -101,7 +101,7 @@ window.createDivasPanel = function(host,bridge){
     try{await fn(token)}catch(e){if(usable(token))message(fail(e),true)}
     finally{if(usable(token)){busy=false;$('#main').removeAttribute('aria-busy')}}
   }
-  function open(page){
+  async function open(page){
     if(!sessionOK()||busy)return;
     if(['team','landing'].includes(page)&&!manager||['accounts','resources'].includes(page)&&!admin)return;
     menu(false);
@@ -132,7 +132,7 @@ window.createDivasPanel = function(host,bridge){
     const entries=manager?['team','landing','support',...(admin?['accounts','resources']:[]),'profile']:['profile','support'];
     const first=session().member.display_name.trim().split(/\s+/)[0];
     $('#view').innerHTML=`<div class="hero">
-      <div class="welcome"><p class="eyebrow">${role} · Divas Agency</p>
+      <div class="welcome"><p class="eyebrow">${role} · Divas</p>
       <h1>Hola, <em>${esc(first)}</em></h1>
       <p>${manager?'Tu equipo y tus herramientas, en un solo lugar.':'Tu espacio para crear, aprender y pedir ayuda.'}</p>
       <button data-page="editor" class="primary" id="launchEditor">${icon('editor')} Abrir editor ${icon('next')}</button></div></div>

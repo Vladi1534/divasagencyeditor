@@ -11,7 +11,7 @@ const session = {user, access_token:'local-test-only', refresh_token:'test', tok
 async function connect(page, base) {
   const state = {membership:'active', role:'editor', requests:[],errors:[]};
   page.setDefaultTimeout(9500);
-  page.on('pageerror', e => { state.errors.push(e.message); console.log('JS:', e.message); });
+  page.on('pageerror', e => { state.errors.push(e.message); console.log('JS:', e.stack||e.message); });
   await page.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url());
     if (url.origin === base) return route.continue();
@@ -36,6 +36,9 @@ async function connect(page, base) {
     if (api.endsWith('/divas_panel_roster')) return reply({members:[{name:'Isabel',active:true,created:'2026-12-01',profile:{alias:'Luna'}}],capacity:null,occupied:2});
     if (api.endsWith('/divas_panel_requests')) return reply({approved_by_me:1,requests:state.decided?[]:[{name:'Ana',id:'fake',email:'test@example.invalid',created:'2026-12-18',verified:true}]});
     if (api.endsWith('/divas_panel_decide')) {state.decided=req.postDataJSON();return reply(null)}
+    if (api.startsWith('/storage/v1/object/divas-guides/') && req.method()==='POST'){
+      state.upload = api;return reply({Key:api,Id:'file-test'});
+    }
     if(api.endsWith('/divas_profiles')){
       if(req.method()==='POST')state.profile=req.postDataJSON();
       return reply(state.profile?[state.profile]:[]);
@@ -117,7 +120,7 @@ async function visit(page,base,width) {
   assert.equal(await page.locator('#divasPanel [data-page=landing]').count(),0);
   assert.equal(await page.locator('#divasPanel [data-page=team]').count(),0);
   await page.locator('.tile[data-page=profile]').click();
-  await page.getByLabel('Nombre artístico').fill('Estrella');
+  await page.locator('#divasPanel [name=alias]').fill('Estrella');
   await page.getByRole('button',{name:'Guardar perfil'}).click();
   await page.getByText('Tu perfil se guardó.').waitFor();
   assert.equal(state.profile.alias,'Estrella');
@@ -187,18 +190,31 @@ async function owner(page,base,width){
   assert.equal(state.decided.verdict,'approve');
   await page.locator('#main .back').click();
   await page.locator('.tile[data-page=landing]').click();
-  await page.getByLabel('Título',{exact:true}).fill('En vivo');
+  await page.locator('#publishForm [name=headline]').fill('En vivo');
   await picture(page,'personalizar-'+width);
+  const bytes = await page.evaluate(async()=>{
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    const rec=new MediaRecorder(canvas.captureStream(10),{mimeType:'video/webm'});
+    const clip=new Promise(resolve=>{rec.ondataavailable=async e=>resolve(Array.from(new Uint8Array(await e.data.arrayBuffer())))});
+    rec.start();ctx.fillStyle='#f33';ctx.fillRect(0,0,40,40);
+    await new Promise(resolve=>setTimeout(resolve,350));rec.stop();return clip;
+  });
+  await page.locator('[data-video=cafe]').setInputFiles({name:'demo.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)});
+  await page.locator('#local-cafe').evaluate(v=>v.readyState>=1?true:new Promise(r=>v.onloadedmetadata=r));
   await page.locator('#preview').click();
   const preview=page.frameLocator('#previewBox iframe');
   await preview.locator('#headline').filter({hasText:'En vivo'}).waitFor();
-  assert.equal(await preview.locator('.app-guide').count(),1);
+  assert.equal(await preview.locator('.app-guide').count(),2);
+  await preview.getByRole('button',{name:'Ver video de Café'}).click();
+  await preview.locator('#guideDialog video').waitFor();
+  await preview.locator('#guideDialog button').click();
   await page.locator('#endPreview').click();
   await page.locator('#remove-buzzcast').click();
   await page.getByRole('button',{name:'Publicar cambios'}).click();
   await page.getByText('¡Portada publicada!',{exact:false}).waitFor();
   assert.equal(state.saved.headline,'En vivo');
   assert.equal(state.saved.buzzcast,null);
+  assert.equal(state.upload,'/storage/v1/object/divas-guides/'+state.saved.cafe);
   await page.locator('#main .back').click();
   await page.locator('.tile[data-page=support]').click();
   await page.getByText('Contactar al administrador').waitFor();
