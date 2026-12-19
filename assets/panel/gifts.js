@@ -116,9 +116,9 @@ window.DivasGiftReader=(()=>{
         const weight=(rows[y-1].white+rows[y].white+rows[y+1].white)*(1-2.5*Math.abs(y/h-.705));
         if(weight>score){peak=y;score=weight}
       }
-      if(score<.08)return src;
+      if(score<.045)return src;
       cut=peak;
-      while(cut>h*.44&&rows[cut].light>.035)cut--;
+      while(cut>h*.44&&(rows[cut].light>.009||rows[cut-1].light>.009))cut--;
       if(cut<=h*.44||cut>h*.75)cut=floor(.62*h);
       while(cut>h*.5&&rows[cut-1].light<.008)cut--;
     }else return src;

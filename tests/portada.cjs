@@ -151,7 +151,9 @@ async function visit(page,base,width) {
   await page.locator('#giftGrid a').waitFor();
   assert.equal(await page.locator('#giftAdmin').count(),0);
   await page.locator('#giftGrid img').evaluate(i=>i.decode());
-  assert.ok(await page.locator('#giftGrid img').evaluate(i=>i.naturalHeight<120&&i.naturalWidth<120));
+  const crop=await page.locator('#giftGrid img').evaluate(i=>[i.naturalWidth,i.naturalHeight]);
+  console.log('Icono PNG',crop);
+  assert.ok(crop.every(n=>n>85&&n<110),crop.join('x'));
   await page.locator('#giftMode').selectOption('original');
   await page.waitForFunction(()=>document.querySelector('#giftGrid img')?.naturalHeight===200);
   await page.locator('#giftClose').click();
