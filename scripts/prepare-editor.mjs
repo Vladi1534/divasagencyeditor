@@ -12,7 +12,7 @@ export function prepareEditor(source, access) {
   insert('<html lang="es">', '<html lang="es" data-locked>');
   const appearance = source.match(/<script id="appearance-script">[\s\S]*?<\/script>/)?.[0];
   if (!appearance) throw new Error('Falta el control de apariencia');
-  insert(appearance, '<script src="assets/panel/theme.js?v=54"></script>');
+  insert(appearance, '<script src="assets/panel/theme.js?v=55"></script>');
   insert(source.match(/<label class="appearance-option"><input type="radio" name="appearance" value="auto".*?<\/label>/)[0], '');
   insert('Sigue la apariencia de tu navegador.', 'Claro por defecto');
   insert('></svg>Día</span>', '></svg>Claro</span>');
@@ -23,10 +23,13 @@ export function prepareEditor(source, access) {
   <link rel="icon" href="/assets/portada/beso.svg?v=55" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/favicon.png?v=55">
 <link rel="stylesheet" href="assets/portada/acceso.css?v=51">
-<link rel="stylesheet" href="assets/panel/shell.css?v=54">
-<script src="assets/panel/gifts.js?v=54"></script>
-<script src="assets/panel/panel.js?v=54"></script>
-<style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast){display:none!important}</style>
+<link rel="stylesheet" href="assets/panel/shell.css?v=55">
+<link rel="stylesheet" href="assets/panel/guia.css?v=55">
+<link rel="stylesheet" href="assets/panel/estilo.css?v=55">
+<script src="assets/panel/guia.js?v=55"></script>
+<script src="assets/panel/gifts.js?v=55"></script>
+<script src="assets/panel/panel.js?v=55"></script>
+<style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast,#divasGuide){display:none!important}</style>
 </head>`);
   insert('<body>', `<body>
 <div id="divasPanel" hidden></div>
@@ -108,5 +111,38 @@ export function prepareEditor(source, access) {
     await window.DivasVideo?.restoreRoute();
   }`);
   insert('boot().catch(error=>notify(error.message));', access);
+  // Guías por sección. Las ventanas conservan sus formularios y botones originales.
+  const help=(topic,label)=>`<button class="dgTrigger" type="button" data-guide="${topic}" aria-label="Guía rápida de ${label}" title="Guía rápida de ${label}"></button>`;
+  for(const [id,key,title] of [
+    ['resourceManager','agency','gestión'],['templatesDialog','templates','plantillas'],
+    ['removalDialog','photo','recorte'],['exportDialog','export','descarga'],
+    ['assetDialog','templates','imágenes'],['catalogDialog','templates','recursos'],
+    ['coDialog','shared','ayuda compartida'],['recoveryDialog','recovery','contraseña'],
+    ['surpriseDialog','flyer','flyers'],['createFormatDialog','flyer','formatos'],
+    ['saveDetailsDialog','export','guardado'],['formatDialog','flyer','formato del lienzo']
+  ]){
+    const start=source.indexOf('<dialog id="'+id+'"');
+    const header=source.slice(start,source.indexOf('<button',start));
+    if(start<0||!header.includes('dialog-head'))throw Error('No se encontró el encabezado de '+id);
+    insert(header,header+help(key,title));
+  }
+  insert('<p id="accountStatus"', '<div class="accessGuide"><button class="dgTrigger" type="button" data-guide="membership">Ayuda con mi cuenta</button></div><p id="accountStatus"');
+  insert('<div class="projects-inner"><button class="panel-return" data-action="backToPanel">‹ Mi panel</button>', '<div class="projects-inner"><div class="studioLinks"><button class="panel-return" data-action="backToPanel">‹ Mi panel</button><button class="dgTrigger" type="button" data-guide="studio">Guía del editor</button></div>');
+  insert('<button id="teamMenuEntry"', '<button data-guide="flyer" type="button">Guías paso a paso</button><button id="teamMenuEntry"');
+  insert('<form id="helpForm" class="help-search">','<button type="button" class="dgTrigger botTutorial" data-guide="flyer">Tutoriales del editor</button><form id="helpForm" class="help-search">');
+  insert('<span id="brandFallback" class="brand-fallback">DIVAS<small>AGENCY</small></span>', '<span id="brandFallback"><img class="studioLogo" alt="Divas Agency" src="assets/portada/divas.webp"></span>');
+  insert('Tu próxima gran idea.', 'Tu estudio creativo');
+  insert('DIVAS · TU ESTUDIO CREATIVO','DIVAS AGENCY');
+  insert('Un poco de ti. Mucho estilo.', 'Empieza con un diseño nuevo o usa una foto que ya tienes.');
+  insert('Elige una imagen de la plantilla o sube tu archivo original.', 'Cambia una imagen de tu diseño o añade otra desde tu dispositivo.');
+  insert('Toca un texto para cambiar su contenido, tamaño, color y fuente.', 'Selecciona un texto para cambiar su contenido, tamaño o estilo.');
+  insert('if(!q)return null;\n  if(/manual|documento', `if(!q)return null;
+  if(/regalos?|diamantes?|buzzcast/.test(q))return 'buzzGifts';
+  if(/manual|documento`);
+  insert('const HELP_TOPICS={',`const HELP_TOPICS={
+  buzzGifts:{label:"Regalos de BuzzCast",icon:"♦",text:"Abre el menú del diseño y elige Regalos de BuzzCast. Busca por nombre o valor y toca Añadir al flyer.",context:"logos",related:["imagenes","capas"]},`);
+  insert('const HELP_LABELS={','const HELP_LABELS={buzzGifts:"Regalos de BuzzCast",');
+  insert('assets/divas-video-mobile.js?v=47','assets/divas-video-mobile.js?v=55');
+  insert('assets/divas-documents.js?v=38','assets/divas-documents.js?v=55');
   return source;
 }

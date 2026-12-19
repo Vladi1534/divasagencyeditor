@@ -75,12 +75,22 @@ async function signIn(page,pass='only-a-test') {
   await page.locator('#loginPassword').fill(pass);
   await page.locator('#loginForm [type=submit]').click();
 }
+async function guide(page,trigger,title,name){
+  await page.locator(trigger).click();
+  await page.locator('#divasGuide[open] #dgTitle').filter({hasText:title}).waitFor();
+  assert.ok(await page.locator('#dgBody').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  if(name)await picture(page,name);
+  await page.keyboard.press('Escape');
+  await page.locator('#divasGuide').waitFor({state:'hidden'});
+}
 async function visit(page,base,width) {
   const state = await connect(page,base);
   await page.goto(base);
   await picture(page,'inicio-'+width);
   assert.equal(await page.locator('#projects').count(),0);
   assert.equal(state.requests.length,0);
+  assert.ok(await page.evaluate(async()=>{const img=new Image();img.src=document.querySelector('link[rel=icon][type="image/svg+xml"]').href;await img.decode();return img.src.includes('beso.svg')}));
+  await guide(page,'.platforms [data-guide]','Cómo me uno','comenzar-'+width);
   assert.equal(await page.evaluate(()=>document.body.scrollWidth > innerWidth),false);
   assert.equal(await page.evaluate(()=>Array.from(document.images).every(i=>i.naturalWidth>0)),true);
   const links = await page.locator('main a[target]').evaluateAll(links=>links.map(a=>a.href.split('?')[0]));
@@ -103,6 +113,8 @@ async function visit(page,base,width) {
   await page.goto(base+'/registro');
   await page.locator('#registerForm').waitFor();
   await picture(page,'registro-'+width);
+  await guide(page,'#accountDialog .dgTrigger','Entrar o registrarme');
+  assert.ok(await page.locator('#registerForm').isVisible());
   await page.locator('#manualHelp').waitFor();
   assert.equal(new URL(await page.locator('#manualHelp').getAttribute('href')).hostname,'wa.me');
   await page.goto(base+'/#solicitar');
@@ -137,7 +149,15 @@ async function visit(page,base,width) {
   assert.equal(await page.locator('#divasPanel [data-page=landing]').count(),0);
   assert.equal(await page.locator('#divasPanel [data-page=team]').count(),0);
   await picture(page,'emisora-'+width);
-  await page.locator('.tile[data-page=performance]').click();
+  await page.locator('#guideButton').click();
+  await page.locator('#dgIndex').click();
+  assert.equal(await page.locator('[data-topic=accounts]').count(),0);
+  await page.locator('#dgSearch').fill('jornada');
+  await page.locator('[data-topic=performance]').click();
+  await page.locator('#dgHours').press('End');
+  assert.equal(await page.locator('#dgValid').textContent(),'3 h válidas');
+  await picture(page,'guia-'+width);
+  await page.locator('#dgDone').click();
   await page.locator('#addDay').click();
   await picture(page,'jornada-'+width);
   await page.locator('#dayForm [name=h]').fill('5');
@@ -155,6 +175,7 @@ async function visit(page,base,width) {
   assert.equal(await page.locator('#giftAdmin').count(),0);
   await page.locator('#giftGrid img').evaluate(i=>i.decode());
   await picture(page,'regalos-'+width);
+  await guide(page,'#giftGallery .dgTrigger','Usar regalos');
   const crop=await page.locator('#giftGrid img').evaluate(i=>[i.naturalWidth,i.naturalHeight]);
   console.log('Icono PNG',crop);
   assert.ok(crop.every(n=>n>85&&n<110),crop.join('x'));
@@ -175,6 +196,7 @@ async function visit(page,base,width) {
   await page.locator('#launchEditor').click();
   await page.locator('#projects').waitFor();
   await picture(page,'estudio-'+width);
+  await guide(page,'#projects [data-guide=studio]','Empezar un proyecto');
   await page.locator('#projects .panel-return').click();
   await page.locator('#launchEditor').click();
   assert.ok(!state.requests.some(api=>api.endsWith('/divas_home_stats')));
@@ -192,6 +214,8 @@ async function visit(page,base,width) {
   await page.locator('#createFormatButton').click();
   await picture(page,'lienzo-'+width);
   await page.locator('#mainMenu summary').first().click();
+  await guide(page,'#mainMenu [data-guide=flyer]','Crear mi primer flyer');
+  if(!await page.locator('#mainMenu [data-action=gifts]').isVisible())await page.locator('#mainMenu summary').first().click();
   await page.locator('#mainMenu [data-action=gifts]').click();
   await page.getByRole('button',{name:'Añadir al flyer'}).click();
   await page.locator('#giftGallery').waitFor({state:'hidden'});
@@ -220,6 +244,7 @@ async function adminStats(page,base,width) {
   await page.locator('#launchEditor').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.locator('#theme').click();
+  await picture(page,'oscuro-'+width);
   await page.locator('.tile[data-page=accounts]').click();
   await page.locator('#visitsTotal').filter({hasText:'321'}).waitFor();
   assert.deepEqual(await page.locator('#homeVisits dd').allTextContents(), ['12','85','321']);
@@ -227,6 +252,7 @@ async function adminStats(page,base,width) {
   assert.equal(await page.locator('.roleSwitch [aria-current]').textContent(),'✓ Emisora');
   assert.equal(await page.locator('#resourceManager .admin-tabs').isVisible(),false);
   await picture(page,'visitas-'+width);
+  await guide(page,'#resourceManager [data-guide=agency]','Cuentas, rangos y accesos');
   state.statsError = true;
   await page.getByRole('button',{name:'Actualizar cuentas'}).click();
   await page.locator('#homeVisitsNote').filter({hasText:'no disponibles'}).waitFor();
@@ -251,6 +277,7 @@ async function owner(page,base,width){
   await page.locator('.tile[data-page=team]').click();
   await page.getByText('Sin límite de accesos aprobados').waitFor();
   await picture(page,'equipo-'+width);
+  await guide(page,'#guideButton','Invitar y aprobar emisoras');
   page.on('dialog',d=>d.accept());
   await page.getByRole('button',{name:'Aprobar',exact:true}).click();
   await page.getByText('No hay solicitudes pendientes.').waitFor();
@@ -288,4 +315,4 @@ async function owner(page,base,width){
   assert.deepEqual(state.errors,[]);
   console.log('PASS owner permissions, team, preview, publication, support '+width);
 }
-module.exports = {visit,picture,adminStats,owner};
+module.exports = {guide,visit,picture,adminStats,owner};

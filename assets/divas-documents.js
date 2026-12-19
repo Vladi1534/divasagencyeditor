@@ -342,7 +342,7 @@
   }
   function markup() {return `
 <dialog id="manualDialog" aria-labelledby="manualHeading">
-  <header class="manual-head"><button id="manualBack" data-manual="back" aria-label="Volver" hidden>←</button><div><span id="manualStep" class="manual-step">BIBLIOTECA PRIVADA</span><h2 id="manualHeading" tabindex="-1">Manuales de la agencia</h2></div><button id="manualClose" data-manual="close" aria-label="Cerrar biblioteca">×</button></header>
+  <header class="manual-head"><button id="manualBack" data-manual="back" aria-label="Volver" hidden>←</button><div><span id="manualStep" class="manual-step">BIBLIOTECA PRIVADA</span><h2 id="manualHeading" tabindex="-1">Manuales de la agencia</h2></div><button class="dgTrigger" aria-label="Guía de manuales" title="Guía de manuales" type="button" data-guide="manuals"></button><button id="manualClose" data-manual="close" aria-label="Cerrar biblioteca">×</button></header>
   <p id="manualStatus" class="manual-status" role="status" aria-live="polite"></p>
   <div id="manualScroll">
     <section id="manual-library" class="manual-library">

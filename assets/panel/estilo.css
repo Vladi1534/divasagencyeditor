@@ -1,0 +1,121 @@
+/* Colores de la interfaz. El contenido del lienzo y de los videos conserva su color. */
+html[data-theme]{
+ --ux-bg:var(--da-bg);--ux-surface:var(--da-card);--ux-soft:var(--da-soft);--ux-accent:var(--da-accent);--ux-ink:var(--da-ink);
+ --ux-line:var(--da-border);--ux-muted:var(--da-muted);--ux-canvas:#f1e3e9;--ux-shadow:var(--da-shadow);
+ --bg:var(--da-bg);--panel:var(--da-card);--panel2:var(--da-soft);--line:var(--da-border);--text:var(--da-ink);--muted:var(--da-muted);
+ --pink:var(--da-accent);--pink2:#d683a7;--danger:#aa2044;
+}
+html[data-theme=dark]{--ux-canvas:#281922;--danger:#ff9cb9;--pink2:#b96a8d}
+html[data-theme] body{font-family:DM,system-ui,sans-serif;color:var(--da-ink)}
+html[data-theme] body :is(button,select,textarea,input){font-family:DM,system-ui,sans-serif}
+html[data-theme] body :is(.dialog-head,.dialog-body,.menu-content,.panel-heading,#panelBody,#mobileBar,#sidePanel,#layerDock,#projects,#home){color:var(--da-ink)}
+html[data-theme] body :is(.dialog-head,.menu-content,#mobileBar,#sidePanel,#layerDock){background-color:var(--da-card);border-color:var(--da-border)}
+html[data-theme] body>header{background:var(--da-card);border-color:var(--da-border)}
+html[data-theme] body>header .brand img.studioLogo{max-height:48px;height:48px}
+html[data-theme] #projects,html[data-theme] #home{background:linear-gradient(155deg,var(--da-soft),var(--da-bg) 32%)}
+html[data-theme] #projects :is(#projectsTitle,.manual-home-entry strong),html[data-theme] #manualDialog .manual-hero h3{font-family:DivasTitle,Georgia,serif;font-weight:400;color:var(--da-ink)}
+html[data-theme] #projectsTitle{font-size:clamp(28px,3vw,42px);line-height:1.12}
+html[data-theme] body :is(button.primary,#downloadBtn,.projects-actions button.primary){color:#fff;background:var(--da-action);border-color:transparent;box-shadow:0 4px 12px #9a0e4517}
+html[data-theme] body button.primary:hover:not(:disabled){color:white;background:#990a41}
+html[data-theme] body :is(.project-kind-filters,.member-filters,.member-filter-tabs,.admin-tabs) button[aria-pressed=true]{background:var(--da-action);border-color:transparent;color:#fff}
+html[data-theme] body :is(.dialog-body,#panelBody,.menu-content,#projects) :is(input:not([type=range],[type=checkbox],[type=color],[type=file],[type=radio]),textarea,select){border-color:var(--da-input);color:var(--da-ink);background:var(--da-card)}
+html[data-theme] body :is(input,textarea)::placeholder{color:var(--da-muted);opacity:1}
+html[data-theme] body :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid var(--da-accent);outline-offset:2px}
+html[data-theme] body :is(input[type=range],input[type=radio],input[type=checkbox],progress){accent-color:var(--da-accent)}
+html[data-theme] body dialog:is(#manualDialog,#giftGallery,#resourceManager,#accountDialog,#recoveryDialog,#templatesDialog,#helpDialog){background:var(--da-card);color:var(--da-ink);border:1px solid var(--da-border);border-radius:22px}
+html[data-theme] #adminMembers .roleSwitch span{background:var(--da-action)}
+html[data-theme] body #adminMembers .roleSwitch button{color:var(--da-accent)}
+html[data-theme] body :is(#adminMembers .help,#resourceManager .help,#memberUpdated,#giftGallery small,.project-storage-note,.manual-empty p){font-size:13px;line-height:1.5;color:var(--da-muted)}
+html[data-theme=dark] #adminMembers .account-state{background:#23453a;color:#bcf8da}
+html[data-theme=dark] #adminMembers .account-state.paused{background:#512d3e;color:#ffb5cf}
+html[data-theme] #accountDialog #accountTabs button[aria-pressed=true]{background:var(--da-soft);color:var(--da-accent);border-color:var(--da-input)}
+html[data-theme] #accountDialog .accessGuide{text-align:center;margin-top:10px}
+html[data-theme] #accountDialog .accessGuide button.dgTrigger{background:transparent;color:var(--da-accent);font-size:14px}
+html[data-theme] .dialog-head{gap:10px}
+html[data-theme] .dialog-head>div:first-child{min-width:0;flex:1}
+html[data-theme] body .dialog-head h2{line-height:1.22}
+html[data-theme] #accountDialog .dialog-head h2{font:400 29px/1.2 DivasTitle,Georgia,serif;letter-spacing:-.045em}
+html[data-theme] #giftGrid article,html[data-theme] #adminMembers .account-card{background:var(--da-card);border-color:var(--da-border)}
+#giftGallery .giftMode{margin-block:14px}
+#giftGallery #giftStatus{color:var(--da-muted);margin:12px 0}
+#giftGallery #giftGrid article{justify-content:flex-start;padding:12px}
+#giftGallery #giftGrid img{background:radial-gradient(ellipse,var(--da-soft),transparent 74%)}
+#giftGallery #giftGrid a{color:var(--da-accent);text-underline-offset:3px}
+#giftGallery #giftGrid strong{font-size:14px;line-height:1.32}
+#projects .studioLinks{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 18px}
+#projects .studioLinks .panel-return{margin:0;min-height:42px;font-size:14px}
+#projects .projects-top{border-color:var(--da-border);background:linear-gradient(112deg,var(--da-card) 35%,var(--da-soft));box-shadow:var(--da-shadow)}
+#projects .projects-top .eyebrow{font-size:11px;font-weight:700}
+#projects .projects-top:after{content:"";width:150px;height:150px;background:url(../portada/beso.svg) center/contain no-repeat;right:5%;top:calc(50% - 75px);opacity:.11;transform:rotate(8deg)}
+#projects .projects-top p.ux-welcome{font-size:15px;line-height:1.45;position:relative;z-index:1}
+#projects .projects-actions button{font-size:14px;border-radius:24px}
+#projects .projects-shortcuts{gap:8px;margin:16px 0 22px}
+html[data-theme] #projects .projects-shortcuts button{color:var(--da-accent);border:1px solid var(--da-border);background:var(--da-card)!important;border-radius:22px;min-height:44px;font-size:14px;padding-inline:18px}
+html[data-theme] #projects .projects-shortcuts button:hover{border-color:var(--da-accent)}
+#projects .projects-shortcuts .ux-bot-shortcut{margin-left:0}
+html[data-theme] #projects .nv-home{background:linear-gradient(105deg,var(--da-soft),var(--da-card));color:var(--da-ink);border-color:var(--da-border)}
+html[data-theme] #projects .nv-home :is(strong,small,span,b){color:inherit}
+html[data-theme] #projects .nv-home small,html[data-theme] #projects .nv-home .nv-home-art{color:var(--da-accent)}
+html[data-theme] #projects .nv-home span>span{color:var(--da-muted);font-size:13px}
+html[data-theme] #projects .manual-home-entry{background:var(--da-card);border-color:var(--da-border);margin-top:12px;border-radius:18px}
+html[data-theme] #projects .manual-home-icon{color:var(--da-accent);background:var(--da-soft)}
+html[data-theme] #projects .manual-home-entry strong{font-size:19px;line-height:1.25}
+html[data-theme] #projects :is(.manual-home-entry,.nv-home):hover{border-color:var(--da-accent)}
+#projects .ux-project-heading h2{font-size:21px;color:var(--da-ink)}
+#projects .ux-project-heading #projectCount{font-size:13px;color:var(--da-muted)}
+html[data-theme] #manualDialog .manual-hero{color:var(--da-ink);background:linear-gradient(125deg,var(--da-soft),var(--da-bg));border-color:var(--da-border)}
+html[data-theme] #manualDialog .manual-hero p{font-size:14px;line-height:1.5;color:var(--da-muted)}
+html[data-theme] #manualDialog .manual-step{color:var(--da-accent);font-weight:700}
+html[data-theme] .botTutorial{width:100%;margin-bottom:12px}
+html[data-theme] #panelBody .help{font-size:13px;line-height:1.45}
+html[data-theme] .tool-rail button{font-size:11px}
+html[data-theme] #panelBody :is(.text-card,.ux-tool-card,.help-choice){border-color:var(--da-border)}
+html[data-theme] body #divasVideoDialog.dv-shell{
+ --dv-bg:var(--da-bg);--dv-surface:var(--da-card);--dv-line:var(--da-border);--dv-text:var(--da-ink);--dv-muted:var(--da-muted);--dv-accent:var(--da-accent);--dv-soft:var(--da-soft);
+ font-family:DM,system-ui,sans-serif;background:var(--dv-bg);color:var(--dv-text)
+}
+html[data-theme] #divasVideoDialog .dv-preview-wrap{border-color:var(--da-border);background:var(--ux-canvas)}
+html[data-theme] #divasVideoDialog #dvEmpty{color:var(--da-ink);background:radial-gradient(ellipse at 50% 40%,var(--da-card),var(--da-soft));gap:10px}
+html[data-theme] #divasVideoDialog #dvEmpty .dv-empty-icon{background:var(--da-card);color:var(--da-accent);border-color:var(--da-border);box-shadow:var(--da-shadow)}
+html[data-theme] #divasVideoDialog #dvEmpty strong{color:var(--da-ink);font:400 clamp(24px,3vw,34px)/1.15 DivasTitle,Georgia,serif;letter-spacing:-.035em}
+html[data-theme] #divasVideoDialog #dvEmpty p{color:var(--da-muted);line-height:1.45;font-size:14px}
+html[data-theme] #divasVideoDialog #dvEmpty .dv-empty-flyer{color:var(--da-accent);font-size:14px;font-weight:700}
+html[data-theme] #divasVideoDialog .dv-primary{color:white;background:var(--da-action);border-color:transparent}
+html[data-theme] #divasVideoDialog #dvEmpty .dv-primary{border-radius:26px;padding:12px 22px;min-height:46px}
+html[data-theme] body #divasVideoDialog button.dgTrigger{padding:4px;border-radius:50%;width:40px;height:40px}
+html[data-theme] #divasVideoDialog .dv-stage-head select{width:auto;max-width:225px}
+html[data-theme] #divasVideoDialog .dv-topbar{border-color:var(--da-border)}
+html[data-theme] #divasVideoDialog :is(.dv-topbar,.dv-inspector-head){background:var(--da-card);color:var(--da-ink)}
+@media(max-width:760px){
+ #projects .projects-top:after{width:90px;height:90px;right:0;top:0;opacity:.065}
+ #projects .projects-top p.ux-welcome{font-size:14px}
+ #projects .projects-actions button{font-size:13px;line-height:1.2;gap:5px;padding:7px;min-width:0}
+ #projects .studioLinks{margin-bottom:12px}
+ #projects .projects-shortcuts{display:grid;grid-template-columns:1fr 1fr;margin:12px 0}
+ html[data-theme] #projects .projects-shortcuts button{padding-inline:6px;font-size:13px}
+ #projects .ux-project-heading #projectCount{font-size:12px}
+ #projects .ux-project-heading h2{font-size:18px}
+ html[data-theme] body .dialog-head{gap:6px}
+ html[data-theme] body .dialog-head h2{font-size:18px}
+ html[data-theme] body #manualDialog .manual-head{padding-inline:12px;gap:6px}
+ html[data-theme] body :is(.dialog-head,.manual-head) button.dgTrigger{min-width:38px;min-height:38px;width:38px}
+ html[data-theme] #mobileBar button{font-size:11px}
+ html[data-theme] #panelBody label{font-size:13px}
+ html[data-theme] :is(#panelBody,.dialog-body) :is(input[type=text],input[type=search],input[type=email],input[type=password],textarea,select){font-size:16px}
+ html[data-theme] #workspace #panelBody{animation:none}
+ html[data-theme] #divasVideoDialog #dvEmpty strong{max-width:300px}
+ html[data-theme] #divasVideoDialog .dv-mobile-selection small{font-size:10px}
+}
+@media(max-height:600px){
+ html[data-theme] #divasVideoDialog #dvEmpty{gap:4px;padding:6px}
+ html[data-theme] #divasVideoDialog #dvEmpty .dv-empty-icon{display:none}
+ html[data-theme] #divasVideoDialog #dvEmpty strong{font-size:18px}
+ html[data-theme] #divasVideoDialog #dvEmpty p{display:none}
+}
+@media(max-width:360px){
+ html[data-theme] #projects .projects-top{padding:16px 14px}
+ html[data-theme] #projects .studioLinks button{font-size:13px;padding-inline:10px}
+ html[data-theme] body.dialog-open #projects{min-width:0}
+ #giftGallery #giftGrid{gap:6px}
+ #giftGallery #giftGrid article{padding:8px}
+}

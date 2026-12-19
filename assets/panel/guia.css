@@ -1,0 +1,65 @@
+:root{
+ --da-ink:#411b32;--da-accent:#b51051;--da-muted:#745465;--da-bg:#fff8fa;--da-card:#fffdfd;--da-soft:#ffeaf2;--da-border:#edd7e0;--da-input:#cda9b9;
+ --da-action:linear-gradient(120deg,#cf175c,#ae0c4c);--da-shadow:0 12px 36px #63103512;
+}
+html[data-theme=dark]{
+ --da-ink:#fff2f7;--da-accent:#ffaaca;--da-muted:#e0bbcc;--da-bg:#20151d;--da-card:#2e1d28;--da-soft:#4a263a;--da-border:#60394d;--da-input:#97667f;--da-shadow:none;
+}
+html body button.dgTrigger,html body #divasVideoDialog .dgTrigger{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:40px;min-width:40px;padding:7px 13px;
+ color:var(--da-accent);background:var(--da-soft);border:1px solid transparent;border-radius:30px;box-shadow:none;cursor:pointer;font:700 14px/1.3 DM,system-ui,sans-serif;letter-spacing:0;white-space:nowrap;
+}
+html body button.dgTrigger:hover,html body #divasVideoDialog .dgTrigger:hover{border-color:var(--da-accent);background:var(--da-card)}
+html body button.dgTrigger:focus-visible{outline:3px solid var(--da-accent);outline-offset:2px}
+html body button.dgTrigger::before{content:'?';display:grid;place-items:center;box-sizing:border-box;width:18px;height:18px;border:1.65px solid;border-radius:50%;font-size:13px;line-height:1}
+html body :is(.dialog-head,.manual-head,.dv-topbar) button.dgTrigger{padding:4px;border-radius:50%;width:40px;margin:0 0 0 auto}
+html body :is(.dialog-head,.manual-head) button.dgTrigger+button{margin-left:0}
+html body #divasGuide,html[data-locked] body #divasGuide{
+ position:fixed;inset:0;margin:auto;width:min(520px,calc(100vw - 24px));max-width:none;height:fit-content;max-height:min(90dvh,820px);
+ overflow:hidden;overscroll-behavior:contain;padding:0;background:var(--da-card);color:var(--da-ink);border-radius:24px;border:1px solid var(--da-border);box-shadow:0 22px 110px #330a2340;
+ font:16px/1.48 DM,system-ui,sans-serif;letter-spacing:0;animation:none;text-align:left;z-index:999;
+}
+html body #divasGuide[open]{display:flex;flex-direction:column}
+html body #divasGuide:not([open]){display:none}
+html body #divasGuide::backdrop,html[data-locked] #divasGuide::backdrop{background:#2b0a20a3}
+body:has(#divasGuide[open]){overflow:hidden}
+#divasGuide *{box-sizing:border-box}
+#divasGuide :is(button,input){font:inherit;color:inherit;touch-action:manipulation}
+#divasGuide button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:700;color:var(--da-accent);background:none;font-size:14px;min-height:44px;border-radius:14px;box-shadow:none;border:0;padding:7px 10px;margin:0;text-align:left;line-height:1.3}
+#divasGuide button:hover{background:var(--da-soft)}
+#divasGuide :is(button,input):focus-visible{outline:3px solid var(--da-accent);outline-offset:1px}
+#divasGuide .dgBar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:9px 16px;border-bottom:1px solid var(--da-border)}
+#divasGuide #dgClose{width:44px;border-radius:50%;font-size:24px}
+#divasGuide svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#dgBody{padding:24px 28px 26px;overflow:auto;overscroll-behavior:contain;min-height:0}
+#dgBody .dgLabel{color:var(--da-accent);font-weight:700;font-size:12px;letter-spacing:.115em;text-transform:uppercase;margin:0 0 6px}
+#divasGuide #dgTitle{font:400 clamp(25px,6vw,32px)/1.14 DivasTitle,Playfair,Georgia,serif;letter-spacing:-.035em;color:var(--da-ink);margin:0 0 12px;outline:0}
+#dgBody p{margin:0;color:var(--da-muted);font-size:15px;line-height:1.52}
+#dgBody ol{display:grid;gap:18px;margin:22px 0;padding:0;list-style:none}
+#dgBody li{display:flex;align-items:flex-start;gap:13px}
+#dgBody li>b{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:var(--da-soft);color:var(--da-accent);font:700 15px/1 DM,sans-serif}
+#dgBody li strong{font-size:16px;display:block;margin:2px 0 4px}
+#dgBody li p{font-size:14px}
+#dgBody .dgFoot{margin-top:22px;border-top:1px solid var(--da-border);padding-top:17px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#divasGuide #dgNext{padding:6px 4px}
+#divasGuide #dgDone{background:var(--da-action);color:white;text-align:center;border-radius:28px;padding:11px 20px}
+#divasGuide #dgSearch{padding:12px 16px;margin:6px 0 14px;width:100%;min-width:0;display:block;border-radius:14px;border:1px solid var(--da-input);background:var(--da-bg);font:400 16px/1.35 DM,system-ui,sans-serif}
+#divasGuide #dgResults button{width:100%;padding:11px 12px;display:flex;justify-content:space-between;color:var(--da-ink);font-size:15px}
+#dgResults button span+span{font:22px/1 DM,sans-serif;color:var(--da-accent)}
+#dgResults small,#dgBody .dgDemo small{display:block;font:400 13px/1.45 DM,system-ui,sans-serif;color:var(--da-muted);margin:2px 0}
+#dgBody .dgDemo{padding:16px 20px;border-radius:17px;background:var(--da-soft);font-size:14px}
+#dgBody .dgDemo div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+#dgBody .dgDemo b{color:var(--da-accent)}
+#dgBody .dgDemo label{font-size:15px;color:var(--da-ink);font-weight:700}
+#divasGuide #dgHours{display:block;margin:3px 0;min-height:34px;appearance:auto;width:100%;accent-color:var(--da-accent);background:none;padding:0;border:none}
+@media(max-width:540px){
+ #dgBody{padding:18px}
+ #divasGuide .dgBar{padding:5px 9px}
+ #dgBody ol{gap:16px;margin:18px 0}
+ #dgBody li{gap:10px}
+ #dgBody li>b{flex-basis:27px;height:27px}
+ #dgBody li strong{font-size:15px}
+ #dgBody .dgFoot{flex-direction:column-reverse;gap:4px}
+ #divasGuide #dgDone{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
