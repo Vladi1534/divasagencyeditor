@@ -501,5 +501,10 @@ window.createDivasPanel = function(host,bridge){
   });
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side')?.classList.contains('open')){menu(false);$('#mobile').focus()}});
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
-  return {home,bind,hide};
+  return {home,bind,hide, get page(){return current},get loading(){return busy},
+    // Sólo navegación de lectura. Un borrador nunca se descarta desde la ayuda.
+    async guideTo(page){
+      if(!sessionOK()||host.hidden||busy||dirty||!['home','team','profile','support','landing','performance','accounts','resources','gifts','account'].includes(page))return;
+      if(page!==current)await open(page);
+    }};
 };

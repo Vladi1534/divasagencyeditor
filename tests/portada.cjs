@@ -83,6 +83,26 @@ async function guide(page,trigger,title,name){
   await page.keyboard.press('Escape');
   await page.locator('#divasGuide').waitFor({state:'hidden'});
 }
+async function askBot(page,q,selector,photo,opts={}){
+  await page.locator('#divasBot #robot').click();
+  const field=page.locator('#divasBot #ask');
+  await field.fill(q);
+  await field.press('Enter');
+  const ring=page.locator('#divasBot #ring');
+  await page.locator('#divasBot #learn').waitFor();
+  if(selector){
+    await ring.waitFor();
+    const a=await ring.boundingBox(),b=await page.locator(selector).first().boundingBox();
+    assert.ok(b&&Math.abs(a.x-b.x+4)<3&&Math.abs(a.y-b.y+4)<3,JSON.stringify({q,a,b}));
+  }
+  if(photo){await page.waitForTimeout(750);await picture(page,photo)}
+  if(opts.tutorial){
+    await page.locator('#divasBot #learn').click();
+    await page.locator('#dgTitle').filter({hasText:opts.tutorial}).waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#divasGuide').waitFor({state:'hidden'});
+  }else await page.locator('#divasBot #exit').click();
+}
 async function visit(page,base,width) {
   const state = await connect(page,base);
   await page.goto(base);
@@ -90,6 +110,7 @@ async function visit(page,base,width) {
   assert.equal(await page.locator('#projects').count(),0);
   assert.equal(state.requests.length,0);
   assert.ok(await page.evaluate(async()=>{const img=new Image();img.src=document.querySelector('link[rel=icon][type="image/svg+xml"]').href;await img.decode();return img.src.includes('beso.svg')}));
+  await askBot(page,'¿Cómo me registro?','.join-register','bot-registro-'+width,{tutorial:'Entrar o registrarme'});
   await guide(page,'.platforms [data-guide]','Cómo me uno','comenzar-'+width);
   assert.equal(await page.evaluate(()=>document.body.scrollWidth > innerWidth),false);
   assert.equal(await page.evaluate(()=>Array.from(document.images).every(i=>i.naturalWidth>0)),true);
@@ -106,6 +127,7 @@ async function visit(page,base,width) {
   await page.locator('.login').click();
   await page.locator('#loginForm').waitFor();
   await picture(page,'acceso-'+width);
+  await askBot(page,'Olvidé mi contraseña','#loginForm summary','bot-acceso-'+width);
   assert.ok(!await page.locator('#projects').isVisible());
   assert.ok(!await page.locator('#guestNotice').isVisible());
   await page.keyboard.press('Escape');
@@ -149,6 +171,10 @@ async function visit(page,base,width) {
   assert.equal(await page.locator('#divasPanel [data-page=landing]').count(),0);
   assert.equal(await page.locator('#divasPanel [data-page=team]').count(),0);
   await picture(page,'emisora-'+width);
+  await askBot(page,'Cambiar rango','.tile[data-page=support]');
+  assert.equal(await page.locator('#resourceManager').isVisible(),false);
+  await askBot(page,'¿Cómo registro mis horas?','#addDay','bot-jornada-'+width);
+  await page.locator('#main .back').click();
   await page.locator('#guideButton').click();
   await page.locator('#dgIndex').click();
   assert.equal(await page.locator('[data-topic=accounts]').count(),0);
@@ -213,6 +239,7 @@ async function visit(page,base,width) {
   await page.locator('[data-action=blankStart]').click();
   await page.locator('#createFormatButton').click();
   await picture(page,'lienzo-'+width);
+  await askBot(page,'Añadir texto','#panelBody [data-action=addText]','bot-texto-'+width);
   await page.locator('#mainMenu summary').first().click();
   await guide(page,'#mainMenu [data-guide=flyer]','Crear mi primer flyer');
   if(!await page.locator('#mainMenu [data-action=gifts]').isVisible())await page.locator('#mainMenu summary').first().click();
@@ -243,9 +270,10 @@ async function adminStats(page,base,width) {
   await page.reload();
   await page.locator('#launchEditor').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
-  await page.locator('#theme').click();
   await picture(page,'oscuro-'+width);
-  await page.locator('.tile[data-page=accounts]').click();
+  await askBot(page,'modo claro','#theme','bot-oscuro-'+width);
+  await page.locator('#theme').click();
+  await askBot(page,'¿Dónde puedo cambiar el rango?','#memberSearch','bot-rangos-'+width);
   await page.locator('#visitsTotal').filter({hasText:'321'}).waitFor();
   assert.deepEqual(await page.locator('#homeVisits dd').allTextContents(), ['12','85','321']);
   assert.ok(await page.locator('#homeVisits').evaluate(el=>el.scrollWidth<=el.clientWidth));
@@ -269,6 +297,8 @@ async function owner(page,base,width){
   await page.locator('#launchEditor').waitFor();
   assert.equal(await page.locator('#divasPanel [data-page=accounts]').count(),0);
   await picture(page,'duena-'+width);
+  await askBot(page,'Invitar a una emisora','#invite','bot-equipo-'+width);
+  await page.locator('#main .back').click();
   await page.locator('.tile[data-page=performance]').click();
   await page.locator('[data-report]').click();
   await page.locator('#allStats').waitFor();

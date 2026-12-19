@@ -23,13 +23,14 @@ export function prepareEditor(source, access) {
   <link rel="icon" href="/assets/portada/beso.svg?v=55" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/favicon.png?v=55">
 <link rel="stylesheet" href="assets/portada/acceso.css?v=51">
-<link rel="stylesheet" href="assets/panel/shell.css?v=55">
+<link rel="stylesheet" href="assets/panel/shell.css?v=56">
 <link rel="stylesheet" href="assets/panel/guia.css?v=55">
 <link rel="stylesheet" href="assets/panel/estilo.css?v=55">
-<script src="assets/panel/guia.js?v=55"></script>
+<script src="assets/panel/guia.js?v=56"></script>
+  <script defer src="assets/panel/bot.js?v=56"></script>
 <script src="assets/panel/gifts.js?v=55"></script>
-<script src="assets/panel/panel.js?v=55"></script>
-<style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast,#divasGuide){display:none!important}</style>
+<script src="assets/panel/panel.js?v=56"></script>
+<style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast,#divasGuide,#divasBot){display:none!important}</style>
 </head>`);
   insert('<body>', `<body>
 <div id="divasPanel" hidden></div>
@@ -129,6 +130,7 @@ export function prepareEditor(source, access) {
   insert('<p id="accountStatus"', '<div class="accessGuide"><button class="dgTrigger" type="button" data-guide="membership">Ayuda con mi cuenta</button></div><p id="accountStatus"');
   insert('<div class="projects-inner"><button class="panel-return" data-action="backToPanel">‹ Mi panel</button>', '<div class="projects-inner"><div class="studioLinks"><button class="panel-return" data-action="backToPanel">‹ Mi panel</button><button class="dgTrigger" type="button" data-guide="studio">Guía del editor</button></div>');
   insert('<button id="teamMenuEntry"', '<button data-guide="flyer" type="button">Guías paso a paso</button><button id="teamMenuEntry"');
+  insert('event.preventDefault();answerHelp($("helpQuery").value);', 'event.preventDefault();if(window.DivasBot&&$("helpQuery").value.trim()){window.DivasBot.ask($("helpQuery").value);return;}answerHelp($("helpQuery").value);');
   insert('<form id="helpForm" class="help-search">','<button type="button" class="dgTrigger botTutorial" data-guide="flyer">Tutoriales del editor</button><form id="helpForm" class="help-search">');
   insert('<span id="brandFallback" class="brand-fallback">DIVAS<small>AGENCY</small></span>', '<span id="brandFallback"><img class="studioLogo" alt="Divas Agency" src="assets/portada/divas.webp"></span>');
   insert('Tu próxima gran idea.', 'Tu estudio creativo');

@@ -74,6 +74,29 @@ const divasPanel = window.createDivasPanel($('divasPanel'), {
     if(page==='logout') await run(logoutAccount);
   }
 });
+// La mascota utiliza el mismo buscador que el editor. No ejecuta acciones de edición.
+window.DivasBotBridge = {
+  panel:divasPanel,
+  get canvas(){return S.opened&&S.view==='editor'&&$('divasPanel').hidden},
+  async point(query){
+    if(!this.canvas||S.busy||CR.session||CO.room||!A.member?.active)return;
+    const key=matchHelpQuery(query);
+    const item=HELP_TOPICS[key];
+    if(!item)return;
+    let target;
+    if(['texto','imagen','acciones','pieza','tabla','estilo','textos','logos','figuras','fondo','capas'].includes(item.context)){
+      await revealHelp(key);
+      await new Promise(requestAnimationFrame);
+      const shown=H.active||key;
+      target=H.target||helpTarget(shown);
+      dismissHint();
+      return {target,title:HELP_TOPICS[shown]?.label||item.label,text:helpTopicText(shown),key:shown};
+    }
+    if(key==='encuadre')target=document.querySelector('[data-action="cropStart"]');
+    else target=helpTarget(key);
+    return {target,title:item.label,text:helpTopicText(key),key};
+  }
+};
 function syncAccess() {
   const locked = !(A.user && A.member?.active);
   if (locked) document.getElementById('giftGallery')?.close();

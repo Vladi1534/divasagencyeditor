@@ -1,0 +1,459 @@
+// Divas Bot. Las preguntas se interpretan en la página y no se guardan.
+(()=>{
+  'use strict';
+  const guide=window.DivasGuide;
+  if(!guide||window.self!==window.top||document.getElementById('divasBot'))return;
+  const mascot=`<svg viewBox="0 0 156 166" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="shell" cx=".42" cy=".19" r=".81">
+        <stop stop-color="#fffaf4"/><stop offset=".49" stop-color="#ffe0dc"/><stop offset=".83" stop-color="#efa7ac"/><stop offset="1" stop-color="#b96679"/>
+      </radialGradient>
+      <linearGradient id="trim" x2=".27" y2="1">
+        <stop stop-color="#ac5666"/><stop offset=".32" stop-color="#ffeba9"/><stop offset=".52" stop-color="#fca88a"/><stop offset=".74" stop-color="#c97969"/><stop offset="1" stop-color="#8e434b"/>
+      </linearGradient>
+      <linearGradient id="display" x2=".35" y2="1">
+        <stop stop-color="#151426"/><stop offset=".5" stop-color="#343445"/><stop offset="1" stop-color="#17101e"/>
+      </linearGradient>
+      <linearGradient id="ribbon" x2="0" y2="1"><stop stop-color="#fff5ef"/><stop offset=".4" stop-color="#fd8aa8"/><stop offset="1" stop-color="#cb3261"/></linearGradient>
+      <path id="star" d="M0-7 2-2 7-2 3 1 4 6 0 3-4 6-3 1-7-2-2-2Z" fill="#fff4d9"/>
+      <g id="wheel"><rect x="-11" y="-10" width="22" height="20" rx="7" fill="#4b3548"/><path d="M-6 3h13M-5 7h11" stroke="#926a76" stroke-width="2"/><path d="M-11 3v-8" stroke="#c2767e" stroke-width="4" stroke-linecap="round"/></g>
+    </defs>
+    <ellipse cx="76" cy="157" rx="47" ry="5" fill="#671332" opacity=".18"/>
+    <use href="#wheel" x="48" y="149"/><use href="#wheel" x="103" y="149"/>
+    <g class="wave">
+      <path d="M106 127Q128 127 135 101" fill="none" stroke="#bb7382" stroke-width="19" stroke-linecap="round"/>
+      <path d="M107 125Q128 125 133 100" fill="none" stroke="#ffd2cc" stroke-width="15" stroke-linecap="round"/>
+      <g transform="rotate(14 138 99)">
+        <rect x="124" y="79" width="26" height="33" rx="4" fill="#d38996" stroke="#9d5165"/>
+        <rect x="127" y="82" width="20" height="27" rx="2" fill="#fffaf1"/>
+        <rect x="131" y="77" width="12" height="6" rx="2" fill="url(#trim)"/>
+        <path d="M137 102q-12-8-6-12 3-2 6 2 4-5 7-1 3 4-7 11" fill="url(#ribbon)"/>
+        <path d="M148 99h2m-3 5h3" stroke="#efb7b8" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </g>
+    <path d="M34 135q2-40 20-45h42q20 10 21 45 1 18-41 18t-42-18Z" fill="url(#shell)" stroke="#ad6276" stroke-width="1.7"/>
+    <path d="M50 104q23 11 50 0" fill="none" stroke="url(#trim)" stroke-width="4"/>
+    <path d="M77 122q-16-10-9-15 5-3 9 3 4-6 9-3 7 5-9 15" fill="url(#ribbon)" stroke="#fff9e6" stroke-width="1.2"/>
+    <use href="#star" x="96" y="115"/>
+    <path d="M53 126h47l7 12q1 4-4 4H49q-5 0-3-4Z" fill="#b482a1" stroke="#ffe1d6" stroke-width="3"/>
+    <path d="M55 131h45m-48 6h51" stroke="#ffe3f4" stroke-width="4" stroke-dasharray="5 2"/>
+    <path d="M41 107q-29 25 2 27" fill="none" stroke="#b8697b" stroke-width="18" stroke-linecap="round"/>
+    <path d="M41 106q-29 24 2 26" fill="none" stroke="#ffd5ca" stroke-width="15" stroke-linecap="round"/>
+    <path d="M39 115q-12-4-9 6t12 6" fill="none" stroke="#fff4ea" stroke-width="4"/>
+    <path d="M37 112h24l-2 18q-3 5-18 3Z" fill="url(#shell)" stroke="#c0787a"/>
+    <ellipse cx="49" cy="113" rx="11" ry="3" fill="#794442" stroke="#fff6e5" stroke-width="2"/>
+    <g class="head">
+      <path d="M12 62Q11 17 70 19t57 43" fill="none" stroke="#f4baba" stroke-width="6"/>
+      <path d="M36 30 29 9m74 20 7-21" stroke="url(#trim)" stroke-width="5"/>
+      <g class="lamps" fill="#fff6bd" stroke="#eea872" stroke-width="1.5"><circle cx="29" cy="9" r="6"/><circle cx="110" cy="8" r="6"/></g>
+      <rect x="12" y="22" width="118" height="81" rx="32" fill="url(#shell)" stroke="#aa5968" stroke-width="1.8"/>
+      <path d="M28 37q9-14 55-11" fill="none" stroke="#fff" stroke-opacity=".74" stroke-width="3" stroke-linecap="round"/>
+      <rect x="118" y="45" width="19" height="38" rx="10" fill="url(#trim)" stroke="#b27371"/>
+      <rect x="4" y="45" width="19" height="40" rx="10" fill="url(#shell)" stroke="#b26d72"/>
+      <ellipse cx="11" cy="65" rx="9" ry="17" fill="url(#trim)" stroke="#f9bab1"/>
+      <use href="#star" x="11" y="65"/>
+      <rect x="25" y="33" width="98" height="61" rx="23" fill="#e4989b" stroke="#fff3e5" stroke-width="1.6"/>
+      <rect x="29" y="36" width="90" height="55" rx="20" fill="url(#display)" stroke="#6c3c4c" stroke-width="2"/>
+      <path d="M39 53Q41 38 63 41H96Q50 46 39 53" fill="#fff" opacity=".16"/>
+      <path d="M105 43Q115 47 114 60" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".28"/>
+      <g class="led" stroke="#a3fcff" stroke-width="4.3" fill="none" stroke-linecap="round">
+        <path class="eyes" d="M42 63q8-18 17 0m29 0q9-18 17 0"/>
+        <path d="M66 71q8 10 16 0"/>
+      </g>
+      <path d="M42 73h7m49 0h7" stroke="#ff97ad" stroke-width="6" stroke-linecap="round" class="led"/>
+      <path d="M132 76q8 16-17 17" fill="none" stroke="#c98475" stroke-width="3"/>
+      <rect x="105" y="88" width="14" height="9" rx="5" fill="url(#shell)" stroke="#c27777"/>
+      <g transform="translate(112 28) rotate(28)">
+        <path d="M0 0q-22-17-17 2t17-2q22-16 17 2T0 0" fill="url(#ribbon)" stroke="#d86280" stroke-width="1.5"/>
+        <use href="#star"/>
+      </g>
+    </g>
+  </svg>`;
+  const host=document.createElement('div');
+  host.id='divasBot';
+  const root=host.attachShadow({mode:'open'});
+  const $=s=>root.querySelector(s);
+  const find=(s,base=document)=>base?.querySelector(s);
+  const shown=node=>!!node?.isConnected&&!!node.getClientRects().length&&getComputedStyle(node).visibility!=='hidden';
+  const visible=(s,base=document)=>Array.from(base?.querySelectorAll(s)||[]).find(shown);
+  const panel=()=>find('#divasPanel')?.shadowRoot;
+  const bridge=()=>window.DivasBotBridge;
+  const inPanel=()=>document.documentElement.hasAttribute('data-panel');
+  const waitFrame=()=>new Promise(requestAnimationFrame);
+  const greet='Si tienes dudas, púlsame y pregúntame, te ayudaré';
+  const can=k=>guide.available().includes(k);
+  const preferQuiet=matchMedia('(prefers-reduced-motion: reduce)');
+  const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const pref='divas.bot.quiet';
+  let quiet=preferQuiet.matches;
+  try{quiet=localStorage.getItem(pref)==='1'||quiet}catch{}
+  root.innerHTML=`<link rel="stylesheet" href="assets/panel/bot.css?v=56">
+    <div id="ring" hidden></div>
+    <button type="button" id="robot" aria-label="Preguntar a Divas Bot" aria-controls="card" aria-expanded="false">
+      <span class="ride">${mascot}</span>
+    </button>
+    <div id="tip" hidden></div>
+    <section id="card" aria-labelledby="botLabel" hidden>
+      <header><strong id="botLabel">Divas Bot</strong><button type="button" id="exit" aria-label="Cerrar Divas Bot">×</button></header>
+      <div id="response" aria-live="polite"><h2 id="title"></h2><p id="copy"></p></div>
+      <div id="chat">
+        <form id="question"><input id="ask" maxlength="160" type="search" required autocomplete="off" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta a Divas Bot"><button aria-label="Preguntar" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+        <div id="suggest"></div><div class="foot"><button type="button" id="pause"></button><button type="button" id="side">Cambiar lado</button></div>
+      </div>
+      <div id="follow" hidden><button type="button" id="again">Otra pregunta</button><button type="button" class="primary" id="learn">Ver tutorial</button></div>
+    </section>`;
+  const robot=$('#robot'),card=$('#card'),tip=$('#tip'),ring=$('#ring'),input=$('#ask');
+  let target,topic,side=false,sequence=0,tipTimer,slideTimer,layoutFrame,openedFrom,drift=0,ready=false;
+  const currentDialog=()=>Array.from(document.querySelectorAll('dialog[open]')).at(-1);
+  const account=()=>find('#accountDialog[open]');
+  const video=()=>shown(find('#divasVideoDialog'));
+  const canvas=()=>bridge()?.canvas&&!video();
+  const stage=()=>video()?'video':canvas()?'canvas':inPanel()?'panel':bridge()?'studio':'public';
+  const modal=()=>currentDialog()?.id;
+  const clamp=(val,min,max)=>Math.max(min,Math.min(max,val));
+
+  // Una sola mascota, incluso en cuadros de diálogo nativos que aíslan el resto de la página.
+  const topLayer=typeof host.showPopover==='function';
+  if(topLayer)host.popover='manual';
+  Object.assign(host.style,{position:'fixed',inset:'0',width:'100%',height:'100%',pointerEvents:'none',
+    margin:'0',padding:'0',border:'none',overflow:'visible',background:'transparent',zIndex:'2147483600'});
+  function sync(){
+    const dlg=currentDialog();
+    const blocked=['divasGuide','guideDialog','recoveryDialog','removalDialog'].includes(dlg?.id)||
+      document.documentElement.hasAttribute('data-locked')&&!account()||!!document.fullscreenElement;
+    const parent=blocked?document.body:dlg||document.body;
+    if(blocked||host.parentNode!==parent){
+      if(host.parentNode&&!card.hidden&&!pending)close(false);
+      if(host.parentNode!==parent)parent.append(host);
+      hideTip();
+    }
+    if(blocked||!ready){if(host.matches('[popover]')&&host.matches(':popover-open'))host.hidePopover();host.hidden=true;return}
+    host.hidden=false;
+    if(topLayer&&!host.matches(':popover-open'))host.showPopover();
+    schedule();
+  }
+  function schedule(){
+    if(!layoutFrame)layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;layout()});
+  }
+  function layout(){
+    if(host.hidden||!ready)return;
+    const vv=window.visualViewport,w=vv?.width||innerWidth,h=vv?.height||innerHeight;
+    const ox=vv?.offsetLeft||0,oy=vv?.offsetTop||0;
+    const phone=w<650,work=canvas()||video(),small=phone||!!currentDialog()||work;
+    const size=small?(work||currentDialog()?52:65):88,pad=phone?9:18;
+    const bottom=phone&&work&&!currentDialog()?78:pad;
+    const place=(node,x,y)=>{node.style.left=Math.round(x+ox)+'px';node.style.top=Math.round(y+oy)+'px'};
+    let x=side?pad+drift:w-size-pad-drift,y=h-size-bottom;
+    robot.style.width=size+'px';
+    ring.hidden=true;
+    if(!card.hidden){
+      card.style.width=Math.min(330,w-pad*2)+'px';
+      card.style.maxHeight=Math.max(100,h-2*pad)+'px';
+      const cw=card.offsetWidth,ch=card.offsetHeight;
+      let cx=side?pad:w-pad-cw,cy=Math.max(pad,y-ch-5);
+      if(target&&shown(target)){
+        const r=target.getBoundingClientRect(),l=r.left-ox,t=r.top-oy,b=r.bottom-oy,right=r.right-ox;
+        if(t<h&&b>0&&l<w&&right>0){
+          ring.hidden=false;place(ring,l-4,t-4);
+          ring.style.width=r.width+8+'px';ring.style.height=r.height+8+'px';
+          const above=t>h-b;
+          const before=l> w-right;
+          const beside=Math.max(l,w-right)>cw+size+35;
+          if(beside){
+            x=before?l-size-9:right+9;
+            y=clamp((t+b-size)/2,pad,h-size-pad);
+            cx=before?x-cw-5:x+size+5;
+            cy=clamp(y+size/2-ch/2,pad,h-pad-ch);
+          }else{
+            const free=Math.max(t,h-b)-pad-14;
+            card.style.maxHeight=Math.max(100,free-(free>=ch+size?size:0))+'px';
+            const height=card.offsetHeight;
+            cx=clamp((l+right-cw)/2,pad,w-cw-pad);
+            x=clamp((l+right-size)/2,pad,w-size-pad);
+            if(free>=height+size){
+              y=above?t-size-8:b+8;
+              cy=above?y-height-4:y+size+4;
+            }else{
+              cy=above?t-height-10:b+10;
+              x=before?l-size-8:right+8;
+              y=clamp((b+t-size)/2,pad,h-pad-size);
+              if(x<0||x+size>w){x=cx+cw-size-20;y=cy-size+16}
+            }
+          }
+        }
+      }else if(cy+ch>y){y=cy-size+12;x=cx+cw-size-36}
+      place(card,clamp(cx,pad,w-cw-pad),clamp(cy,pad,h-card.offsetHeight-pad));
+    }
+    x=clamp(x,0,w-size);y=clamp(y,0,h-size);
+    if(!tip.hidden){
+      tip.style.maxWidth=Math.min(244,w-size-3*pad)+'px';
+      place(tip,side?x+size+4:x-tip.offsetWidth-4,y+(size-tip.offsetHeight)/2);
+    }
+    robot.style.transform=`translate3d(${Math.round(x+ox)}px,${Math.round(y+oy)}px,0)`;
+    robot.classList.toggle('quiet',quiet);
+  }
+
+  function hideTip(){clearTimeout(tipTimer);tip.hidden=true;drift=0;clearTimeout(slideTimer);schedule()}
+  function speak(text){
+    const focus=document.activeElement?.shadowRoot?.activeElement||document.activeElement;
+    if(quiet||document.hidden||!ready||host.hidden||!card.hidden||currentDialog()||
+      focus?.matches('input,textarea,select,[contenteditable=true]')||
+      document.querySelector('video:not([hidden])')?.paused===false)return;
+    hideTip();
+    tip.textContent=text;tip.hidden=false;
+    tipTimer=setTimeout(hideTip,6900);
+    schedule();
+  }
+  function hints(){
+    if(video())return ['Puedes ajustar la duración desde los extremos de cada clip.','Reproduce la secuencia y revisa el volumen antes de exportar.'];
+    if(canvas())return ['¿Quieres mover una capa? Pregúntame por el orden de los elementos.','Descarga una copia editable para abrir tu diseño en otro equipo.'];
+    if(!bridge())return ['Un logo con el botón de reproducción tiene un video para ti.','¿Es tu primer live? Escríbenos por WhatsApp y te orientamos.'];
+    if(!inPanel())return ['Usa una plantilla para empezar con los colores y textos listos para editar.','¿Tienes un PDF? Prueba convertir una página en flyer desde Manuales.'];
+    const page=bridge().panel.page;
+    if(page==='support')return ['Cuéntanos en qué paso te quedaste. Evita compartir contraseñas o códigos.'];
+    if(page==='landing')return ['Revisa cada video en la vista previa antes de publicar.'];
+    if(page==='profile')return ['Tu ID en cada app ayuda a la agencia a encontrar tu perfil.'];
+    if(page==='performance')return ['Cambia el mes y la plataforma para revisar otro período.','En BuzzCast cuentan hasta tres horas válidas por día.'];
+    return [can('team')?'En Emisoras puedes copiar un enlace permanente para invitar a tu equipo.':'Suma las horas de tus transmisiones de hoy antes de registrar la jornada.',
+      '¿Buscas un regalo? Prueba escribir su nombre o valor en la galería.','La luna y el sol cambian entre el modo claro y el oscuro.'];
+  }
+  let tipIndex=0;
+  function stroll(){
+    if(quiet||document.hidden||host.hidden||!card.hidden||!tip.hidden||currentDialog()||canvas()||video()||robot.matches(':hover,:focus'))return;
+    drift=innerWidth<650?24:54;schedule();
+    slideTimer=setTimeout(()=>{drift=0;schedule()},1550);
+  }
+  function choices(){
+    if(!can('support'))return account()?['Registrarme','Recuperar contraseña','No llegó el correo']:['Registrarme','WhatsApp','Ver las apps','Iniciar sesión'];
+    if(video())return ['Agregar clips','Audio','Exportar video'];
+    if(modal()==='giftGallery')return ['Buscar regalo','Descargar PNG'];
+    if(modal()==='resourceManager')return can('accounts')?['Cambiar rango','Visitas','Alta manual']:['Recursos'];
+    if(modal()==='manualDialog')return ['Usar manuales'];
+    if(modal()==='accountDialog')return ['Mi contraseña','Cerrar sesión'];
+    if(canvas())return ['Añadir texto','Quitar fondo','Capas','Regalos','Descargar'];
+    if(!inPanel())return ['Crear flyer','Plantillas','Crear video','Manuales'];
+    return [...(can('team')?['Invitar emisora','Rendimiento','Editar portada']:['Registrar jornada','Mis metas','Mi perfil']), 'Regalos','Soporte'];
+  }
+  function close(restore=true){
+    sequence++;pending=false;target=null;topic=null;card.hidden=ring.hidden=true;robot.setAttribute('aria-expanded','false');
+    input.value='';hideTip();
+    if(restore&&shown(openedFrom))openedFrom.focus({preventScroll:true});
+    openedFrom=null;
+  }
+  function label(title,text){
+    $('#title').textContent=title;$('#copy').textContent=text;
+    card.hidden=false;card.scrollTop=0;
+    robot.setAttribute('aria-expanded','true');schedule();
+  }
+  function question(message){
+    sequence++;pending=false;target=null;hideTip();
+    openedFrom=robot;
+    $('#chat').hidden=false;$('#follow').hidden=true;
+    label('¿En qué te ayudo?',message||'Puedo mostrarte dónde está cada herramienta. Pregúntame sin incluir datos privados.');
+    $('#suggest').replaceChildren(...choices().map(k=>{
+      const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=()=>ask(k);return b;
+    }));
+    $('#pause').textContent=quiet?'Activar consejos':'Pausar consejos';
+    if(innerWidth>649)input.focus({preventScroll:true});else $('#exit').focus({preventScroll:true});
+  }
+  let pending=false;
+  const result=(id,element,text,title)=>({id,element,text,title});
+  const pageResult=(id,selector,text,title)=>result(id,visible(selector,panel()),text,title);
+  function publicRoute(q){
+    if(account()){
+      if(/olvid|clave|contrasena|recuper/.test(q))return result('recovery',visible('#loginForm summary')||visible('#accountTabs [data-value=login]'),'En Entrar, abre «¿Olvidaste tu contraseña?» y solicita un enlace personal. Usa siempre el último que recibiste.');
+      if(/whats|contact|lleg|reenviar|correo|confirm|venci/.test(q))return result('access',visible('#resendConfirm')||visible('#manualHelp'),'Revisa spam y vuelve a pedir la confirmación. Si sigue sin llegar, solicita el alta por WhatsApp. Nunca envíes tu contraseña.');
+      if(visible('#checkApprovalButton'))return result('access',find('#checkApprovalButton'),'Aquí puedes revisar si la agencia ya aprobó tu acceso.');
+      if(/registr|unir|solic|crear|ingres|nueva|inscri/.test(q))return result('access',visible('#registerName')||visible('#accountTabs [data-value=register]'),'Completa tus datos, confirma el correo y espera la aprobación de la agencia.');
+      return result('access',visible('#loginEmail')||visible('#accountTabs [data-value=login]'),'Usa «Entrar» con el correo de tu cuenta una vez aprobado el acceso.');
+    }
+    if(/whats|contact|ayuda|hablar|escribir|unir|empezar|soporte|informacion/.test(q))return result('start',visible('.actions a.primary'),'Toca WhatsApp y cuéntale al equipo si ya transmites o si es tu primera vez.','Habla con Divas');
+    if(/tiktok|tik tok/.test(q))return result('start',visible('.actions a.secondary'),'Toca TikTok para conocer el perfil oficial de la agencia.','Divas en TikTok');
+    if(/app|plataforma|buzz|cafe|salsa|video/.test(q)){
+      const n=/buzz/.test(q)?1:/salsa/.test(q)?2:/cafe/.test(q)?3:0;
+      return result('start',visible(n?'.apps li:nth-child('+n+')':'.apps'),'Los logos con botón de reproducción abren una guía en video. Si todavía no hay una, puedes preguntar por WhatsApp.','Conoce las apps');
+    }
+    if(/registr|nueva|solicitud|inscri|crear.*cuenta/.test(q))return result('access',visible('.join-register'),'Toca «Registrarme en Divas», completa el formulario y confirma tu correo. La agencia revisará tu solicitud.','Solicita tu acceso');
+    if(/clave|contrasena|olvid|recuper/.test(q))return result('recovery',visible('.login'),'Abre Iniciar sesión y pulsa «¿Olvidaste tu contraseña?».');
+    if(/sesion|ingres|entrar|panel|login|cuenta|acceso|editor|flyer|rendimiento|correo|equipo|emisora|regalo/.test(q))return result('access',visible('.login'),'Abre Iniciar sesión. Con tu acceso aprobado verás las herramientas de tu panel.');
+  }
+  function intent(q){
+    if(/cerrar sesion|salir de mi cuenta/.test(q))return 'logout';
+    if(/tema|modo|oscuro|claro|noche|apariencia/.test(q))return 'theme';
+    if(/alta manual|rango|permis|suspen|accesos|rol(es)?\b|visita|administrar cuentas|reactiv/.test(q))return 'accounts';
+    if(/portada|pagina principal|video.*(app|plataforma|salsa|cafe|buzz|logo)/.test(q))return 'landing';
+    if(/regalo|gift|diamante/.test(q))return 'gifts';
+    if(/perfil|alias|\bid\b|mis datos/.test(q))return 'profile';
+    if(/soporte|problema|contacto|consulta|reclamo|ayuda tecnica|bandeja/.test(q))return 'support';
+    if(/cuenta|contrasena|clave|correo/.test(q))return 'account';
+    if(/rendimi|jornada|meta|horas?|tiempo valido|monedas|estadistic|resultado|ganancia|transmisi|reporte/.test(q))return can('report')?'report':/meta|valida/.test(q)?'goals':'performance';
+    if(/invita|registro|registrar.*(chica|emisora)|aprobar|rechaz|solicitud|emisora|equipo|enlace/.test(q))return 'team';
+    if(/manual|documento|pdf|word/.test(q))return 'manuals';
+    if(/video|clip|audio|musica/.test(q))return /capa|audio|musica|recortar|clip/.test(q)?'videoLayers':'video';
+    if(/recurso|temporada/.test(q)&&can('resources'))return 'resources';
+    if(/plantilla|recurso|temporada/.test(q))return 'templates';
+    if(/colabor|compartid|coedit|otra persona/.test(q))return 'shared';
+    if(/guardar|export|descarg|png|jpg|respaldo/.test(q))return 'export';
+    if(/foto|imagen|recort|quitar fondo/.test(q))return 'photo';
+    if(/capas?|ordenar|bloque/.test(q))return 'layers';
+    if(/flyer|flayer|afiche|diseno|texto|titulo|letra|decor|logo|fondo|lienzo|fuente/.test(q))return 'flyer';
+    if(/editor|estudio|proyecto/.test(q))return 'studio';
+    if(/panel|inicio|empezar|guia|tutorial|funciona|hacer/.test(q))return can('manager')?'manager':'home';
+  }
+  function modalRoute(id,q){
+    const dlg=currentDialog();
+    const locate=s=>visible(s,dlg);
+    if(!dlg)return;
+    if(dlg.id==='giftGallery')return result('gifts',locate('#giftSearch'),'Escribe el nombre o el valor del regalo. Elige una imagen para descargarla en PNG o añadirla a un flyer abierto.');
+    if(dlg.id==='manualDialog')return result('manuals',locate('#manualSearch,#manualTitleInput,#manualUploadTitle,#manualText,#manualSaveSeries')||locate('.dgTrigger'),'Busca el documento y elige una página. Puedes revisar el texto y personalizar el diseño antes de guardarlo.');
+    if(dlg.id==='resourceManager'&&can('accounts')){
+      if(/visita/.test(q))return result('accounts',locate('#homeVisits'),'Mira las visitas de hoy, los últimos 7 días y el total. Un mismo navegador cuenta una vez cada 30 minutos.','Visitas a la portada');
+      if(/alta manual/.test(q))return result('accounts',locate('[data-action=manualAccount]'),'Comprueba si ya tiene cuenta antes de crear un acceso manual.');
+      if(id==='team'&&locate('[data-action=copyRegistration]'))return result('team',locate('[data-action=copyRegistration]'),'Copia el enlace permanente y compártelo con quien quiera registrarse.');
+      if(locate('#memberSearch'))return result('accounts',locate('#memberSearch'),'Busca por nombre o correo. En la ficha, revisa el rango y los permisos antes de confirmar cualquier cambio.');
+      return result('resources',locate('.admin-tabs')||locate('.dgTrigger'),'Elige qué quieres organizar. Comprueba los archivos antes de publicarlos para el equipo.');
+    }
+    if(dlg.id==='accountDialog')return id==='logout'?result('account',locate('[data-action=logout]'),'Guarda tu trabajo antes de salir de tu cuenta.','Cerrar sesión'):result('account',locate('#accountSession summary')||locate('.dgTrigger'),'En «Cambiar mi contraseña», escribe la nueva contraseña y confírmala. No la compartas.');
+    const help=locate('[data-guide]');
+    if(help&&can(help.dataset.guide))return result(help.dataset.guide,help,'Aquí tienes los pasos de esta ventana. Si buscas otra sección, cierra esta ventana cuando termines y vuelve a preguntarme.');
+  }
+  async function route(raw,ticket){
+    const q=normal(raw);
+    if(!can('support'))return publicRoute(q);
+    let id=intent(q);
+    if(id&&!can(id)&&!['theme','logout'].includes(id))return result('support',visible('.tile[data-page=support]',panel()),'Tu rango no incluye esa gestión. Puedes abrir Soporte y pedir ayuda al equipo.','Consulta con tu agencia');
+    if(video()){
+      if(/export|descarg|guardar/.test(q))return result('video',visible('#dvExport,[data-dv=export]'),'Revisa el resultado y pulsa Exportar para crear un archivo que puedas compartir.','Exportar video');
+      if(/audio|musica|volumen|capa|tiempo|recort|dividir/.test(q))return result('videoLayers',visible('#dvVolume,[data-dv=audio]')||visible('.dv-timeline-head'),'Selecciona el clip en la línea de tiempo. En Audio puedes ajustar el volumen y en Tiempo, recortar.');
+      return result('video',visible('#dvEmpty [data-dv=media]')||visible('[data-dv=media]')||visible('#dvRatio'),'Añade un clip o una foto, elige la proporción y ajusta la duración en la línea de tiempo.');
+    }
+    if(currentDialog()&&modal()!=='helpDialog')return modalRoute(id,q);
+    if(inPanel()){
+      if(!id)return;
+      const p=bridge().panel;
+      if(id==='theme')return pageResult('account','#theme','Toca la luna o el sol para cambiar entre claro y oscuro. Se recordará tu preferencia.','Cambia la apariencia');
+      const destination=({report:'performance',goals:'performance',accounts:'accounts',account:'account',gifts:'gifts',resources:'resources',profile:'profile',team:'team',support:'support',performance:'performance',landing:'landing'})[id]||'home';
+      if(p.page!==destination){
+        await p.guideTo(destination);
+        for(let i=0;i<80&&p.loading&&ticket===sequence;i++)await new Promise(resolve=>setTimeout(resolve,50));
+        if(ticket!==sequence)return;
+        if(currentDialog())return modalRoute(id,q);
+        if(p.page!==destination||p.loading)return result(id==='logout'?'account':id,null,'Termina los cambios pendientes o espera que cargue la sección. Puedes consultar los pasos aquí sin salir.');
+      }
+      if(id==='team'){
+        if(/aprobar|rechaz|solicitud|pendiente/.test(q))return pageResult(id,'.team .box h2','Verifica el nombre y el correo antes de decidir. Solo se puede aprobar una solicitud con el correo confirmado.','Revisa las solicitudes');
+        if(/invita|enlace|registro|registrar/.test(q))return pageResult(id,'#invite','Pulsa para copiar el enlace permanente. Compártelo con la nueva emisora y revisa su solicitud cuando confirme su correo.','Invita a una emisora');
+        return pageResult(id,'.team input[type=search]','Busca por nombre, país o ID y abre la ficha de la emisora.','Encuentra una emisora');
+      }
+      if(id==='landing'){
+        const app=/salsa/.test(q)?'salsa':/cafe/.test(q)?'cafe':'buzzcast';
+        if(/texto|presentacion|titulo/.test(q))return pageResult(id,'#publishForm input[type=text],#publishForm textarea','Edita la presentación. Revisa la vista previa antes de publicar.');
+        return pageResult(id,'.pick:has([data-video='+app+'])','Elige un MP4 o WebM de hasta 50 MB en la app correspondiente. Revisa el video antes de publicar.');
+      }
+      if(id==='report')return pageResult(id,'#searchStats,#platform','Elige plataforma y mes. Busca por nombre, alias o ID y pulsa «Ver rendimiento» en la ficha.');
+      if(id==='performance')return pageResult(id,'#addDay','Pulsa «Registrar jornada». Elige la fecha y suma las horas y las monedas de todas tus transmisiones de ese día.');
+      if(id==='goals')return pageResult(id,'#view details summary','Abre las metas para indicar las horas y monedas que quieres alcanzar en el mes. En BuzzCast cuentan hasta 3 horas al día.');
+      if(id==='profile')return pageResult(id,'#view form input','Completa tu ficha y los ID de tus plataformas. Pulsa «Guardar perfil» cuando termines.');
+      if(id==='support')return pageResult(id,'#view summary,#view .thread,#view .box h2,#view textarea',can('accounts')?'Abre una consulta en tu bandeja para leerla y responder.':'Abre la opción de contacto y explica en qué paso te quedaste. Vuelve a Soporte para leer la respuesta.');
+      if(id==='logout')return pageResult('account','.foot [data-page=logout]','Guarda tu trabajo antes de pulsar «Cerrar sesión».','Cerrar sesión');
+      if(['manager','home'].includes(id))return pageResult(id,'#guideButton','Aquí puedes consultar los pasos de cada sección y buscar más guías.');
+      return pageResult(id,'#launchEditor','Pulsa «Abrir editor». '+(id==='manuals'?'Elige «De tu manual a un flyer».':id.startsWith('video')?'Elige «Crear video».':id==='templates'?'Elige «Plantillas».':'Crea un diseño o abre uno de tus proyectos.')+' Puedo seguir guiándote allí.');
+    }
+    if(canvas()){
+      if(id==='gifts')return result(id,visible('#mainMenu summary'),'Abre este menú y elige «Regalos de BuzzCast». Busca el regalo y pulsa «Añadir al flyer».');
+      if(id==='export'&&/descarga|export|png|jpg/.test(q))return result(id,visible('#downloadBtn'),'Elige PNG para conservar transparencias o JPG para una imagen con fondo.');
+      if(id==='shared')return result(id,visible('#teamHomeEntry')||visible('#mainMenu summary'),'Abre «Mi equipo» para pedir ayuda con el diseño.');
+      const hint=await bridge().point(q);
+      if(hint)return result(['layers','photo','export','templates','manuals'].includes(id)?id:'flyer',shown(hint.target)?hint.target:visible('#mainMenu summary'),hint.text,hint.title);
+      if(!id)return;
+      return result(id,visible('#mainMenu summary'),'Consulta los pasos y guarda tu trabajo antes de salir del diseño.');
+    }
+    if(!id)return;
+    if(id==='theme'||id==='logout')id='account';
+    if(id==='manuals')return result(id,visible('.manual-home-entry'),'Pulsa aquí para buscar un manual y transformar una página en un flyer.');
+    if(id.startsWith('video'))return result(id,visible('[data-dv-new]'),'Pulsa «Crear video». En el estudio puedes añadir fotos, clips, música y texto.');
+    if(id==='templates')return result(id,visible('.projects-shortcuts [data-action=templates]'),'Explora las plantillas y abre la que quieras personalizar.');
+    if(id==='studio')return result(id,visible('#projectSearch'),'Escribe el nombre de un proyecto para retomarlo.');
+    if(['flyer','layers','export','photo'].includes(id))return result(id,visible('#projects [data-action=newDesign],#home [data-action=blankStart]'),'Crea tu diseño o abre uno existente. Vuelve a preguntarme en el lienzo para ver la herramienta exacta.');
+    return result(id,visible('#projects .panel-return'),'Vuelve a Mi panel para acceder a esta sección. Puedes revisar los pasos aquí.');
+  }
+
+  async function ask(raw){
+    if(!raw.trim())return;
+    const ticket=++sequence;
+    pending=true;hideTip();target=null;
+    input.blur();input.value='';
+    $('#chat').hidden=true;$('#follow').hidden=true;
+    label('Un momento…','Estoy buscando la herramienta.');
+    let answer;
+    try{answer=await route(raw,ticket)}catch{}
+    if(ticket!==sequence)return;
+    pending=false;
+    if(!answer||!can(answer.id))return question('No encontré esa herramienta. Prueba con una de estas preguntas o escribe el nombre del botón.');
+    topic=answer.id;
+    const info=guide.lookup(topic);
+    target=shown(answer.element)?answer.element:null;
+    if(target)target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+    $('#follow').hidden=false;
+    label(answer.title||info.title,answer.text||info.description);
+    $('#learn').focus({preventScroll:true});
+    schedule();
+  }
+  window.DivasBot={ask};
+  robot.onclick=()=>card.hidden?question():close();
+  $('#exit').onclick=()=>close();
+  $('#again').onclick=()=>question();
+  $('#question').onsubmit=e=>{e.preventDefault();ask(input.value)};
+  $('#learn').onclick=()=>{const key=topic;close(false);guide.show(key,robot)};
+  $('#pause').onclick=()=>{
+    quiet=!quiet;
+    try{localStorage.setItem(pref,quiet?'1':'0')}catch{}
+    $('#pause').textContent=quiet?'Activar consejos':'Pausar consejos';
+    $('#copy').textContent=quiet?'Pausé los consejos y el paseo. Puedes seguir preguntándome cuando quieras.':'Volveré a darte consejos mientras recorres Divas.';
+    schedule();
+  };
+  $('#side').onclick=()=>{side=!side;close()};
+  // Los atajos del editor no reciben las teclas escritas en la pregunta.
+  for(const type of ['input','click','keydown','keyup','submit','pointerdown'])root.addEventListener(type,e=>{
+    e.stopPropagation();
+    if(type==='keydown'&&e.key==='Escape'&&!card.hidden){e.preventDefault();close()}
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(e.composedPath().includes(host))return;
+    hideTip();
+    if(!card.hidden)close(false);
+  },true);
+  document.addEventListener('focusin',e=>{
+    if(e.composedPath().includes(host))return;
+    hideTip();
+    if(!card.hidden&&!pending)close(false);
+  });
+  const observer=new MutationObserver(records=>{
+    if(records.some(r=>r.attributeName==='data-locked')&&!card.hidden)close(false);
+    sync();
+  });
+  observer.observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['open','data-panel','data-locked','data-studio']});
+  for(const el of [window,window.visualViewport,panel()].filter(Boolean)){
+    el.addEventListener('scroll',schedule,{capture:true,passive:true});
+    el.addEventListener('resize',schedule);
+  }
+  document.addEventListener('fullscreenchange',sync);
+  document.addEventListener('visibilitychange',hideTip);
+  document.addEventListener('divas-theme',schedule);
+  window.addEventListener('pageshow',sync);
+  new ResizeObserver(schedule).observe(card);
+  function init(){
+    if(ready)return;
+    ready=true;sync();
+    setTimeout(()=>speak(greet),1700);
+    setInterval(stroll,17500);
+    setInterval(()=>{
+      const tips=hints();
+      speak(++tipIndex%4===0?greet:tips[(tipIndex-1)%tips.length]);
+    },39000);
+  }
+  $('link').onload=init;
+  host.hidden=true;
+  document.body.append(host);
+  if($('link').sheet)init();
+})();

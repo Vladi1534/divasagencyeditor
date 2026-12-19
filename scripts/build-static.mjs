@@ -11,7 +11,7 @@ const editor = prepareEditor(await readFile(join(root, 'index.html'), 'utf8'),
 const html = home + editor;
 const references = [...html.matchAll(/(?:src|href)=["'](assets\/[^"'?#]+)(?:[^"']*)["']/g)].map(match => match[1]);
 const required = [...new Set([
-  'index.html', 'plantilla-divas.json', ...references,
+  'index.html', 'plantilla-divas.json', 'assets/panel/bot.css', ...references,
   ...['en-vivo-movil.webp','dm.woff2','dm-bold.woff2','licencias.txt'].map(k => 'assets/portada/'+k),
   ...['divas','salsa','cafe','buzzcast'].map(k => 'assets/app-logos/'+k+'.png'),
   'assets/divas-video-export.mjs',

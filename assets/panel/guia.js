@@ -209,5 +209,9 @@ window.DivasGuide=(()=>{
     const topic=id==='membership'?(role?'account':'access'):id==='agency'?(el('adminMembers')?.hidden?'resources':'accounts'):id;
     show(topic,b);
   });
-  return {show,bind(value){if(role!==value)dlg?.close();role=value||''}};
+  return {show,available:keys,lookup(id){
+    if(!keys().includes(id))return null;
+    const [section,title,description,steps]=topics[id];
+    return {section,title,description,steps};
+  },bind(value){if(role!==value)dlg?.close();role=value||''}};
 })();
