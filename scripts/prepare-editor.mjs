@@ -12,7 +12,7 @@ export function prepareEditor(source, access) {
   insert('<html lang="es">', '<html lang="es" data-locked>');
   const appearance = source.match(/<script id="appearance-script">[\s\S]*?<\/script>/)?.[0];
   if (!appearance) throw new Error('Falta el control de apariencia');
-  insert(appearance, '<script src="assets/panel/theme.js?v=52"></script>');
+  insert(appearance, '<script src="assets/panel/theme.js?v=53"></script>');
   insert(source.match(/<label class="appearance-option"><input type="radio" name="appearance" value="auto".*?<\/label>/)[0], '');
   insert('Sigue la apariencia de tu navegador.', 'Claro por defecto');
   insert('></svg>Día</span>', '></svg>Claro</span>');
@@ -21,8 +21,9 @@ export function prepareEditor(source, access) {
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="assets/portada/brillo.svg">
 <link rel="stylesheet" href="assets/portada/acceso.css?v=51">
-<link rel="stylesheet" href="assets/panel/shell.css?v=52">
-<script src="assets/panel/panel.js?v=52"></script>
+<link rel="stylesheet" href="assets/panel/shell.css?v=53">
+<script src="assets/panel/gifts.js?v=53"></script>
+<script src="assets/panel/panel.js?v=53"></script>
 <style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast){display:none!important}</style>
 </head>`);
   insert('<body>', `<body>
@@ -44,11 +45,29 @@ export function prepareEditor(source, access) {
     if (S.view === "projects") { closeMenus(); divasPanel.home(); }
     break;
     case "account":await run(openAccount);break;`);
-  insert('Mostrar como dueña','Dar rango de dueña');
-  insert('Mostrar como emisora','Cambiar a emisora');
-  insert('Identificación y otras opciones','Rango y otras opciones');
+  insert('<head>', `<head><script>if(location.hostname==='www.divas-agency.com'){const u=new URL(location.href);u.hostname='divas-agency.com';location.replace(u.href)}</script>`);
+  insert('if(location.hash===\'#solicitar\'){globalThis.history.replaceState(null,\'\',location.pathname+location.search);', 
+    `if(location.hash==='#solicitar'||(!J.confirmation&&!R.token&&new URLSearchParams(location.search).get('registro')==='1')){
+      const clean=new URL(location.href);clean.searchParams.delete('registro');clean.hash='';globalThis.history.replaceState(null,'',clean.pathname+clean.search);`);
+  insert("const link=new URL(location.pathname,location.origin);link.hash='solicitar';","const link=new URL('https://divas-agency.com/registro');");
+  insert('emailRedirectTo:location.origin+location.pathname','emailRedirectTo:location.origin+"/editor"');
+  insert('<details class="property"><summary>¿Olvidaste tu contraseña?',`<button class="quiet wide" type="button" id="resendConfirm">Reenviar correo de confirmación</button><details class="property"><summary>¿Olvidaste tu contraseña?`);
+  insert('No se pudo confirmar el correo con este enlace. Revisa si ya lo habías confirmado o pide ayuda al administrador.', 'Este correo de confirmación venció o ya fue utilizado. Ingresa tu correo y elige Reenviar correo de confirmación o inicia sesión si ya lo confirmaste.');
+  insert(source.match(/function memberCard\(m\)\{[\s\S]*?\n\}/)[0],'function memberCard(m){return displayAccount(m)}');
+  insert("if($('resourceManager').open&&!$('adminMembers').hidden){await loadMembers", "if($('resourceManager').open&&!$('adminMembers').hidden){if($('adminMembers').contains(document.activeElement))return;await loadMembers");
+  insert("$('agencyManagerSubtitle').textContent=name===", "$('creatorTitle').textContent=name==='members'?'Cuentas y rangos':'Recursos de la agencia';$('agencyManagerSubtitle').textContent=name===");
+  insert('Aprueba accesos y gestiona tu equipo.','Aprueba el ingreso o elige el rango de cada cuenta.');
+  insert('>Enlace de registro</button><button data-action="openAccountSettings">Cambiar cupo</button>', '>Copiar enlace de registro</button><button data-action="manualAccount">Crear cuenta</button></div><div class="help">divas-agency.com/registro · Enlace permanente. Los correos de confirmación y recuperación son temporales.');
+  insert('case "copyRegistration":', `case "manualAccount":{const d=$("memberForm").closest("details");d.open=true;d.scrollIntoView({block:"center"});$("memberName").focus();break}
+    case "gifts":await run(giftPicker);break;
+    case "copyRegistration":`);
+  insert('<h3 class="section-title">Imágenes de este diseño</h3>', '<h3 class="section-title">Imágenes de este diseño</h3><button class="wide" data-action="gifts">Regalos de BuzzCast</button>');
+  insert('<button data-action="addText">Texto</button><button data-action="addImage">Imagen</button>', '<button data-action="addText">Texto</button><button data-action="addImage">Imagen</button><button data-action="gifts" style="grid-column:1/-1">Regalos de BuzzCast</button>');
+  insert('<div class="catalog-filters"><input id="assetPickerSearch"', '<button class="wide" id="addBuzzGift" data-action="gifts">Regalos de BuzzCast</button><div class="catalog-filters"><input id="assetPickerSearch"');
+  insert("$('assetUploadButton').hidden=intent.category", "$('addBuzzGift').hidden=intent.kind!=='add'||intent.category==='textos';$('assetUploadButton').hidden=intent.category");
   insert('async function setMemberTitle(id,title){requireMember(true);',`async function setMemberTitle(id,title){requireMember(true);
-    if (!confirm(title==='Dueña'?'¿Dar permiso para publicar la portada, ver perfiles, atender consultas y decidir solicitudes?':'¿Quitar a esta cuenta los permisos de dueña?')) return;`);
+    const who=C.members.find(m=>m.user_id===id&&m.role==='editor');if(!who||who.account_title===title)return;
+    if (!confirm(who.display_name+' · '+(title==='Dueña'?'¿Dar permiso para publicar la portada, ver perfiles, atender consultas y decidir solicitudes?':'¿Quitar a esta cuenta los permisos de dueña?'))) return;`);
   insert('Identificación actualizada a ', 'Rango actualizado a ');
   insert('>Solicitar acceso</button>','>Registrarme</button>');
   insert('El administrador revisará tu solicitud','La agencia revisará tu solicitud');

@@ -30,6 +30,7 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await writeFile(join(output, 'index.html'), home);
 await writeFile(join(output, 'editor.html'), editor);
+await writeFile(join(output, 'registro.html'), '<!doctype html><html lang="es"><meta charset="utf-8"><title>Registro · Divas Agency</title><script>location.replace("https:"===location.protocol&&location.hostname==="www.divas-agency.com"?"https://divas-agency.com/editor?registro=1":"/editor.html?registro=1")</script><a href="/editor.html?registro=1">Registrarme en Divas</a></html>');
 for (const name of ['plantilla-divas.json', 'assets']) {
   await cp(join(root, name), join(output, name), { recursive: true });
 }

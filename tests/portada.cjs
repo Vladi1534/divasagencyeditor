@@ -30,15 +30,20 @@ async function connect(page, base) {
     ] : []);
     if (api.endsWith('/divas_access_requests')) return reply(state.membership==='denied' ? [] :
       [{user_id:user.id,status:state.membership,display_name:'Prueba'}]);
-    if (api.endsWith('/divas_admin_accounts')) return reply({ok:true, members:[], requests:[],
+    if (api.endsWith('/divas_admin_accounts')) return reply({ok:true, members:[{display_name:'Luna',user_id:user.id,role:'editor',active:true,account_title:'Emisora',email:user.email}], requests:[],
       settings:{version:1,member_limit:10,app_url:base+'/editor'}});
     if (api.endsWith('/divas_admin_access_summary')) return reply({pending:0,ready:0});
-    if (api.endsWith('/divas_panel_roster')) return reply({members:[{name:'Isabel',active:true,created:'2026-12-01',profile:{alias:'Luna'}}],capacity:null,occupied:2});
+    if (api.endsWith('/divas_panel_roster')) return reply({members:[{id:user.id,name:'Isabel',active:true,created:'2026-12-01',profile:{alias:'Luna'}}],capacity:null,occupied:2});
     if (api.endsWith('/divas_panel_requests')) return reply({approved_by_me:1,requests:state.decided?[]:[{name:'Ana',id:'fake',email:'test@example.invalid',created:'2026-12-18',verified:true}]});
     if (api.endsWith('/divas_panel_decide')) {state.decided=req.postDataJSON();return reply(null)}
     if (api.startsWith('/storage/v1/object/divas-guides/') && req.method()==='POST'){
       state.upload = api;return reply({Key:api,Id:'file-test'});
     }
+    if(api.endsWith('/divas_days')){
+      if(req.method()==='POST'){state.day=req.postDataJSON();return reply(state.day)}
+      return reply(state.day?[state.day]:[]);
+    }
+    if(api.endsWith('/divas_gifts'))return reply([{code:'1',name:'Rosa',diamonds:12,png:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/w8AAgMBgEeYjlkAAAAASUVORK5CYII='}]);
     if(api.endsWith('/divas_profiles')){
       if(req.method()==='POST')state.profile=req.postDataJSON();
       return reply(state.profile?[state.profile]:[]);
@@ -88,6 +93,8 @@ async function visit(page,base,width) {
   assert.ok(!await page.locator('#guestNotice').isVisible());
   await page.keyboard.press('Escape');
   await page.waitForURL(base+'/');
+  await page.goto(base+'/registro');
+  await page.locator('#registerForm').waitFor();
   await page.goto(base+'/#solicitar');
   await page.locator('#registerForm').waitFor();
   await page.goto(base+'/#divas-recovery=example-link-not-for-real-use');
@@ -119,6 +126,22 @@ async function visit(page,base,width) {
   await page.locator('#launchEditor').waitFor();
   assert.equal(await page.locator('#divasPanel [data-page=landing]').count(),0);
   assert.equal(await page.locator('#divasPanel [data-page=team]').count(),0);
+  await page.locator('.tile[data-page=performance]').click();
+  await page.locator('#addDay').click();
+  await page.locator('#dayForm [name=h]').fill('5');
+  await page.locator('#dayForm [name=coins]').fill('800');
+  await page.locator('#dayForm [name=pv]').fill('50');
+  await page.locator('#dayForm [type=submit]').click();
+  await page.getByText('Jornada guardada.').waitFor();
+  await page.locator('[data-editday]').waitFor();
+  assert.deepEqual(await page.locator('.performance .metric b').allTextContents(),['850','3 h','5 h','1']);
+  assert.ok(await page.locator('#divasPanel').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await picture(page,'rendimiento-'+width);
+  await page.locator('#main .back').click();
+  await page.locator('.tile[data-page=gifts]').click();
+  await page.locator('#giftGrid a').waitFor();
+  assert.equal(await page.locator('#giftAdmin').count(),0);
+  await page.locator('#giftClose').click();
   await page.locator('.tile[data-page=profile]').click();
   await page.locator('#divasPanel [name=alias]').fill('Estrella');
   await page.getByRole('button',{name:'Guardar perfil'}).click();
@@ -164,6 +187,8 @@ async function adminStats(page,base,width) {
   await page.locator('#visitsTotal').filter({hasText:'321'}).waitFor();
   assert.deepEqual(await page.locator('#homeVisits dd').allTextContents(), ['12','85','321']);
   assert.ok(await page.locator('#homeVisits').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.equal(await page.locator('.roleSwitch [aria-current]').textContent(),'✓ Emisora');
+  assert.equal(await page.locator('#resourceManager .admin-tabs').isVisible(),false);
   await picture(page,'visitas-'+width);
   state.statsError = true;
   await page.getByRole('button',{name:'Actualizar cuentas'}).click();
@@ -181,6 +206,11 @@ async function owner(page,base,width){
   await page.locator('#launchEditor').waitFor();
   assert.equal(await page.locator('#divasPanel [data-page=accounts]').count(),0);
   await picture(page,'duena-'+width);
+  await page.locator('.tile[data-page=performance]').click();
+  await page.locator('[data-report]').click();
+  await page.locator('#allStats').waitFor();
+  assert.equal(await page.locator('#addDay').count(),0);
+  await page.locator('#main .back').click();
   await page.locator('.tile[data-page=team]').click();
   await page.getByText('Sin límite de accesos aprobados').waitFor();
   await picture(page,'equipo-'+width);

@@ -2,9 +2,11 @@
 window.createDivasPanel = function(host,bridge){
   const {esc,session,notify}=bridge;
   const root=host.attachShadow({mode:'open'});
-  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=52"><div id="panel"></div>';
+  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=53"><div id="panel"></div>';
   const $=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
   const icons={
+    gifts:'M3 10h18V6H3zM5 10v11h14V10M12 6v15M12 6Q3-3 5 5L12 6Q21-3 19 5Z',
+    performance:'M3 3v18h18M8 17v-5M13 17V5M18 17V9',
     home:'M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
     profile:'M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0ZM4 21v-2a8 6 0 0 1 16 0v2',
     editor:'m13 6 5 5M4 16 16 4q2-2 4 0t0 4L8 20l-5 1Z M14 20h7',
@@ -20,8 +22,8 @@ window.createDivasPanel = function(host,bridge){
     close:'M6 6l12 12M6 18 18 6',check:'M4 12l5 5 11-11'
   };
   const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
-  const names={home:'Mi panel',editor:'Editor creativo',profile:'Mi perfil',team:'Emisoras',support:'Soporte',landing:'Editar portada',accounts:'Cuentas y rangos',resources:'Recursos',account:'Mi cuenta',logout:'Cerrar sesión'};
-  const hints={editor:'Crear flyers y videos',profile:'Datos y plataformas',team:'Registro y solicitudes',support:'Consultas y respuestas',landing:'Textos, contacto y videos',accounts:'Accesos, permisos y visitas',resources:'Logos, fondos y plantillas'};
+  const names={performance:'Mi rendimiento',gifts:'Regalos de BuzzCast',home:'Mi panel',editor:'Editor creativo',profile:'Mi perfil',team:'Emisoras',support:'Soporte',landing:'Editar portada',accounts:'Cuentas y rangos',resources:'Recursos',account:'Mi cuenta',logout:'Cerrar sesión'};
+  const hints={performance:'Jornadas, horas, monedas y metas',gifts:'Buscar y descargar PNG para flyers',editor:'Crear flyers y videos',profile:'Datos y plataformas',team:'Registro y solicitudes',support:'Consultas y respuestas',landing:'Textos, contacto y videos',accounts:'Accesos, permisos y visitas',resources:'Logos, fondos y plantillas'};
   const apps={buzzcast:'BuzzCast',salsa:'Salsa',cafe:'Café'};
   const date=s=>new Date(s).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
   let uid,identity,role,manager,admin,current,serial=0,dispose,dirty=false,busy=false;
@@ -41,7 +43,7 @@ window.createDivasPanel = function(host,bridge){
   document.addEventListener('divas-theme-local',()=>notify('El cambio de tema no se pudo sincronizar con tu cuenta.'));
   function sidebar(){
     const label=esc(session().member.display_name);
-    const sections=['home','editor','profile','support',...(manager?['team','landing']:[]),...(admin?['accounts','resources']:[])];
+    const sections=['home','performance',...(manager?['team']:[]),...(admin?['accounts']:[]),'editor','gifts',...(manager?['landing']:[]),...(admin?['resources']:[]),'profile','support'];
     $('#panel').innerHTML=`<div class="bar">
       <button id="mobile" aria-label="Abrir menú del panel" aria-expanded="false">${icon('menu')}</button>
       <a class="brand" href="./" aria-label="Ver portada de Divas Agency"><img src="assets/portada/divas.webp" alt="Divas Agency"></a>
@@ -67,6 +69,8 @@ window.createDivasPanel = function(host,bridge){
     if(!uid)return;
     admin=member.role==='admin';
     manager=admin||member.account_title==='Dueña';
+    names.performance=manager?'Rendimiento del equipo':'Mi rendimiento';
+    hints.performance=manager?'Resultados por emisora, mes y app':'Jornadas, horas, monedas y metas';
     role=admin?'Administrador':manager?'Dueña':'Emisora';
     if(!/^#video(?:\/|$)/.test(location.hash))home();
   }
@@ -105,7 +109,7 @@ window.createDivasPanel = function(host,bridge){
     if(!sessionOK()||busy)return;
     if(['team','landing'].includes(page)&&!manager||['accounts','resources'].includes(page)&&!admin)return;
     menu(false);
-    if(page==='account')return bridge.open(page);
+    if(page==='account'||page==='gifts')return bridge.open(page);
     if(dirty&&!confirm('¿Salir sin guardar tus cambios?'))return;
     if(['editor','logout','accounts','resources'].includes(page)){
       if(dirty)show('home');
@@ -124,21 +128,161 @@ window.createDivasPanel = function(host,bridge){
     if(page==='home')return dashboard();
     $('#view').innerHTML='<p class="muted">Cargando…</p>';
     void task(async token=>{
-      try {await ({team,profile,landing,support})[page](token,id)}
+      try {await ({team,profile,landing,support,performance:performancePage})[page](token,id)}
       catch(e){if(usable(token))$('#view').innerHTML='<button class="line" data-page="'+page+'">Reintentar</button>';throw e}
     });
   }
   function dashboard(){
-    const entries=manager?['team','landing','support',...(admin?['accounts','resources']:[]),'profile']:['profile','support'];
+    const entries=manager?['performance','team',...(admin?['accounts']:[]),'landing','support','gifts',...(admin?['resources']:[]),'profile']:['performance','gifts','profile','support'];
     const first=session().member.display_name.trim().split(/\s+/)[0];
     $('#view').innerHTML=`<div class="hero">
       <div class="welcome"><p class="eyebrow">${role} · Divas</p>
       <h1>Hola, <em>${esc(first)}</em></h1>
       <p>${manager?'Tu equipo y tus herramientas, en un solo lugar.':'Tu espacio para crear, aprender y pedir ayuda.'}</p>
       <button data-page="editor" class="primary" id="launchEditor">${icon('editor')} Abrir editor ${icon('next')}</button></div></div>
-      <h2>${manager?'Gestiona tu agencia':'Tu espacio'}</h2>
+      <div id="quickStats"></div><h2>${manager?'Gestiona tu agencia':'Tu espacio'}</h2>
       <div class="tiles">${entries.map(id=>`<button class="tile" data-page="${id}"><i>${icon(id)}</i><span><strong>${names[id]}</strong><small>${hints[id]}</small></span>${icon('next')}</button>`).join('')}</div>
       <div class="foot">${navBtn('account')} ${navBtn('logout')}</div>`;
+    if(!manager)void welcomeSummary(serial);
+  }
+  const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Santiago'});
+  const format=n=>n.toLocaleString('es-CL');
+  const time=n=>Math.floor(n/60)+' h'+(n%60?' '+n%60+' min':'');
+  function totals(entries,app){
+    const total={coins:0,real:0,counted:0,days:0,best:null};
+    for(const d of entries){
+      total.coins+=d.coins+d.pv;total.real+=d.minutes;
+      total.counted+=app==='buzzcast'?Math.min(180,d.minutes):d.minutes;
+      if(d.minutes)total.days++;
+      if(!total.best||d.coins+d.pv>total.best.coins+total.best.pv)total.best=d;
+    }
+    return total;
+  }
+  function bar(amount,target,title,unit=format){
+    const pct=target?Math.floor(amount*100/target):0;
+    return target?`<div class="progress"><div class="row"><strong>${title}</strong><b>${format(pct)} %</b></div><progress max="100" value="${Math.min(100,pct)}"></progress><small>${unit(amount)} de ${unit(target)} · ${amount>=target?'¡Meta cumplida!':'Faltan '+unit(target-amount)}</small></div>`:'';
+  }
+  async function activityData(t,app,month,id){
+    const from=month+'-01',next=new Date(from+'T00:00:00Z');
+    next.setUTCMonth(next.getUTCMonth()+1);
+    async function pages(table){
+      const rows=[];
+      for(let n=0;;n+=500){
+        let q=db().from(table).select('*').eq('app',app).order('user_id');
+        if(id)q=q.eq('user_id',id);
+        q=table==='divas_days'?q.gte('day',from).lt('day',next.toISOString().slice(0,10)).order('day',{ascending:false}):q.eq('month',from);
+        const data=await request(q.range(n,n+499),t);
+        rows.push(...data);if(data.length<500)return rows;
+      }
+    }
+    return Promise.all(['divas_days','divas_goals'].map(pages));
+  }
+  async function welcomeSummary(t){
+    const month=today().slice(0,7);
+    try{
+      const [days,goals]=await activityData(t,'buzzcast',month,uid);
+      if(!usable(t))return;
+      const stats=totals(days,'buzzcast');
+      $('#quickStats').innerHTML=`<button class="monthLink" data-page="performance"><span><strong>BuzzCast · ${monthLabel(month)}</strong><small>${days.length?format(stats.coins)+' monedas · '+time(stats.counted)+' válidas · '+stats.days+' días':'Registra tu primera jornada y define tus metas del mes.'}</small></span>${icon('next')}</button>`;
+    }catch{/* La navegación se mantiene disponible sin conexión. */}
+  }
+  const monthLabel=m=>new Date(m+'-01T12:00:00Z').toLocaleDateString('es-CL',{month:'long',year:'numeric',timeZone:'UTC'});
+  async function performancePage(t,options={}){
+    const now=today(),month=options.month||now.slice(0,7),app=options.app||'buzzcast';
+    const id=manager?options.id:uid;
+    const [roster,[days,goals]]=await Promise.all([manager?request(db().rpc('divas_panel_roster'),t):null,activityData(t,app,month,id)]);
+    const person=manager&&id?roster.members.find(m=>m.id===id):null;
+    if(manager&&id&&!person)throw warn('La emisora ya no figura en el equipo.');
+    const metric=(v,k)=>`<div class="metric"><b>${v}</b><small>${k}</small></div>`;
+    const go=(opts,force=false)=>{
+      if(!force&&dirty&&!confirm('¿Descartar los cambios pendientes?'))return false;
+      show('performance',{id,app,month,...opts});return true;
+    };
+    const last=new Date(month+'-01T12:00:00Z');last.setUTCMonth(last.getUTCMonth()+1,0);
+    const end=[now,last.toISOString().slice(0,10)].sort()[0];
+    const filters=`<div class="filters"><label>Plataforma<select id="platform">${Object.entries(apps).map(([key,title])=>`<option value="${key}" ${app===key?'selected':''}>${title}</option>`).join('')}</select></label><label>Mes<input id="month" type="month" min="2000-01" max="${now.slice(0,7)}" value="${month}"></label></div>`;
+    const view=$('#view');
+    view.innerHTML=`${person?`<button id="allStats" class="line">‹ Todas las emisoras</button><h2>${esc(person.name)}</h2><small>${esc([person.profile?.alias,person.profile?.[app],person.profile?.country].filter(Boolean).join(' · '))}</small>`:''}
+      ${filters}<p class="muted">Datos registrados por ${manager?'las emisoras':'ti'}. ${app==='buzzcast'?'Hasta 3 horas válidas al día. Sala PV suma monedas, sin horas.':'Se contabilizan todas las horas registradas.'}</p>`;
+    $('#platform').onchange=e=>{if(!go({app:e.target.value}))e.target.value=app};
+    $('#month').onchange=e=>{const el=e.target;if(!el.value||!/^\d{4}-(0[1-9]|1[012])$/.test(el.value)||!el.validity.valid||!go({month:el.value}))el.value=month};
+    if(person)$('#allStats').onclick=()=>go({id:null});
+    const area=document.createElement('div');view.append(area);
+    if(manager&&!id){
+      const list=roster.members;
+      const buckets=new Map();
+      for(const d of days){if(!buckets.has(d.user_id))buckets.set(d.user_id,[]);buckets.get(d.user_id).push(d)}
+      const cards=list.map((m,i)=>{
+        const rows=buckets.get(m.id)||[],v=totals(rows,app),g=goals.find(r=>r.user_id===m.id);
+        return `<article class="item"><div class="row"><div><strong>${esc(m.name)}</strong><small>${esc([m.profile?.alias,m.profile?.[app],m.active?'Activa':'Suspendida'].filter(Boolean).join(' · '))}</small></div>
+          <button class="line" data-report="${i}">Ver rendimiento</button></div>
+          <p>${rows.length?format(v.coins)+' monedas · '+time(v.counted)+' válidas · '+v.days+' días':'Sin jornadas este mes'}</p>${bar(v.coins,g?.coins,'Monedas')}${bar(v.counted,g?.hours*60,'Horas válidas',time)}</article>`;
+      });
+      const group=totals(list.flatMap(m=>buckets.get(m.id)||[]),app);
+      area.innerHTML=`<div class="metrics">${metric(list.length,'Emisoras')}${metric(list.filter(m=>buckets.has(m.id)).length,'Con registros')}${metric(format(group.coins),'Monedas')}${metric(time(group.counted),'Horas válidas')}</div>
+        <section class="box"><h2>Por emisora</h2><input type="search" id="searchStats" placeholder="Buscar nombre, alias o ID" aria-label="Buscar rendimiento">${cards.join('')||'<p>Todavía no hay emisoras.</p>'}<p id="noMatch" hidden>Sin coincidencias.</p></section>`;
+      all('[data-report]').forEach(b=>b.onclick=()=>go({id:list[b.dataset.report].id}));
+      $('#searchStats').oninput=e=>{
+        const q=e.target.value.trim().toLowerCase();
+        all('.item').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(q));
+        $('#noMatch').hidden=!!$('.item:not([hidden])');
+      };
+      return;
+    }
+    const stats=totals(days,app),goal=goals[0],best=stats.best;
+    const num=(name,label,max,val=0)=>`<label>${label}<input required type="number" name="${name}" min="0" max="${max}" step="1" value="${val}" inputmode="numeric"></label>`;
+    const progress=bar(stats.coins,goal?.coins,'Monedas')+bar(stats.counted,goal?.hours*60,'Horas válidas',time);
+    const short=d=>d.split('-').reverse().slice(0,2).join('/');
+    area.innerHTML=`<div class="metrics">${metric(format(stats.coins),'Monedas')}${metric(time(stats.counted),'Horas válidas')}${metric(time(stats.real),'Horas reales')}${metric(stats.days,'Días en vivo')}</div>
+      ${manager?'':'<button id="addDay" class="primary">＋ Registrar jornada</button>'}
+      <section class="box"><h2>Metas de ${monthLabel(month)}</h2>${progress||'<p class="muted">Todavía no hay metas para este mes.</p>'}
+      ${manager?'':`<details><summary>${goal?'Editar metas':'Definir metas'}</summary><form id="goalForm"><div class="fields">${num('coins','Monedas',999999999,goal?.coins)}${num('hours','Horas válidas',744,goal?.hours)}</div><small>Usa 0 para dejar una meta sin definir.</small>${save('Guardar metas')}</form></details>`}</section>
+      ${manager?'':`<form id="dayForm" class="box" hidden><div class="row"><h2 id="dayTitle">Registrar jornada</h2><button type="button" class="line" id="cancelDay">Cancelar</button></div>
+        <label>Fecha en Chile<input type="date" name="day" min="${month}-01" max="${end}" value="${end}" required></label><p id="dayHint" class="muted"></p>
+        <div class="fields">${num('h','Horas en vivo',24)}${num('m','Minutos adicionales',59)}${num('coins','Monedas en vivo',999999999)}${app==='buzzcast'?num('pv','Monedas en Sala PV',999999999):''}</div>
+        <small>Ingresa el total del día, sumando todas tus transmisiones.</small>${save('Guardar jornada')}</form>`}
+      <section class="box"><h2>Historial diario</h2>${best?`<p class="muted">Mejor día · ${short(best.day)} con ${format(best.coins+best.pv)} monedas</p>`:'<p class="muted">Sin jornadas registradas este mes.</p>'}
+      ${days.map((d,i)=>`<div class="row item"><div><strong>${short(d.day)} · ${format(d.coins+d.pv)} monedas</strong><small>${time(d.minutes)} reales${app==='buzzcast'?' · '+time(Math.min(180,d.minutes))+' válidas · '+format(d.pv)+' en PV':''}</small></div>
+        ${manager?'':`<div><button class="line" data-editday="${i}">Editar</button><button data-delday="${i}">Eliminar</button></div>`}</div>`).join('')}</section>`;
+    if(manager)return;
+    const form=$('#dayForm');
+    function editDay(day){
+      const d=days.find(r=>r.day===day);
+      form.hidden=false;form.elements.day.value=day;
+      form.elements.h.value=Math.floor((d?.minutes||0)/60);form.elements.m.value=(d?.minutes||0)%60;
+      form.elements.coins.value=d?.coins||0;if(form.elements.pv)form.elements.pv.value=d?.pv||0;
+      $('#dayTitle').textContent=d?'Editar jornada':'Registrar jornada';
+      $('#dayHint').textContent=d?'Ya existe un registro. Al guardar se actualizará ese día.':'Nueva jornada de '+apps[app]+'.';
+      form.scrollIntoView({block:'center'});form.elements.h.focus({preventScroll:true});
+    }
+    $('#addDay').onclick=()=>{if(form.hidden)editDay(end);else form.scrollIntoView({block:'center'})};
+    $('#cancelDay').onclick=()=>{form.hidden=true;dirty=!!$('#goalForm').dataset.changed};
+    $('#goalForm').oninput=e=>e.currentTarget.dataset.changed='1';
+    form.elements.day.onchange=e=>{if(e.target.value&&e.target.validity.valid)editDay(e.target.value)};
+    all('[data-editday]').forEach(b=>b.onclick=()=>{if(form.hidden||!dirty||confirm('¿Descartar los cambios de jornada?'))editDay(days[b.dataset.editday].day)});
+    function persist(query,feedback){
+      void task(async token=>{await request(query,token);go({},true);message(feedback)});
+    }
+    all('[data-delday]').forEach(b=>b.onclick=()=>{
+      const d=days[b.dataset.delday];
+      if(!dirty&&confirm('¿Eliminar la jornada del '+short(d.day)+' en '+apps[app]+'?'))
+        persist(db().from('divas_days').delete().eq('user_id',uid).eq('app',app).eq('day',d.day).select('day').single(),'Jornada eliminada.');
+      else if(dirty)message('Guarda tus cambios antes de eliminar.',true);
+    });
+    form.onsubmit=e=>{
+      e.preventDefault();const v=values(form),minutes=Number(v.h)*60+Number(v.m),coins=Number(v.coins),pv=Number(v.pv||0);
+      if(minutes>1440||!(minutes+coins+pv))return message('Indica horas o monedas. El máximo diario es de 24 horas.',true);
+      if($('#goalForm').dataset.changed&&!confirm('Se perderán los cambios de metas sin guardar. ¿Continuar?'))return;
+      const row={user_id:uid,app,day:v.day,minutes,coins,pv};
+      const exists=days.some(d=>d.day===row.day);
+      const q=db().from('divas_days');
+      persist((exists?q.update({minutes,coins,pv}).eq('user_id',uid).eq('app',app).eq('day',v.day):q.insert(row)).select('day').single(),'Jornada guardada.');
+    };
+    $('#goalForm').onsubmit=e=>{
+      e.preventDefault();const v=values(e.target);
+      if(!form.hidden&&!confirm('Se cerrará la jornada sin guardar. ¿Continuar?'))return;
+      persist(db().from('divas_goals').upsert({user_id:uid,app,month:month+'-01',coins:+v.coins,hours:+v.hours},{onConflict:'user_id,app,month'}),'Metas guardadas.');
+    };
   }
   function field(name,label,value='',max=60,multi=false,req=false){
     const attrs='name="'+name+'" maxlength="'+max+'" '+(req?'required':'');
@@ -169,18 +313,19 @@ window.createDivasPanel = function(host,bridge){
     const metric=(n,k)=>'<div class="metric"><b>'+Number(n)+'</b><small>'+k+'</small></div>';
     $('#view').innerHTML=`<div class="metrics">${metric(members.length,'Registradas')}${metric(active,'Activas')}${metric(review.approved_by_me,'Aprobadas por mí')}${metric(requests.length,'Pendientes')}</div>
       <div class="row"><p class="muted">${capacity===null?'Sin límite de accesos aprobados':occupied+' de '+capacity+' cupos ocupados'}</p>
-      <button class="line" id="invite">Copiar enlace de registro</button></div><input id="inviteAddress" aria-label="Enlace de registro" hidden readonly>
+      <button class="line" id="invite">Copiar enlace de registro</button></div><small>divas-agency.com/registro · Permanente. Los enlaces enviados por correo son temporales.</small><input id="inviteAddress" aria-label="Enlace de registro" hidden readonly>
       <section class="box"><h2>Solicitudes</h2>${requests.map((r,i)=>`<article class="row item"><div><strong>${esc(r.name)}</strong><small>${esc(r.email)} · ${date(r.created)}</small>
         <small>${r.verified?'Correo confirmado':'Falta confirmar el correo'}</small></div><div class="row">
         <button class="line" data-verdict="reject" data-i="${i}">Rechazar</button>
         <button class="primary" data-verdict="approve" data-i="${i}" ${r.verified?'':'disabled'}>Aprobar</button></div></article>`).join('')||'<p class="muted">No hay solicitudes pendientes.</p>'}</section>
       <section class="box"><h2>Registro de emisoras</h2><input type="search" aria-label="Buscar emisora" placeholder="Buscar por nombre, país o ID">
-      ${members.map(m=>`<details class="item"><summary>${esc(m.name)} <small>${m.active?'Activa':'Suspendida'} · ${date(m.created)}</small></summary>
-      ${m.profile?Object.entries({alias:'Nombre artístico',country:'País',bio:'Sobre mí',schedule:'Horario',...apps}).filter(([k])=>m.profile[k]).map(([k,l])=>'<p><strong>'+l+'</strong> · '+esc(m.profile[k])+'</p>').join('')||'Ficha pendiente':'Ficha pendiente'}</details>`).join('')||'<p>Aún no se han aprobado emisoras.</p>'}</section>`;
+      ${members.map((m,i)=>`<details class="item"><summary>${esc(m.name)} <small>${m.active?'Activa':'Suspendida'} · ${date(m.created)}</small></summary>
+      ${m.profile?Object.entries({alias:'Nombre artístico',country:'País',bio:'Sobre mí',schedule:'Horario',...apps}).filter(([k])=>m.profile[k]).map(([k,l])=>'<p><strong>'+l+'</strong> · '+esc(m.profile[k])+'</p>').join('')||'Ficha pendiente':'Ficha pendiente'}<button class="line" data-performance="${i}">Ver rendimiento</button></details>`).join('')||'<p>Aún no se han aprobado emisoras.</p>'}</section>`;
     $('[type=search]').oninput=e=>all('details').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim()));
+    all('[data-performance]').forEach(b=>b.onclick=()=>show('performance',{id:members[b.dataset.performance].id}));
     $('#invite').onclick=async()=>{
-      const url=new URL('/editor#solicitar',location.origin).href;
-      try{await navigator.clipboard.writeText(url);if(usable(t))message('Enlace de registro copiado.')}
+      const url='https://divas-agency.com/registro';
+      try{await navigator.clipboard.writeText(url);if(usable(t))message('Enlace permanente de registro copiado.')}
       catch{if(usable(t)){const el=$('#inviteAddress');el.value=url;el.hidden=false;el.select()}}
     };
     all('[data-verdict]').forEach(b=>b.onclick=()=>{

@@ -12,7 +12,7 @@ const types = { '.svg':'image/svg+xml', '.woff2':'font/woff2', '.webp':'image/we
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const file = path.resolve(output, '.' + (pathname === '/' ? '/index.html' : pathname));
+    const file = path.resolve(output, '.' + (pathname === '/' ? '/index.html' : pathname==='/registro'?'/registro.html':pathname));
     if (!file.startsWith(output + path.sep)) throw new Error('Outside build');
     const bytes = await fs.readFile(file);
     res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
