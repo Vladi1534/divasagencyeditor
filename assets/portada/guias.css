@@ -1,28 +1,37 @@
 .join-register{display:flex;align-items:center;gap:8px;font-weight:700;color:#b41553;margin-top:16px;width:fit-content}
 .join-register:hover{text-decoration:underline}
 .app-guide{position:relative;display:flex;flex-direction:inherit;align-items:center;justify-content:center;gap:inherit;font:inherit;letter-spacing:inherit;color:inherit;padding:0;border:none;background:none}
-.app-guide::after{content:"";position:absolute;left:1.25em;top:1.12em;width:.85em;height:.85em;background:#c81760 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='white' d='M5 3v10l8-5z'/%3E%3C/svg%3E") center/75% no-repeat;border:2px solid white;border-radius:50%;box-shadow:0 3px 12px #65133344}
+.app-guide .app-icon::after{content:"";position:absolute;right:-.06em;bottom:.02em;width:.86em;height:.86em;background:#c81760 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='white' d='M5 3v10l8-5z'/%3E%3C/svg%3E") center/75% no-repeat;border:2px solid white;border-radius:50%;box-shadow:0 3px 12px #65133344}
 .app-guide:hover{color:var(--berry)}
 #guideDialog{width:min(94vw,710px);background:#fff9fb;color:var(--ink);border:none;border-radius:20px;padding:14px;max-height:96dvh}
 #guideDialog::backdrop{background:#230916bc}
-#guideDialog>div{display:flex;justify-content:space-between;align-items:center;padding:0 4px 10px 10px}
+#guideDialog>div{gap:12px;display:flex;justify-content:space-between;align-items:center;padding:0 4px 10px 10px}
 #guideDialog p:not(:empty){padding:14px}
-#guideDialog button{font-size:28px;border:none;background:#ffe4ef;color:var(--berry);border-radius:50%;height:42px;width:42px}
+#guideDialog button:not(#soundRetry){font-size:28px;border:none;background:#ffe4ef;color:var(--berry);border-radius:50%;height:42px;width:42px}
 #guideDialog video{width:100%;max-height:75dvh;border-radius:13px;background:#161016;vertical-align:top}
-@media(max-width:760px){.join-register{margin-inline:auto}.app-guide::after{left:calc(50% + .4em);width:1.18em;height:1.18em;top:1.54em}}
+@media(max-width:760px){.join-register{margin-inline:auto}.app-guide .app-icon::after{width:1.3em;height:1.3em}}
 
 html body .platforms button.dgTrigger{display:flex;margin:24px auto 0;background:#fff3f7}
 html body .questions button.dgTrigger{margin:0 0 18px}
 #guideDialog video:not([hidden]){display:block}
 @media(max-width:760px){html body .platforms button.dgTrigger{margin-top:18px;font-size:13px}}
 .photo .custom-cover{overflow:hidden}
-#playHint{text-align:center;color:#76425c;font-size:14px;margin:10px auto 0;line-height:1.5}
-#playHint:not([hidden])+.apps{margin-top:18px}
+#playHint{text-align:center;color:#76425c;font-size:14px;margin:12px auto 0;line-height:1.5}
+#playHint:not([hidden]){display:flex;gap:7px;align-items:center;justify-content:center}
+#playHint svg{color:var(--berry);width:18px;height:18px}
+#playHint:not([hidden])+.apps{margin-top:24px}
+.app-guide:hover .app-icon,.app-guide:focus-visible .app-icon{transform:translateY(-4px) rotate(-5deg);box-shadow:0 7px 24px #c8176036}
+.app-guide:active .app-icon{transform:scale(.96)}
+#soundRetry{display:flex;align-items:center;justify-content:center;background:var(--berry);color:white;min-height:42px;gap:8px;padding:8px 20px;margin:10px auto 0;border:0;border-radius:25px;font:700 14px Poppins,sans-serif}
+#guideDialog #soundRetry svg{width:18px;height:18px}
+#guideDialog.vertical:has(#soundRetry:not([hidden])) #tikPlayer{width:min(100%,max(186px,calc((100dvh - 240px)*.5625)))}
+#guideDialog::backdrop{backdrop-filter:blur(7px)}
+@media(max-width:760px){#playHint{font-size:13px}}
 .app-guide{cursor:pointer}
 #guideDialog [hidden]{display:none!important}
 #guideDialog.vertical{width:min(96vw,470px);padding:12px;margin:auto}
 #guideDialog #guideTitle{line-height:1.32;text-wrap:balance;padding-right:8px}
-#guideDialog button{flex:none;cursor:pointer}
+#guideDialog button:not(#soundRetry){flex:none;cursor:pointer}
 #guideDialog p:empty{display:none}
 #guideDialog p:not(:empty){font-size:14px;line-height:1.3;padding:0 8px 8px}
 #tikPlayer{background:#1e121a;border-radius:13px;overflow:hidden;margin:auto;aspect-ratio:9/16;width:min(100%,max(198px,calc((100dvh - 190px)*.5625)))}
