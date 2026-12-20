@@ -114,7 +114,17 @@ async function askBot(page,q,selector,photo,opts={}){
 async function visit(page,base,width) {
   const state = await connect(page,base);
   await page.goto(base);
+  await page.locator('#divasBot #tip').waitFor();
+  assert.match(await page.locator('#divasBot #tip').textContent(),/púlsame y pregúntame/);
   await picture(page,'inicio-'+width);
+  await page.locator('#divasBot #robot').click();
+  await page.locator('#divasBot #pause').click();
+  await page.locator('#divasBot #side').click();
+  await page.reload();
+  await page.locator('#divasBot #robot').click();
+  assert.equal(await page.locator('#divasBot #pause').textContent(),'Activar consejos');
+  await page.locator('#divasBot #pause').click();
+  await page.locator('#divasBot #exit').click();
   assert.equal(await page.locator('#projects').count(),0);
   assert.equal(state.requests.length,0);
   assert.ok(await page.evaluate(async()=>{const img=new Image();img.src=document.querySelector('link[rel=icon][type="image/svg+xml"]').href;await img.decode();return img.src.includes('beso.svg')}));
@@ -209,6 +219,7 @@ async function visit(page,base,width) {
   assert.equal(await page.locator('#giftAdmin').count(),0);
   await page.locator('#giftGrid img').evaluate(i=>i.decode());
   await picture(page,'regalos-'+width);
+  await askBot(page,'Buscar regalo','#giftSearch','bot-regalo-'+width,{next:'#giftSort'});
   await guide(page,'#giftGallery .dgTrigger','Usar regalos');
   const crop=await page.locator('#giftGrid img').evaluate(i=>[i.naturalWidth,i.naturalHeight]);
   console.log('Icono PNG',crop);
@@ -219,6 +230,8 @@ async function visit(page,base,width) {
   await page.locator('.tile[data-page=profile]').click();
   await page.locator('#divasPanel [name=alias]').fill('Estrella');
   await picture(page,'perfil-'+width);
+  await askBot(page,'Registrar jornada',null);
+  assert.equal(await page.locator('#divasPanel [name=alias]').inputValue(),'Estrella');
   await page.getByRole('button',{name:'Guardar perfil'}).click();
   await page.getByText('Tu perfil se guardó.').waitFor();
   assert.equal(state.profile.alias,'Estrella');
@@ -307,7 +320,7 @@ async function owner(page,base,width){
   await picture(page,'duena-'+width);
   await askBot(page,'Invitar a una emisora','#invite','bot-equipo-'+width);
   await page.locator('#main .back').click();
-  await page.locator('.tile[data-page=performance]').click();
+  await askBot(page,'¿Cómo veo el rendimiento de una chica?','#searchStats','bot-report-'+width);
   await page.locator('[data-report]').click();
   await page.locator('#allStats').waitFor();
   assert.equal(await page.locator('#addDay').count(),0);
@@ -353,4 +366,4 @@ async function owner(page,base,width){
   assert.deepEqual(state.errors,[]);
   console.log('PASS owner permissions, team, preview, publication, support '+width);
 }
-module.exports = {guide,visit,picture,adminStats,owner};
+module.exports = {askBot,guide,visit,picture,adminStats,owner};

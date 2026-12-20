@@ -135,15 +135,29 @@
   function schedule(){
     if(!layoutFrame)layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;layout()});
   }
+  // No tapar el acceso al panel, los logos de las apps ni los controles de video.
+  function clearCorner(x,y,size,oy){
+    const scope=inPanel()&&!currentDialog()?panel():document;
+    if(!scope?.elementsFromPoint)return y;
+    const controls='a,button,select,input,label,textarea,summary,.apps li,.dv-transport,.dv-playerbar,[role=button],[role=slider]';
+    for(const top of [y,y-size-6,y-size*2-12]){
+      if(top<oy+20)break;
+      const overlaps=[.22,.73].some(dx=>[.22,.8].some(dy=>
+        scope.elementsFromPoint(x+size*dx,top+size*dy).some(el=>el!==host&&el.closest?.(controls))));
+      if(!overlaps)return top;
+    }
+    return y;
+  }
   function layout(){
     if(host.hidden||!ready)return;
     const vv=window.visualViewport,w=vv?.width||innerWidth,h=vv?.height||innerHeight;
     const ox=vv?.offsetLeft||0,oy=vv?.offsetTop||0;
     const phone=w<650,work=canvas()||video(),small=phone||!!currentDialog()||work;
     const size=small?(work||currentDialog()?52:65):88,pad=phone?9:18;
-    const bottom=phone&&work&&!currentDialog()?78:pad;
+    const bottom=phone&&work&&!currentDialog()?(video()?134:78):pad;
     const place=(node,x,y)=>{node.style.left=Math.round(x+ox)+'px';node.style.top=Math.round(y+oy)+'px'};
     let x=side?pad+drift:w-size-pad-drift,y=h-size-bottom;
+    if(card.hidden&&!drift)y=clearCorner(x+ox,y+oy,size,oy)-oy;
     robot.style.width=size+'px';
     ring.hidden=true;
     if(!card.hidden){
@@ -324,7 +338,9 @@
     if(id&&!can(id)&&!['theme','logout'].includes(id))return result('support',visible('.tile[data-page=support]',panel()),'Tu rango no incluye esa gestión. Puedes abrir Soporte y pedir ayuda al equipo.','Consulta con tu agencia');
     if(video()){
       if(/export|descarg|guardar/.test(q))return result('video',visible('#dvExport,[data-dv=export]'),'Revisa el resultado y pulsa Exportar para crear un archivo que puedas compartir.','Exportar video');
-      if(/audio|musica|volumen|capa|tiempo|recort|dividir/.test(q))return result('videoLayers',visible('#dvVolume,[data-dv=audio]')||visible('.dv-timeline-head'),'Selecciona el clip en la línea de tiempo. En Audio puedes ajustar el volumen y en Tiempo, recortar.');
+      if(/audio|musica|volumen/.test(q))return result('videoLayers',visible('#dvVolume,[data-dv=audio],[data-tool=audio]')||visible('.dv-timeline-head'),'Añade música o selecciona una pista para regular su volumen. Reproduce el resultado antes de exportar.','Música y volumen');
+      if(/capa|tiempo|recort|dividir/.test(q))return result('videoLayers',visible('.dv-timeline-head,[data-tool=layers],[data-tool=clip]')||visible('#dvEmpty [data-dv=media]'),'Selecciona el clip en la línea de tiempo para ajustar su inicio y su duración.');
+      if(/formato|proporci|vertical/.test(q))return result('video',visible('#dvRatio')||visible('[data-tool=project]'),'Elige el formato en los ajustes de tu proyecto. Para historias puedes usar 9:16.','Formato del video');
       return result('video',visible('#dvEmpty [data-dv=media]')||visible('[data-dv=media]')||visible('#dvRatio'),'Añade un clip o una foto, elige la proporción y ajusta la duración en la línea de tiempo.');
     }
     if(currentDialog()&&modal()!=='helpDialog')return modalRoute(id,q);
@@ -351,19 +367,32 @@
         if(/texto|presentacion|titulo/.test(q))return pageResult(id,'#publishForm [name=headline]','Edita la presentación. Revisa la vista previa antes de publicar.');
         return pageResult(id,'.pick:has([data-video='+app+'])','Elige un MP4 o WebM de hasta 50 MB en la app correspondiente. Revisa el video antes de publicar.');
       }
-      if(id==='report')return pageResult(id,'#searchStats,#platform','Elige plataforma y mes. Busca por nombre, alias o ID y pulsa «Ver rendimiento» en la ficha.');
+      if(id==='report')return result(id,visible('#searchStats',panel())||visible('#platform',panel()),'Elige plataforma y mes. Busca por nombre, alias o ID y pulsa «Ver rendimiento» en la ficha.');
       if(id==='performance')return pageResult(id,'#addDay','Aquí registras las horas y monedas del día. Puedes pulsar «Registrar jornada» o seguir el recorrido para revisar los filtros.');
       if(id==='goals')return pageResult(id,'#view details summary','Abre las metas para indicar las horas y monedas que quieres alcanzar en el mes. En BuzzCast cuentan hasta 3 horas al día.');
-      if(id==='profile')return pageResult(id,'#view form input','Completa tu ficha y los ID de tus plataformas. Pulsa «Guardar perfil» cuando termines.');
+      if(id==='profile')return pageResult(id,/buzz/.test(q)?'[name=buzzcast]':/salsa/.test(q)?'[name=salsa]':/cafe/.test(q)?'[name=cafe]':'#view form input','Completa tu ficha y los ID de tus plataformas. Pulsa «Guardar perfil» cuando termines.');
       if(id==='support')return pageResult(id,'#view summary,#view .thread,#view .box h2,#view textarea',can('accounts')?'Abre una consulta en tu bandeja para leerla y responder.':'Abre la opción de contacto y explica en qué paso te quedaste. Vuelve a Soporte para leer la respuesta.');
       if(id==='logout')return pageResult('account','.foot [data-page=logout]','Guarda tu trabajo antes de pulsar «Cerrar sesión».','Cerrar sesión');
       if(['manager','home'].includes(id))return pageResult(id,'#guideButton','Aquí puedes consultar los pasos de cada sección y buscar más guías.');
       return pageResult(id,'#launchEditor','Pulsa «Abrir editor». '+(id==='manuals'?'Elige «De tu manual a un flyer».':id.startsWith('video')?'Elige «Crear video».':id==='templates'?'Elige «Plantillas».':'Crea un diseño o abre uno de tus proyectos.')+' Puedo seguir guiándote allí.');
     }
     if(canvas()){
-      if(id==='gifts')return result(id,visible('#mainMenu summary'),'Abre este menú y elige «Regalos de BuzzCast». Busca el regalo y pulsa «Añadir al flyer».');
+      const menu=(selector)=>{
+        if(modal()==='helpDialog')find('#helpDialog').close();
+        const entry=find(selector,find('#mainMenu'));
+        if(entry)find('#mainMenu').open=true;
+        return shown(entry)?entry:visible('#mainMenu summary');
+      };
+      if(id==='theme')return result('account',menu('fieldset.appearance'),'Elige Claro u Oscuro. Tu preferencia también se aplica al panel.','Apariencia');
+      if(id==='gifts')return result(id,menu('[data-action=gifts]'),'Abre «Regalos de BuzzCast», busca el regalo y pulsa «Añadir al flyer».');
+      if(id==='manuals')return result(id,menu('[data-action=manualsOpen]'),'Busca un documento en la biblioteca y elige una página para tu flyer.');
+      if(id==='account'||id==='logout')return result('account',menu('[data-action=account]'),'Desde Mi cuenta puedes cambiar tu contraseña o cerrar sesión.');
+      if(id==='video'||id==='videoLayers')return result(id,menu('[data-dv-open]'),'Desde Divas Video puedes animar el flyer abierto o añadir un archivo.');
+      if(/editable|respaldo|json/.test(q))return result('export',menu('[data-action=save]'),'Descarga una copia editable. Usa Abrir archivo para retomar el diseño en otro dispositivo.');
+      if(/guardar|avance/.test(q))return result('export',menu('[data-action=saveLocal]'),'Guarda el proyecto y espera la confirmación antes de salir.');
+      if(/formato|horizontal|vertical|tamano del lienzo/.test(q))return result('flyer',menu('[data-action=format]'),'Elige las proporciones, comprueba la vista previa y pulsa Aplicar cuando estés conforme.');
       if(id==='export'&&/descarga|export|png|jpg/.test(q))return result(id,visible('#downloadBtn'),'Elige PNG para conservar transparencias o JPG para una imagen con fondo.');
-      if(id==='shared')return result(id,visible('#teamHomeEntry')||visible('#mainMenu summary'),'Abre «Mi equipo» para pedir ayuda con el diseño.');
+      if(id==='shared')return result(id,visible('#teamHomeEntry')||menu('[data-action=coOpen]'),'Abre «Mi equipo» para pedir ayuda con el diseño.');
       const hint=await bridge().point(q);
       if(hint)return result(['layers','photo','export','templates','manuals'].includes(id)?id:'flyer',shown(hint.target)?hint.target:visible('#mainMenu summary'),hint.text,hint.title);
       if(!id)return;
