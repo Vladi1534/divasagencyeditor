@@ -262,6 +262,11 @@ async function visit(page,base,width) {
   await page.locator('#giftOther').click();
   await giftFormat('price');
   await page.waitForFunction(()=>document.querySelector('#giftGrid img')?.naturalWidth===300);
+  assert.ok(await page.locator('#giftGrid img').evaluate(img=>{
+    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+    const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+    return ctx.getImageData(0,0,1,1).data[3]===0&&ctx.getImageData(0,260,300,85).data.some((v,i)=>i%4===3&&v===255);
+  }));
   await picture(page,'regalo-precio-'+width);
   const giftDownload=page.waitForEvent('download',{timeout:8000});
   await page.locator('#giftGrid a').click();
@@ -316,8 +321,13 @@ async function visit(page,base,width) {
   const sameLayer=await page.locator('#panelBody [data-action=chooseAsset]').first().getAttribute('data-id');
   await chooseFormat('price');
   await picture(page,'regalo-capa-'+width);
+  await page.locator('.buzzName summary').click();
+  await page.locator('#buzzCaption').fill('Rosa de verano');
+  await page.locator('[data-action=buzzCaption]').click();
+  const renamed=page.locator('.buzzLayer strong').filter({hasText:'Rosa de verano'});
+  await renamed.waitFor();
   await chooseFormat('original');
-  await page.locator('#undoBtn').click();await selectedGift('price');
+  await page.locator('#undoBtn').click();await selectedGift('price');await renamed.waitFor();
   await page.locator('#redoBtn').click();await selectedGift('original');
   await chooseFormat('icon');
   const replace=page.locator('#panelBody [data-action=chooseAsset]').first();
@@ -336,7 +346,7 @@ async function visit(page,base,width) {
   await giftFormat('price');
   await page.locator('#assetGiftPane #giftGrid .primary').click();
   await selectedGift('price');assert.equal(await replace.getAttribute('data-id'),sameLayer);
-  assert.equal(await page.locator('#assetGiftPane #giftGrid').count(),0);
+  await page.locator('#assetGiftPane #giftGrid').waitFor({state:'detached'});
   if(width<=760)await page.locator('[data-ux-tab=capas]').click();
   await page.locator(width<=760?'body':'#layerDock').filter({hasText:'Rosa - 12'}).waitFor({state:'attached'});
   console.log('PASS regalos: tres versiones, PNG en alta resolución, categoría, deshacer y reemplazo en la misma capa',width);

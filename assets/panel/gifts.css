@@ -66,3 +66,9 @@
  #giftPager{font-size:11px;gap:5px}
  #giftPager button{font-size:13px;padding:9px}
 }
+
+#panelBody .buzzName{margin:8px 0 0;font-size:13px}
+#panelBody .buzzName summary{color:var(--da-accent);font-weight:700;padding:7px 0;cursor:pointer}
+#panelBody .buzzName div{display:flex;gap:5px;margin:6px 0}
+#panelBody .buzzName button{font-size:12px;flex:auto;min-height:36px;padding:6px}
+#panelBody #buzzCaption{width:100%;min-width:0}

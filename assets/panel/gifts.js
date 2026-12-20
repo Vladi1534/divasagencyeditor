@@ -148,7 +148,8 @@ window.DivasGiftReader=(()=>{
   function metadata(g){
     if(!g||typeof g.code!=='string'||!/^[\w-]{1,70}$/.test(g.code)||typeof g.name!=='string'||!g.name.trim()||g.name.length>150||
       !Number.isSafeInteger(g.diamonds)||g.diamonds<0||!modes.some(([key])=>key===g.mode)||!validPNG(g.card))return null;
-    return {code:g.code,name:g.name,diamonds:g.diamonds,card:g.card,mode:g.mode};
+    const label=typeof g.label==='string'?g.label.trim().slice(0,80):'';
+    return {code:g.code,name:g.name,diamonds:g.diamonds,card:g.card,mode:g.mode,...(label?{label}:{})};
   }
   function fileLabel(g){
     return (g.name.replace(/[^a-zA-Z0-9À-ÿ _-]/g,'').trim()||'Regalo')+' - '+g.diamonds;
@@ -197,7 +198,7 @@ window.DivasGiftReader=(()=>{
     const font=n=>{x.font='700 '+n+'px DM, Arial, sans-serif'};
     let fs=92,lines;
     do{
-      font(fs);lines=nameLines(x,g.name,930);
+      font(fs);lines=nameLines(x,g.label||g.name,930);
       if(lines.length<=2&&lines.length*fs*1.13<=204||fs<=18)break;
       fs-=2;
     }while(fs>0);

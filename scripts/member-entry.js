@@ -54,15 +54,27 @@ function buzzPanel(p){
     return '<button class="wide" data-action="recoverBuzz">Buscar versiones de este regalo</button>';
   }
   return `<section class="buzzLayer" aria-label="Regalo de BuzzCast">
-    <div><strong>${esc(g.name)}</strong><span>💎 ${buzz.fmt(g.diamonds)}</span></div>
+    <div><strong>${esc(g.mode==='price'&&g.label||g.name)}</strong><span>💎 ${buzz.fmt(g.diamonds)}</span></div>
     <div class="giftChoice" role="group" aria-label="Presentación en esta capa">${buzz.modeButtons(g.mode,true)}</div>
     <small>Cambia la presentación sin mover la capa.</small>
+    ${g.mode==='price'?`<details class="buzzName" ${!g.label&&/(?:\.{3,}|…)$/.test(g.name)?'open':''}>
+      <summary>Editar nombre en este flyer</summary>
+      <input type="text" id="buzzCaption" aria-label="Nombre en este flyer" maxlength="80" value="${esc(g.label||g.name)}">
+      <div><button data-action="buzzCaption" type="button">Aplicar nombre</button>${g.label?'<button type="button" data-action="buzzRestore">Restaurar</button>':''}</div>
+      <small>El precio y el catálogo se mantienen.</small>
+    </details>`:''}
   </section>`;
 }
-async function switchBuzz(p,mode){
+async function switchBuzz(p,mode,caption){
   requireMember();
-  if(!p||!p.buzzGift||p.bloqueado||p.buzzGift.mode===mode)return;
+  if(!p||!p.buzzGift||p.bloqueado||p.buzzGift.mode===mode&&caption===undefined)return;
   const intent=assetContext(p.id),g={...p.buzzGift,mode};
+  if(caption!==undefined){
+    const value=caption.trim().replace(/\s+/g,' ').slice(0,80);
+    if(!value)throw Error('Escribe un nombre para el regalo.');
+    if(value===(g.label||g.name))return;
+    if(value===g.name)delete g.label;else g.label=value;
+  }
   assertAssetContext(intent);
   finishBrush();
   if((p.recorte||p.src!==p.original)&&!confirm('La nueva presentación usa el regalo completo y reemplaza el recorte o borrado manual de esta capa. Podrás deshacer el cambio. ¿Continuar?'))return;
@@ -272,15 +284,22 @@ function showSignIn() {
   showDialog('accountDialog');
   if (!A.request) $('loginEmail').focus();
 }
+// El cierre del diálogo también se dispara al terminar de cerrar sesión.
+let goingHome = false;
+function returnToCover() {
+  if (goingHome) return;
+  goingHome = true;
+  location.replace('./');
+}
 for (const dialog of [$('accountDialog'), $('recoveryDialog')]) {
   dialog.addEventListener('close', () => {
     if (A.member?.active || A.switching || A.ownAuth || R.busy ||
         $('recoveryDialog').open || $('accountDialog').open) return;
-    location.replace('./');
+    returnToCover();
   });
 }
 window.addEventListener('pageshow', event => {
-  if (event.persisted) initializeAuth();
+  if (event.persisted) { goingHome = false; initializeAuth() }
 });
 boot().catch(error => {
   if (A.member?.active) return notify(error.message);

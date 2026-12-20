@@ -79,7 +79,7 @@ export function prepareEditor(source, access) {
   insert("K.query=$('assetPickerSearch').value;renderAssetPicker();","K.query=$('assetPickerSearch').value;if(K.category==='regalos')openGifts.search();else renderAssetPicker();");
   insert("K.category=$('assetPickerCategory').value;renderAssetPicker();","K.category=$('assetPickerCategory').value;renderAssetPicker();$('assetDialog').querySelector('.dialog-body').scrollTop=0;");
   insert("$('assetDialog').addEventListener('close',()=>{K.request++;K.intent=null;});", "$('assetDialog').addEventListener('close',()=>{if($('assetDialog').open)return;openGifts.detach();K.request++;K.intent=null;});");
-  insert('case "imageSection":', 'case "giftVariant":await run(()=>switchBuzz(p,v));break;case "recoverBuzz":await run(()=>recoverBuzz(p));break;case "imageSection":');
+  insert('case "imageSection":', 'case "giftVariant":await run(()=>switchBuzz(p,v));break;case "buzzCaption":await run(()=>switchBuzz(p,"price",$("buzzCaption").value));break;case "buzzRestore":await run(()=>switchBuzz(p,"price",p.buzzGift.name));break;case "recoverBuzz":await run(()=>recoverBuzz(p));break;case "imageSection":');
   insert("if(section==='imagen')html=`<div class=\"image-primary-tools\">","if(section==='imagen')html=buzzPanel(p)+`<div class=\"image-primary-tools\">");
   insert('$("panelBody").innerHTML=html[S.tab]();uxPanelState();','$("panelBody").innerHTML=html[S.tab]();uxPanelState();if(p?.buzzGift)buzz.previews($("panelBody").querySelector(".buzzLayer"),p.buzzGift);');
   insert("p.recorte=normalizeCrop(r.recorte);","p.recorte=normalizeCrop(r.recorte);if(r.buzzGift&&p.src){const g=window.DivasGiftReader.metadata(r.buzzGift);if(g)p.buzzGift=g;}");
@@ -118,7 +118,7 @@ export function prepareEditor(source, access) {
   insert('async function initializeProjects(){', `async function initializeProjects(){
   // No leer, migrar ni mostrar los borradores del modo invitada.
   if (!A.member?.active) { P.initialized=true; return; }`);
-  insert("notify('Sesión cerrada.');", "location.replace('./');");
+  insert("notify('Sesión cerrada.');", "returnToCover();");
   insert('if(!document.querySelector("dialog[open]"))await window.DivasVideo?.restoreRoute();',
     `if (!A.member?.active && !$('accountDialog').open && !$('recoveryDialog').open) {
     if (R.token || R.invalid) showRecovery({force:true});
