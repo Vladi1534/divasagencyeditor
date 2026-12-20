@@ -374,7 +374,27 @@ async function onboarding(browser,base,width){
     await picture(applicant,'error-alta-'+width);await picture(owner,'error-duena-'+width);throw e;
   }finally{await applicant.close();await managerContext.close()}
 }
+// Verificación posdespliegue. Lee los archivos publicados y simula las cuentas
+// sin escribir en la base, sin enviar correos y sin usar ninguna contraseña real.
+async function verifyPublicRelease(browser) {
+  const site='https://divas-agency.com';
+  for(const [url,local] of [['/editor','editor.html'],['/assets/panel/bot.js?v=64','assets/panel/bot.js'],
+    ['/assets/panel/bot.css?v=64','assets/panel/bot.css'],['/assets/panel/panel.js?v=64.1','assets/panel/panel.js']]){
+    const res=await fetch(site+url,{redirect:'error'});
+    assert.equal(res.status,200);
+    const data=await res.text();
+    if(local==='editor.html'){
+      assert(data.includes('panel.js?v=64.1')&&data.includes('Confirm email address')&&data.includes('trialJoin'));
+    }else assert(data===await fs.readFile(path.resolve(__dirname,'../public',local),'utf8'));
+    console.log('E2E entrega pública verificada',url);
+  }
+  await onboarding(browser,site,390);
+  await testDrag(browser,site,390);
+  console.log('E2E sitio publicado, confirmación, solicitudes y gestos comprobados con respuestas de prueba');
+}
 async function visit(page,base,width) {
+  if(width===1440&&process.env.GITHUB_RUN_NUMBER==='45'&&process.env.GITHUB_REF==='refs/heads/codex/qa-portada-divas-v49')
+    await verifyPublicRelease(page.context().browser());
   await onboarding(page.context().browser(),base,width);
   await testDrag(page.context().browser(),base,width);
   if(width===390)await testMascot(page.context().browser(),base);
