@@ -1,9 +1,10 @@
 // Extensión opcional de Divas Bot. El permiso se comprueba de nuevo en el servidor.
 window.createDivasAI=({session,notify,panel,canvas,preview,applyImage,photo,applyTool,call})=>{
+  const botName='🤖DivasBot💋';
   const mounts=new Set();
   const $=s=>dialog.querySelector(s), root=()=>document.getElementById('divasPanel').shadowRoot;
   const dialog=document.createElement('dialog');dialog.id='divasAI';dialog.setAttribute('aria-labelledby','iaTitle');
-  dialog.innerHTML=`<header><div><small>DIVAS BOT · IA</small><h2 id="iaTitle">Estudio con IA</h2></div><button type="button" id="iaClose" aria-label="Cerrar estudio IA">×</button></header>
+  dialog.innerHTML=`<header><div><small>${botName}</small><h2 id="iaTitle">Estudio con IA</h2></div><button type="button" id="iaClose" aria-label="Cerrar estudio IA">×</button></header>
   <div class="iaBody">
     <p id="iaStatus" role="status"></p>
     <details id="iaSetup" hidden>
@@ -196,7 +197,7 @@ window.createDivasAI=({session,notify,panel,canvas,preview,applyImage,photo,appl
   function showResult(data,source){
     const output=$('#iaResult');output.hidden=false;output.replaceChildren();
     if(data.answer){
-      speech('Divas Bot',data.answer);
+      speech(botName,data.answer);
       history.push('Respuesta: '+data.answer.slice(0,800));
     }
     if(data.value&&mode==='site'){

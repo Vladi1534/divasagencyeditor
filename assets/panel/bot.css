@@ -25,8 +25,8 @@ button:hover{filter:brightness(.95)}
 #card{z-index:3;overflow:auto;overscroll-behavior:contain;padding:12px 17px 16px;animation:appear .24s ease-out}
 header,#question,#suggest,#follow,.foot{display:flex;align-items:center;gap:7px}
 header,.foot{justify-content:space-between}
-header strong{font-weight:700;color:var(--da-accent);font-size:12px;letter-spacing:1.3px;text-transform:uppercase}
-header strong:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--da-accent);margin:0 8px 1px 0;box-shadow:0 0 0 4px var(--da-soft)}
+header strong{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--da-accent);font-size:16px;letter-spacing:normal;text-transform:none}
+header strong span{font-size:1.12em;line-height:1}
 #exit{margin:-4px -5px 0 0;border-radius:50%;width:36px;min-height:36px;padding:0;font-size:22px}
 h2{font:400 22px/1.18 DivasTitle,Georgia,serif;margin:4px 0 8px;text-wrap:balance;overflow-wrap:anywhere}
 p{margin:0 0 14px;color:var(--da-muted);font-size:14px}
