@@ -149,6 +149,7 @@
     }
     return y;
   }
+  const platforms=find('#plataformas');
   function layout(){
     if(host.hidden||!ready)return;
     const vv=window.visualViewport,w=vv?.width||innerWidth,h=vv?.height||innerHeight;
@@ -204,10 +205,19 @@
       place(card,clamp(cx,pad,w-cw-pad),clamp(cy,pad,h-card.offsetHeight-pad));
     }
     x=clamp(x,0,w-size);y=clamp(y,0,h-size);
-    if(!tip.hidden){
-      tip.style.maxWidth=Math.min(244,w-size-3*pad)+'px';
-      place(tip,side?x+size+4:x-tip.offsetWidth-4,y+(size-tip.offsetHeight)/2);
+    if(!tip.hidden)tip.style.maxWidth=Math.min(244,w-size-3*pad)+'px';
+    // En la portada, dejar libres la invitación a escuchar y los tres logos.
+    if(platforms&&card.hidden&&!currentDialog()){
+      const apps=find('.apps',platforms).getBoundingClientRect();
+      const end=find('.dgTrigger',platforms)?.getBoundingClientRect();
+      const top=platforms.getBoundingClientRect().top-oy;
+      const extra=tip.hidden?0:tip.offsetWidth+4;
+      const margin=Math.max(0,(tip.offsetHeight-size)/2)+7;
+      if(x+ox+size+(side?extra:0)>apps.left && x+ox-(side?0:extra)<apps.right &&
+        y+size+margin>top && y-margin<Math.max(apps.bottom,end?.bottom||0)-oy &&
+        top>=size+margin+pad)y=top-size-margin;
     }
+    if(!tip.hidden)place(tip,side?x+size+4:x-tip.offsetWidth-4,y+(size-tip.offsetHeight)/2);
     robot.style.transform=`translate3d(${Math.round(x+ox)}px,${Math.round(y+oy)}px,0)`;
     robot.classList.toggle('quiet',quiet);
   }
@@ -550,6 +560,7 @@
   document.addEventListener('divas-theme',schedule);
   window.addEventListener('pageshow',sync);
   new ResizeObserver(schedule).observe(card);
+  if(platforms)new ResizeObserver(schedule).observe(platforms);
   function init(){
     if(ready)return;
     ready=true;sync();
