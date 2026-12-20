@@ -10,7 +10,7 @@
 #divasVideoDialog #vxRail svg{width:20px;height:20px}
 #divasVideoDialog :is(#vxRail,#vxShelf,.vx-adjust) [aria-pressed=true]{color:var(--dv-accent);background:var(--dv-soft);font-weight:700}
 #divasVideoDialog .vx-head{padding:10px 12px 9px 15px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--dv-line)}
-#vxShelf .vx-head h2{font:700 16px/1.3 inherit;font-size:16px}
+#vxShelf .vx-head h2{font-family:inherit;font-size:16px}
 #vxShelf .vx-head button{border:0;padding:5px;min-height:30px}
 #vxShelf button,.vx-timeline-tools button,#dvExplore{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px;font-size:12px;font-weight:550;line-height:1.3;min-width:0}
 .vx-content{overflow:auto;min-height:0;padding:13px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--dv-line) transparent}
@@ -95,7 +95,7 @@
  #divasVideoDialog[data-shelf] .dv-topbar{border-bottom:1px solid var(--dv-line)}
  #divasVideoDialog[data-shelf] .dv-timeline-head h2{font-size:13px}
  #divasVideoDialog[data-shelf] .dv-timeline{padding-block:6px}
- #divasVideoDialog[data-shelf] .dv-drop-slot:not(:hover){min-height:12px;padding-block:0;height:13px;font-size:9px;border:0}
+ #divasVideoDialog[data-shelf] .dv-drop-slot{min-height:12px;padding-block:0;height:13px;font-size:9px;border:0}
  #divasVideoDialog[data-shelf][data-compact=false] .dv-timeline-scroll{max-height:clamp(145px,23vh,280px)}
  #divasVideoDialog[data-shelf] .dv-stage-head{flex-wrap:wrap}
 }
@@ -122,4 +122,32 @@
  #vxShelf .vx-head button{min-width:40px;min-height:38px}
  #vxShelf .vx-cue textarea,#vxShelf input[type=search]{font-size:16px}
  #vxRail button{min-height:50px}
+}
+
+#divasVideoDialog .dv-layer-bar canvas{position:absolute;pointer-events:none;inset:auto 0 0;height:75%;width:100%;opacity:.58}
+#divasVideoDialog .dv-layer-bar:has(canvas){background:color-mix(in srgb,#36b7a6 14%,var(--dv-surface));border-color:#3ca499}
+#divasVideoDialog .dv-layer-bar:has(canvas)[aria-pressed=true]{outline:2px solid var(--dv-accent);outline-offset:-2px}
+#divasVideoDialog .dv-layer-bar:has(canvas)>span:not(.dv-trim-handle){position:relative;font-weight:650;align-self:flex-start;font-size:10px;text-shadow:0 0 4px var(--dv-surface)}
+@media(min-width:761px) and (min-height:700px){
+ #divasVideoDialog[data-shelf] .dv-timeline-scroll{max-height:clamp(152px,24vh,266px)}
+ #divasVideoDialog[data-shelf] #dvTimeline{padding-bottom:12px}
+}
+@media(max-width:760px),(max-width:1000px) and (max-height:520px) and (pointer:coarse){
+ #divasVideoDialog[data-shelf=open] .dv-mobile-dock,#divasVideoDialog[data-shelf=open] .dv-timeline{display:none!important}
+ #divasVideoDialog[data-shelf=open] .dv-footer [data-dv=dismissMessage]{pointer-events:auto}
+ #divasVideoDialog[data-shelf=open] .dv-footer{bottom:auto;top:calc(110px + env(safe-area-inset-top))}
+ #divasVideoDialog[data-shelf=open][data-toast-error=false] .dv-footer{display:none}
+ body:has(#divasVideoDialog:not([hidden])[data-shelf=open][data-mobile-empty=true]) #divasBot{visibility:hidden}
+}
+@media(max-width:760px) and (min-height:601px){
+ #divasVideoDialog[data-shelf=open][data-mobile-empty=false]{--vx-sheet:clamp(290px,48dvh,520px)}
+ #divasVideoDialog[data-shelf=open][data-mobile-empty=false] #dvBody{padding-bottom:var(--vx-sheet)}
+ #divasVideoDialog[data-shelf=open][data-mobile-empty=false] :is(#vxRail,#vxShelf){top:auto;height:var(--vx-sheet);border-top:1px solid var(--dv-line)}
+ #divasVideoDialog[data-shelf=open][data-mobile-empty=false] .dv-mobile-previewbar{height:38px}
+ #divasVideoDialog[data-shelf=open][data-mobile-empty=false] #vxRail button{min-height:48px}
+ #divasVideoDialog[data-shelf=open][data-mobile-empty=false] .vx-head{padding:3px 9px 3px 14px}
+ #divasVideoDialog[data-shelf=open][data-mobile-empty=false] .vx-content{gap:8px}
+}
+@media(max-height:600px) and (max-width:1000px){
+ body:has(#divasVideoDialog:not([hidden])[data-shelf=open]) #divasBot{visibility:hidden}
 }

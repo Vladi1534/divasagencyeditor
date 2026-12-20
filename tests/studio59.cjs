@@ -44,6 +44,17 @@ module.exports=async function testStudio(page,width,picture){
   const bytes=(await fs.stat(await result.path())).size;
   assert.ok(bytes>12000);
   console.log('PASS archivo de video descargado',bytes);
+  await tab('media');await click('#vxShelf [data-dv=new]');await ready();
+  await el('#dvFiles').setInputFiles({name:result.suggestedFilename(),mimeType:result.suggestedFilename().endsWith('.mp4')?'video/mp4':'video/webm',buffer:await fs.readFile(await result.path())});
+  await ready();await el('.dv-scene').first().waitFor({timeout:8000});
+  await tab('audio');
+  await click('#vxShelf [data-vx=detach]');await ready();
+  await el('.dv-layer-bar').first().waitFor({timeout:7000});
+  assert.equal(await el('#dvTrackStart').inputValue(),'0');
+  await tab('brand');await click('[data-vx=logo]');await ready();
+  assert.equal(await el('.dv-layer-bar').count(),2);
+  await tab('media');await picture(page,'multipista-'+width);
+  console.log('PASS reimportación del video, separación de audio y marca sobrepuesta');
  }
  console.log('PASS dos editores, once secciones, plantilla, filtros, subtítulos y audio',width);
 };

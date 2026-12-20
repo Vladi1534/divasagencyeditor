@@ -158,6 +158,10 @@
     const bottom=phone&&work&&!currentDialog()?(video()?134:78):pad;
     const place=(node,x,y)=>{node.style.left=Math.round(x+ox)+'px';node.style.top=Math.round(y+oy)+'px'};
     let x=side?pad+drift:w-size-pad-drift,y=h-size-bottom;
+    if(phone&&video()&&card.hidden&&!currentDialog()){
+      const viewer=document.querySelector('#divasVideoDialog .dv-preview-wrap')?.getBoundingClientRect();
+      if(viewer?.height>100)y=Math.min(y,viewer.bottom-oy-size-5);
+    }
     if(card.hidden&&!drift)y=clearCorner(x+ox,y+oy,size,oy)-oy;
     robot.style.width=size+'px';
     ring.hidden=true;
@@ -534,7 +538,7 @@
     if(records.some(r=>r.attributeName==='data-locked')&&!card.hidden)close(false);
     sync();
   });
-  observer.observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['open','data-panel','data-locked','data-studio']});
+  observer.observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['open','data-panel','data-locked','data-studio','data-inspector','data-shelf','data-mobile-empty','data-timeline-expanded']});
   for(const el of [window,window.visualViewport,panel()].filter(Boolean)){
     el.addEventListener('scroll',schedule,{capture:true,passive:true});
     el.addEventListener('resize',schedule);
