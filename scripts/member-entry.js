@@ -20,7 +20,7 @@ function giftPicker(){
 }
 function displayAccount(m){
   const label=esc(m.display_name), id=esc(m.user_id);
-  if(m.role!=='editor')return `<article class="account-card"><strong>${label}</strong><p>Administrador · permisos protegidos</p></article>`;
+  if(m.role!=='editor')return `<article class="account-card"><strong>${label}</strong><p>Administrador · permisos protegidos</p><divas-permission member="${id}"></divas-permission></article>`;
   const owner=m.account_title==='Dueña', role=owner?'Dueña':'Emisora';
   const last=m.last_sign_in_at?'Último acceso · '+new Date(m.last_sign_in_at).toLocaleDateString('es-CL'):'Aún no ha iniciado sesión';
   const roleOption=name=>name===role?`<span aria-current="true">✓ ${name}</span>`:`<button data-action="memberTitle" data-id="${id}" data-value="${name}" aria-label="Cambiar a ${label} a ${name}">${name}</button>`;
@@ -29,6 +29,7 @@ function displayAccount(m){
     <p class="account-card-email">${esc(m.email||'')}</p><p class="help">${last}</p>
     <div class="roleSwitch" role="group" aria-label="Rango de ${label}">${roleOption('Emisora')}${roleOption('Dueña')}</div>
     <p class="help">${owner?'Gestiona solicitudes, rendimiento del equipo, portada y soporte.':'Usa el editor, registra su actividad y consulta sus metas.'}</p>
+    <divas-permission member="${id}"></divas-permission>
     <div class="account-card-actions"><button data-action="memberEdit" data-id="${id}">Editar datos</button>
     ${m.active?`<button data-action="memberRecovery" data-id="${id}">Restablecer contraseña</button>`:''}
     <button data-action="memberActive" data-id="${id}" data-value="${!m.active}" class="${m.active?'quiet':'primary'}">${m.active?'Suspender':'Reactivar'}</button>
@@ -97,6 +98,50 @@ window.DivasBotBridge = {
     return {target,title:item.label,text:helpTopicText(key),key};
   }
 };
+function aiCanvasReady(){
+  return window.DivasBotBridge.canvas&&A.member?.active&&!S.busy&&!CO.room&&!CR.session&&!$('workspace').hidden&&document.body.dataset.studio!=='video';
+}
+function aiSelectedPhoto(){
+  const p=selectedLayer();
+  return aiCanvasReady()&&p?.tipo==='imagen'&&!p.bloqueado&&selectedLayers().length===1;
+}
+window.DivasAI=window.createDivasAI({
+  session:()=>A,notify,panel:divasPanel,canvas:aiCanvasReady,photo:aiSelectedPhoto,
+  preview(include){
+    requireMember();
+    if(!aiCanvasReady())throw Error();
+    const s=sizeOf();
+    return {doc:S.doc,epoch:A.epoch,image:include?outputCanvas('jpg',Math.min(1,1410/s.ancho,1410/s.alto)).toDataURL('image/jpeg',.89):undefined};
+  },
+  async applyImage(base64,source){
+    requireMember();
+    if(!aiCanvasReady()||source.epoch!==A.epoch||source.doc!==S.doc)throw Error();
+    const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+    S.imageIntent={kind:'add',doc:S.doc,epoch:A.epoch};
+    await importImages([new File([bytes],'Propuesta de Divas Bot.png',{type:'image/png'})]);
+  },
+  applyTool(changes){
+    requireMember();if(!aiSelectedPhoto())throw Error();
+    const p=selectedLayer(),values={};
+    for(const [key,v] of Object.entries(changes)){
+      if(Object.hasOwn(PHOTO_LIMITS,key)&&Number.isFinite(v)){
+        const [lo,hi]=PHOTO_LIMITS[key];values[key]=Math.max(lo,Math.min(hi,v));
+      }
+    }
+    if(!Object.keys(values).length)throw Error();
+    photoStopCompare();commit(()=>Object.assign(p,values));photoStatus();
+  },
+  async call(body){
+    requireMember();const epoch=A.epoch;
+    const {data,error}=await A.client.auth.getSession();
+    if(error||!data.session?.access_token||epoch!==A.epoch||data.session.user?.id!==A.user?.id)throw Error('session');
+    const response=await fetch(CLOUD.url+'/functions/v1/divas-ai',{method:'POST',headers:{apikey:CLOUD.key,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer'});
+    const json=await response.json();
+    if(epoch!==A.epoch)throw Error('session');
+    if(!response.ok)throw Error(json?.error||'provider');
+    return json;
+  }
+});
 function syncAccess() {
   const locked = !(A.user && A.member?.active);
   if (locked) document.getElementById('giftGallery')?.close();
@@ -107,6 +152,7 @@ function syncAccess() {
   }
   document.documentElement.toggleAttribute('data-locked', locked);
   window.DivasTheme.bind(locked?null:A.user.id,A.client);
+  window.DivasAI.bind(locked?null:A.user.id);
   divasPanel.bind(locked?null:A.user.id,A.member);
   $('acceso').hidden = !locked;
   $('estadoAcceso').textContent = A.switching ? 'Preparando tu cuenta…' : 'Acceso al editor';

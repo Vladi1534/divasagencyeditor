@@ -35,6 +35,7 @@ const server = http.createServer(async (req, res) => {
       assert.equal((await fetch(base + '/' + name)).status, 404, name);
     }
     browser = await chromium.launch({ ...(process.env.DIVAS_TEST_BROWSER ? {executablePath:process.env.DIVAS_TEST_BROWSER} : {}), args:['--no-sandbox','--disable-dev-shm-usage'] });
+    await import('./ia.mjs');
     await testVisits(browser);
     for (const width of [390,1440]) {
       for(const check of [adminStats,owner]){

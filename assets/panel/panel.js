@@ -2,7 +2,7 @@
 window.createDivasPanel = function(host,bridge){
   const {esc,session,notify}=bridge;
   const root=host.attachShadow({mode:'open'});
-  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=55"><div id="panel"></div>';
+  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=57"><link rel="stylesheet" href="assets/panel/ia.css?v=57"><div id="panel"></div>';
   const $=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
   const icons={
     guide:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9h2m8 0h2M6 13h2m8 0h2',
@@ -300,7 +300,7 @@ window.createDivasPanel = function(host,bridge){
   const save=(label)=>'<button class="primary" type="submit">'+icon('check')+label+'</button>';
   async function profile(t){
     const p=await request(db().from('divas_profiles').select('*').eq('user_id',uid).maybeSingle(),t)||{};
-    $('#view').innerHTML=`<form class="box"><h2>${esc(session().member.display_name)}</h2><p class="muted">${role} · ${esc(session().user.email)}</p>
+    $('#view').innerHTML=`<divas-permission member="${esc(uid)}"></divas-permission><form class="box"><h2>${esc(session().member.display_name)}</h2><p class="muted">${role} · ${esc(session().user.email)}</p>
       <div class="fields">${field('alias','Nombre artístico',p.alias)}${field('country','País',p.country)}</div>
       ${field('bio','Sobre mí',p.bio,350,true)}${field('schedule','Horario habitual de transmisión',p.schedule,90)}
       <h3>Mis plataformas</h3><div class="fields">${Object.entries(apps).map(([key,name])=>field(key,'ID en '+name,p[key])).join('')}</div>
@@ -328,6 +328,7 @@ window.createDivasPanel = function(host,bridge){
         <button class="primary" data-verdict="approve" data-i="${i}" ${r.verified?'':'disabled'}>Aprobar</button></div></article>`).join('')||'<p class="muted">No hay solicitudes pendientes.</p>'}</section>
       <section class="box"><h2>Registro de emisoras</h2><input type="search" aria-label="Buscar emisora" placeholder="Buscar por nombre, país o ID">
       ${members.map((m,i)=>`<details class="item"><summary>${esc(m.name)} <small>${m.active?'Activa':'Suspendida'} · ${date(m.created)}</small></summary>
+      <divas-permission member="${esc(m.id)}"></divas-permission>
       ${m.profile?Object.entries({alias:'Nombre artístico',country:'País',bio:'Sobre mí',schedule:'Horario',...apps}).filter(([k])=>m.profile[k]).map(([k,l])=>'<p><strong>'+l+'</strong> · '+esc(m.profile[k])+'</p>').join('')||'Ficha pendiente':'Ficha pendiente'}<button class="line" data-performance="${i}">Ver rendimiento</button></details>`).join('')||'<p>Aún no se han aprobado emisoras.</p>'}</section>`;
     $('[type=search]').oninput=e=>all('details').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim()));
     all('[data-performance]').forEach(b=>b.onclick=()=>show('performance',{id:members[b.dataset.performance].id}));
@@ -354,6 +355,7 @@ window.createDivasPanel = function(host,bridge){
       const post=(author,sender,body,when)=>`<div class="post ${author===uid?'mine':''}"><small>${author===uid?'Tú':esc(sender)} · ${date(when)}</small><p>${esc(body)}</p></div>`;
       $('#view').innerHTML=`<section class="box"><button class="back" data-page="support">‹ Consultas</button><h2>${esc(c.subject)}</h2>
         <p class="muted">${c.team==='admin'?'Soporte técnico':'Atención de la agencia'} · ${c.closed?'Resuelta':'Abierta'}</p>
+        <divas-permission member="${esc(c.creator)}"></divas-permission>
         ${post(c.creator,c.sender,c.detail,c.created_at)}${replies.map(r=>post(r.author,r.sender,r.body,r.created_at)).join('')}
         ${c.closed?'':`<form>${field('body','Tu respuesta','',1500,true,true)}${save('Responder')}</form>`}
         <button id="closeCase" class="line">${c.closed?'Reabrir consulta':'Marcar como resuelta'}</button></section>`;
@@ -373,7 +375,7 @@ window.createDivasPanel = function(host,bridge){
     }
     const cases=await request(db().from('divas_cases').select('id,creator,sender,team,subject,closed,created_at').order('closed').order('created_at',{ascending:false}),t);
     const title=manager?'Contactar al administrador':'Escribir a la dueña';
-    $('#view').innerHTML=`${admin?'':`<details class="box" ${cases.length?'':'open'}><summary>${title}</summary>
+    $('#view').innerHTML=`${admin?'<divas-permission></divas-permission>':`<details class="box" ${cases.length?'':'open'}><summary>${title}</summary>
       <form>${field('subject','Asunto','',100,false,true)}${field('detail','¿Qué necesitas resolver?','',1500,true,true)}
       <p class="muted">${manager?'Tu consulta va a soporte técnico.':'La dueña y el administrador pueden responder.'} No compartas contraseñas ni códigos.</p>${save('Enviar consulta')}</form></details>`}
       <section class="box"><h2>${manager?'Bandeja de soporte':'Mis consultas'}</h2>

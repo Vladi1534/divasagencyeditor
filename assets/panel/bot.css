@@ -51,3 +51,4 @@ p{margin:0 0 14px;color:var(--da-muted);font-size:14px}
 #steps{display:flex;align-items:center;justify-content:space-between;color:var(--da-muted);margin:-4px 0 10px;border-block:1px solid var(--da-border);font-size:12px}
 #steps button{padding:0 4px;background:transparent;font-size:13px}
 #steps button:disabled{cursor:default;color:var(--da-muted);opacity:.56}
+#iaOpen{width:100%;margin-top:10px;font-size:14px;min-height:42px}
