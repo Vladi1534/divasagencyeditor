@@ -141,42 +141,176 @@ window.DivasGiftReader=(()=>{
     out.getContext('2d').drawImage(c,minX,minY,out.width-4,out.height-4,2,2,out.width-4,out.height-4);
     return out.toDataURL('image/png');
   }
-  return {pictures,catalog,png,icon};
+
+  const modes=[['icon','Solo regalo'],['price','Regalo y precio'],['original','Tarjeta original']];
+  const fmt=n=>n.toLocaleString('es-CL');
+  const validPNG=s=>typeof s==='string'&&s.length<=2000000&&/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(s);
+  function metadata(g){
+    if(!g||typeof g.code!=='string'||!/^[\w-]{1,70}$/.test(g.code)||typeof g.name!=='string'||!g.name.trim()||g.name.length>150||
+      !Number.isSafeInteger(g.diamonds)||g.diamonds<0||!modes.some(([key])=>key===g.mode)||!validPNG(g.card))return null;
+    const label=typeof g.label==='string'?g.label.trim().slice(0,80):'';
+    return {code:g.code,name:g.name,diamonds:g.diamonds,card:g.card,mode:g.mode,...(label?{label}:{})};
+  }
+  function fileLabel(g){
+    return (g.name.replace(/[^a-zA-Z0-9À-ÿ _-]/g,'').trim()||'Regalo')+' - '+g.diamonds;
+  }
+  // Facetas vectoriales del símbolo 💎. También se dibuja en navegadores sin fuente de emojis.
+  function gem(x,cx,cy,size){
+    x.save();x.translate(cx-size/2,cy-size*.42);x.scale(size/100,size/100);
+    const polygon=(color,points,outline=false)=>{
+      x.beginPath();points.forEach(([a,b])=>x.lineTo(a,b));x.closePath();
+      if(outline){x.lineWidth=6;x.lineJoin='round';x.strokeStyle='#32182e';x.stroke()}
+      x.fillStyle=color;x.fill();
+    };
+    polygon('#8fefff',[[19,1],[81,1],[99,30],[50,85],[1,30]],true);
+    polygon('#39bdee',[[1,30],[99,30],[50,85]]);
+    polygon('#0089cd',[[99,30],[72,30],[50,85]]);
+    polygon('#149ed9',[[1,30],[30,30],[50,85]]);
+    polygon('#d1f9ff',[[30,30],[50,1],[72,30]]);
+    polygon('#fff',[[1,30],[19,1],[30,30]]);
+    polygon('#4ccaf3',[[72,30],[81,1],[99,30]]);
+    x.restore();
+  }
+  function nameLines(ctx,text,limit){
+    const tokens=text.trim().split(/\s+/),parts=[];
+    let line='';
+    for(const word of tokens){
+      if(line&&ctx.measureText(line+' '+word).width>limit){parts.push(line);line=''}
+      if(ctx.measureText(word).width>limit){
+        for(const letter of word){
+          if(line&&ctx.measureText(line+letter).width>limit){parts.push(line);line=''}
+          line+=letter;
+        }
+      }else line+=(line?' ':'')+word;
+    }
+    if(line)parts.push(line);
+    return parts;
+  }
+  async function priced(g,cut,side){
+    const image=new Image();image.src=cut;
+    await Promise.all([image.decode(),document.fonts?.load('700 80px DM').catch(()=>{})]);
+    const out=document.createElement('canvas');out.width=side;out.height=Math.round(side*1.15);
+    const x=out.getContext('2d');x.scale(side/1000,side/1000);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    const f=Math.min(888/image.width,716/image.height),w=image.width*f,h=image.height*f;
+    x.drawImage(image,500-w/2,370-h/2,w,h);
+    x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+    const font=n=>{x.font='700 '+n+'px DM, Arial, sans-serif'};
+    let fs=92,lines;
+    do{
+      font(fs);lines=nameLines(x,g.label||g.name,930);
+      if(lines.length<=2&&lines.length*fs*1.13<=204||fs<=18)break;
+      fs-=2;
+    }while(fs>0);
+    const lineHeight=Math.min(fs*1.13,206/lines.length);
+    function label(text,cx,cy,size,fill){
+      font(size);x.strokeStyle='#291629';x.lineWidth=Math.max(3,size*.145);
+      x.strokeText(text,cx,cy,938);x.fillStyle=fill;x.fillText(text,cx,cy,938);
+    }
+    lines.forEach((v,i)=>label(v,500,853+(i-(lines.length-1)/2)*lineHeight,Math.min(fs,lineHeight*.92),'#fff'));
+    const price=fmt(g.diamonds);
+    let n=140;font(n);while(x.measureText(price).width>758&&n>36)font(n-=3);
+    const cw=x.measureText(price).width,diamond=136,gap=24,start=(1000-cw-diamond-gap)/2;
+    gem(x,start+diamond/2,1040,diamond);
+    label(price,start+diamond+gap+cw/2,1042,n,'#ffe38c');
+    const png=out.toDataURL('image/png');out.width=out.height=1;
+    return png;
+  }
+  const last=new Map();
+  function cutout(card){
+    if(!last.has(card)){
+      if(last.size>=48)last.delete(last.keys().next().value);
+      last.set(card,icon(card).catch(e=>{last.delete(card);throw e}));
+    }
+    return last.get(card);
+  }
+  async function variant(g,mode=g.mode,preview=false){
+    if(mode==='original')return g.card;
+    const cut=await cutout(g.card);
+    if(mode==='icon')return cut;
+    if(mode==='price')return priced(g,cut,preview?300:1200);
+    throw Error('Elige otra presentación.');
+  }
+  function modeButtons(current,layer=false){
+    const shapes=[
+      'M4 10h16v11H4z M3 6h18v4H3z M12 6v15 M12 6Q5 6 6 3Q8 0 12 6Q16 0 18 3Q19 6 12 6',
+      'M6 5h12l4 5-10 11L2 10Z M2 10h20 M9 10l3-5 3 5-3 11Z',
+      'M4 2h16v20H4z M7 14h10 M9 18h6 M8 10l3-4 2 3 2-2 2 3'
+    ];
+    return modes.map(([id,label],i)=>`<button type="button" data-value="${id}" ${layer?'data-action="giftVariant"':''} aria-pressed="${current===id}">${layer?'<img alt="" hidden>':''}<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[i]}"/></svg><span>${label}</span></button>`).join('');
+  }
+  const miniCache=new WeakMap();
+  async function previews(box,g){
+    if(!box||!g)return;
+    let arr=miniCache.get(g);
+    if(!arr){
+      arr=modes.map(([m])=>variant(g,m,true).catch(()=>null));
+      miniCache.set(g,arr);
+    }
+    for(const [i,img] of [...box.querySelectorAll('img')].entries()){
+      const src=await arr[i];if(!box.isConnected)return;
+      if(src){img.src=src;img.hidden=false;img.nextElementSibling.style.display='none'}
+    }
+  }
+  return {pictures,catalog,png,icon,metadata,variant,fileLabel,modeButtons,previews,fmt,clear:()=>last.clear()};
 })();
 
+
 window.createDivasGifts=function({session,admin,esc,insert}){
+  const reader=window.DivasGiftReader,fmt=reader.fmt;
   const dialog=document.createElement('dialog');dialog.id='giftGallery';dialog.setAttribute('aria-labelledby','giftTitle');
   document.body.append(dialog);
-  const $=s=>dialog.querySelector(s),fmt=n=>n.toLocaleString('es-CL');
-  let generation=0,working=false;
+  let generation=0,working=false,embedded=null;
   dialog.addEventListener('cancel',e=>{if(working)e.preventDefault()});
-  dialog.onclose=()=>{generation++;dialog.replaceChildren();working=false};
-  return async function open(canAdd=false){
+  dialog.onclose=()=>{if(!dialog.open){dialog.replaceChildren();working=false}};
+  function detach(){
+    if(!embedded)return;
+    embedded.root.replaceChildren();embedded=null;generation++;
+  }
+  async function open(canAdd=false,options={}){
+    detach();
+    const inline=!!options.host,root=options.host||dialog,$=s=>root.querySelector(s);
     const a=session(),uid=a.user?.id,client=a.client,epoch=a.epoch,gen=++generation;
-    const ok=()=>gen===generation&&dialog.open&&session().user?.id===uid&&session().member?.active&&session().epoch===epoch;
-    let catalog=[],shown=[],start=0,query=0,queue=[],missing=[],cache=new Map();
+    const active=()=>gen===generation&&session().user?.id===uid&&session().member?.active&&session().epoch===epoch;
+    const ok=()=>active()&&(inline?root.isConnected&&!root.hidden&&root.closest('dialog')?.open:dialog.open);
+    const adding=options.intent?.kind!=='replace',showImport=!inline&&admin();
+    let catalog=[],shown=[],start=0,query=0,queue=[],missing=[],cache=new Map(),mode='icon',absent=false,busy=false,timer;
     const note=s=>{if(ok())$('#giftStatus').textContent=s};
-    dialog.innerHTML=`<div class="dialog-head"><div><h2 id="giftTitle">Regalos de BuzzCast</h2><small>${canAdd?'Añade una capa a tu diseño o descarga el PNG.':'Descarga un PNG o abre Regalos desde tu diseño.'}</small></div><button class="dgTrigger" type="button" data-guide="gifts" aria-label="Guía de regalos" title="Guía de regalos"></button><button id="giftClose">Cerrar</button></div>
-    <div class="dialog-body">${admin()?`<details id="giftAdmin"><summary>Importar catálogo de Tropical</summary>
+    const intro=inline?'':`<div class="dialog-head"><div><h2 id="giftTitle">Regalos de BuzzCast</h2><small>${canAdd?'Elige el formato. Podrás cambiarlo después en la misma capa.':'Descarga un PNG o abre Regalos desde tu diseño.'}</small></div><button class="dgTrigger" type="button" data-guide="gifts" aria-label="Guía de regalos" title="Guía de regalos"></button><button id="giftClose">Cerrar</button></div>`;
+    const importForm=showImport?`<details id="giftAdmin"><summary>Importar catálogo de Tropical</summary>
       <p>El navegador lee los archivos en este equipo. Se guardan solo código, nombre, valor y PNG de los regalos de BuzzCast. Puedes añadir las fichas sin imagen por separado.</p>
       <label>Imágenes de Storage (.zip)<input id="giftStorage" type="file" accept=".zip"></label>
       <label>Base de Tropical (.backup.gz o .sql)<input id="giftSql" type="file" accept=".gz,.sql,.backup"></label>
       <button id="giftAnalyze">Revisar archivos</button> <button class="primary" id="giftPublish" hidden>Guardar en Divas</button>
-      <button id="giftMissing" hidden>Añadir fichas sin imagen</button><p role="status" id="giftProgress"></p></details>`:''}
-      <div class="giftTools"><input type="search" id="giftSearch" placeholder="Buscar nombre o valor en diamantes" aria-label="Buscar regalo"><select aria-label="Ordenar regalos" id="giftSort"><option value="up">Menor valor</option><option value="down">Mayor valor</option><option value="name">Nombre</option></select></div>
-      <div class="giftMode"><select id="giftMode" aria-label="Presentación del regalo"><option value="icon">Icono para flyer</option><option value="original">Tarjeta original</option></select>
-      <label><input type="checkbox" id="withPicture" checked> Solo con imagen</label></div>
-      <small id="giftHelp">Recorte automático. Si falta un detalle, selecciona Tarjeta original.</small><p id="giftStatus" role="status"></p><section id="giftGrid"></section>
-      <div class="giftTools"><button id="giftPrev">Anterior</button><span id="giftPage"></span><button id="giftNext">Siguiente</button></div></div>`;
-    $('#giftClose').onclick=()=>dialog.close();dialog.showModal();
+      <button id="giftMissing" hidden>Añadir fichas sin imagen</button><p role="status" id="giftProgress"></p></details>`:'';
+    root.innerHTML=intro+`<div class="${inline?'giftInline':'dialog-body'}">${importForm}
+      <div class="giftTools">${inline?'':'<input type="search" id="giftSearch" placeholder="Buscar nombre o valor en diamantes" aria-label="Buscar regalo">'}<select aria-label="Ordenar regalos" id="giftSort"><option value="up">Menor valor</option><option value="down">Mayor valor</option><option value="name">Nombre</option></select></div>
+      <div id="giftMode" class="giftChoice" role="group" aria-label="Presentación del regalo">${reader.modeButtons(mode)}</div>
+      <p id="giftHelp"></p>
+      <div class="giftCount"><span id="giftStatus" role="status"></span><button type="button" id="giftOther" hidden></button></div>
+      <section id="giftGrid" aria-label="Regalos"></section>
+      <div class="giftTools" id="giftPager"><button id="giftPrev">Anterior</button><span id="giftPage"></span><button id="giftNext">Siguiente</button></div></div>`;
+    const search=options.search||$('#giftSearch');
+    if(!inline){$('#giftClose').onclick=()=>dialog.close();dialog.showModal()}
     const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
     const limit=16;
+    function explain(){
+      for(const b of $('#giftMode').children)b.setAttribute('aria-pressed',String(mode===b.dataset.value));
+      $('#giftMode').hidden=absent;
+      $('#giftHelp').textContent=absent?'Estas fichas aún no tienen PNG. Puedes consultar su valor.':{
+        icon:'Solo el dibujo con fondo transparente. Si falta un detalle, elige Tarjeta original.',
+        price:'Fondo transparente, nombre y precio en diamantes. El texto se dibuja en alta resolución.',
+        original:'La ficha completa de BuzzCast, con el fondo y los detalles originales.'
+      }[mode];
+    }
     async function draw(){
       const seq=++query,items=shown.slice(start,start+limit);
+      explain();
       $('#giftPrev').disabled=start===0;$('#giftNext').disabled=shown.length<=start+limit;
+      $('#giftPager').hidden=shown.length<=limit;
       $('#giftPage').textContent=items.length?(start+1)+' – '+(start+items.length)+' de '+shown.length:'';
       $('#giftGrid').replaceChildren();
-      if(!items.length)return note(catalog.length?'No encontramos ese regalo.':'Aún no hay regalos publicados.');
+      if(!items.length)return note(catalog.length?'No hay coincidencias. Prueba otro nombre o precio.':'Aún no hay regalos publicados.');
       note('Cargando imágenes…');
       try{
         const needed=items.filter(r=>r.has_image!==false&&!cache.has(r.code)).map(r=>r.code);
@@ -186,15 +320,14 @@ window.createDivasGifts=function({session,admin,esc,insert}){
           if(error)throw error;
           for(const r of data)cache.set(r.code,r.png);
         }
-        const crop=$('#giftMode').value==='icon';
-        $('#giftHelp').hidden=!crop;
-        note(catalog.filter(r=>r.has_image!==false).length+' con imagen · '+catalog.length+' en catálogo · Valores en diamantes');
+        if(!ok()||seq!==query)return;
+        note(shown.length+(absent?' sin imagen':shown.length===1?' regalo disponible':' regalos disponibles')+' · Precios en diamantes');
         for(const r of items){
-          let src=cache.get(r.code);
-          if(!src?.startsWith('data:image/png;base64,iVBORw0KGgo')){
+          const g=reader.metadata({code:String(r.code),name:r.name,diamonds:Number(r.diamonds),card:cache.get(r.code),mode});
+          if(!g){
             const entry=document.createElement('article');
-            entry.innerHTML=`<strong>${esc(r.name)}</strong><span>♦ ${fmt(r.diamonds)}</span><small>Sin imagen en Tropical</small>`;
-            if(admin()){
+            entry.innerHTML=`<strong>${esc(r.name)}</strong><span>💎 ${fmt(r.diamonds)}</span><small>Sin imagen disponible</small>`;
+            if(admin()&&r.has_image===false){
               const label=document.createElement('label');label.textContent='Añadir imagen';
               const input=document.createElement('input');input.type='file';input.accept='image/png,image/webp,image/jpeg';input.style.width='100%';
               input.onchange=async()=>{
@@ -206,34 +339,54 @@ window.createDivasGifts=function({session,admin,esc,insert}){
                   if(!ok()||!admin()||!confirm('¿Guardar esta imagen en '+r.name+' para el equipo?'))return;
                   const {error}=await client.from('divas_gifts').update({png}).eq('code',r.code).is('png',null).select('code').single();
                   if(error)throw error;
-                  if(ok()){r.has_image=true;cache.set(r.code,png);await draw()}
+                  if(ok()){r.has_image=true;cache.set(r.code,png);filter()}
                 }catch{note('No se pudo añadir la imagen. Elige un PNG o JPG de hasta 10 MB.')}
               };
               label.append(input);entry.append(label);
             }
             $('#giftGrid').append(entry);continue;
           }
-          if(crop)src=await window.DivasGiftReader.icon(src).catch(()=>src);
+          const card=document.createElement('article');
+          const fileName=reader.fileLabel(g)+(mode==='price'?' - precio':mode==='original'?' - original':'')+'.png';
+          const preview=await reader.variant(g,mode,true).catch(()=>null);
           if(!ok()||seq!==query)return;
-          const card=document.createElement('article'),fileName=r.name.replace(/[^a-zA-Z0-9À-ÿ _-]/g,'')+' - '+r.diamonds+'.png';
-          card.innerHTML=`<img alt=""><strong>${esc(r.name)}</strong><span>♦ ${fmt(r.diamonds)}</span>${canAdd?'<button class="primary">Añadir al flyer</button>':''}<a>Descargar PNG</a>`;
-          card.querySelector('img').src=src;
-          const link=card.querySelector('a');link.href=src;link.download=fileName;
-          if(canAdd)card.querySelector('button').onclick=async()=>{
-            if(!ok())return;
+          if(!preview){
+            card.innerHTML=`<strong>${esc(g.name)}</strong><small>Prueba Tarjeta original.</small>`;
+            $('#giftGrid').append(card);continue;
+          }
+          card.innerHTML=`<div class="giftArt"><img alt=""></div><strong>${esc(g.name)}</strong><span class="giftCost">💎 ${fmt(g.diamonds)}</span>${canAdd?'<button type="button" class="primary">'+(adding?'Añadir al flyer':'Reemplazar imagen')+'</button>':''}<a>Descargar PNG</a>`;
+          card.querySelector('img').src=preview;
+          const link=card.querySelector('a');link.href=preview;link.download=fileName;
+          async function deliver(add){
+            if(!ok()||busy||seq!==query||working)return;
+            busy=true;const control=add?card.querySelector('button'):link,old=control.textContent;
+            control.setAttribute('aria-busy','true');control.textContent='Preparando…';
             try{
-              const bytes=Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0));
-              await insert(new File([bytes],fileName,{type:'image/png'}));if(ok())dialog.close();
-            }catch(e){note(e.message)}
-          };
+              const src=await reader.variant(g);
+              if(!ok()||seq!==query)return;
+              if(!add){
+                const download=document.createElement('a');download.download=fileName;download.href=src;
+                document.body.append(download);download.click();download.remove();
+              }else{
+                await insert(g,src,options.intent,()=>ok()&&seq===query);
+                if(ok())root.closest('dialog').close();
+              }
+            }catch(e){note(e.message||'Vuelve a intentarlo.')}
+            finally{busy=false;control.removeAttribute('aria-busy');control.textContent=old}
+          }
+          if(mode==='price')link.onclick=e=>{e.preventDefault();void deliver(false)};
+          if(canAdd)card.querySelector('button').onclick=()=>deliver(true);
           $('#giftGrid').append(card);
         }
-        if(cache.size>48)cache=new Map(items.map(r=>[r.code,cache.get(r.code)]));
+        if(cache.size>48)cache=new Map(items.filter(r=>cache.has(r.code)).map(r=>[r.code,cache.get(r.code)]));
       }catch{if(seq===query)note('No se pudieron abrir las imágenes. Vuelve a buscar.')}
     }
     function filter(){
-      const q=normalize($('#giftSearch').value),order=$('#giftSort').value;
-      shown=catalog.filter(r=>!$('#withPicture').checked||r.has_image!==false).filter(r=>normalize(r.name).includes(q)||String(r.diamonds)===q.replace(/\./g,''))
+      const q=normalize(search.value),order=$('#giftSort').value,missingCount=catalog.filter(r=>r.has_image===false).length;
+      if(!missingCount)absent=false;
+      $('#giftOther').hidden=!missingCount;
+      $('#giftOther').textContent=absent?'Volver a los regalos':'Ver '+missingCount+' sin imagen';
+      shown=catalog.filter(r=>(r.has_image===false)===absent).filter(r=>normalize(r.name).includes(q)||String(r.diamonds)===q.replace(/[.\s]/g,''))
         .sort((a,b)=>(order==='name'?0:(a.diamonds-b.diamonds)*(order==='up'?1:-1))||a.name.localeCompare(b.name,'es'));
       start=0;void draw();
     }
@@ -249,15 +402,20 @@ window.createDivasGifts=function({session,admin,esc,insert}){
         filter();
       }catch{note('No se pudo cargar el catálogo. Cierra y vuelve a abrir Regalos.')}
     }
-    let timer;
-    $('#giftSearch').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>ok()&&filter(),220)};
-    $('#giftSort').onchange=$('#withPicture').onchange=filter;
-    $('#giftMode').onchange=draw;
-    for(const [id,step] of [['Prev',-1],['Next',1]])$('#gift'+id).onclick=()=>{
-      start+=step*limit;void draw();$('.dialog-body').scrollTop=0;
+    const onSearch=()=>{clearTimeout(timer);timer=setTimeout(()=>ok()&&filter(),190)};
+    if(inline)embedded={root,intent:options.intent,onSearch};
+    else search.oninput=onSearch;
+    $('#giftSort').onchange=filter;
+    $('#giftMode').onclick=e=>{
+      const b=e.target.closest('button');if(!b||busy||mode===b.dataset.value)return;
+      mode=b.dataset.value;void draw();
     };
-    if(admin()){
-      const reader=window.DivasGiftReader;
+    $('#giftOther').onclick=()=>{absent=!absent;filter()};
+    for(const [id,step] of [['Prev',-1],['Next',1]])$('#gift'+id).onclick=()=>{
+      start+=step*limit;void draw();root.closest('dialog').querySelector('.dialog-body').scrollTop=0;
+    };
+    explain();
+    if(showImport){
       const status=s=>{if(ok())$('#giftProgress').textContent=s};
       const lock=b=>{if(!ok())return;working=b;dialog.querySelectorAll('#giftAdmin button,#giftAdmin input,#giftClose').forEach(el=>el.disabled=b)};
       const reset=()=>{queue=[];missing=[];$('#giftMissing').hidden=true;$('#giftPublish').hidden=true;status('')};
@@ -287,7 +445,7 @@ window.createDivasGifts=function({session,admin,esc,insert}){
           if(error)throw error;
           if(!ok())return;
           $('#giftMissing').hidden=true;
-          status('Fichas sin imagen guardadas. Desmarca Solo con imagen para consultarlas o añadir su PNG.');
+          status('Fichas sin imagen guardadas. Usa Ver sin imagen para consultarlas o añadir su PNG.');
           await load();
         }catch{status('No fue posible guardar las fichas. Vuelve a revisar los archivos.')}finally{lock(false)}
       };
@@ -316,5 +474,12 @@ window.createDivasGifts=function({session,admin,esc,insert}){
       };
     }
     await load();
+  }
+  open.mount=options=>{
+    if(embedded?.root===options.host&&embedded.intent===options.intent)return;
+    void open(true,options);
   };
+  open.search=()=>embedded?.onSearch();
+  open.detach=detach;
+  return open;
 };

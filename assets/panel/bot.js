@@ -333,7 +333,7 @@
     const dlg=currentDialog();
     const locate=s=>visible(s,dlg);
     if(!dlg)return;
-    if(dlg.id==='giftGallery')return result('gifts',locate('#giftSearch'),'Escribe el nombre o el valor del regalo. Elige una imagen para descargarla en PNG o añadirla a un flyer abierto.');
+    if(dlg.id==='giftGallery'||dlg.id==='assetDialog'&&dlg.classList.contains('buzz-active'))return result('gifts',locate(dlg.id==='giftGallery'?'#giftSearch':'#assetPickerSearch'),'Busca por nombre o diamantes. Elige Solo regalo, Regalo y precio o Tarjeta original. Después puedes cambiar el formato desde la capa.');
     if(dlg.id==='manualDialog')return result('manuals',locate('#manualSearch,#manualTitleInput,#manualUploadTitle,#manualText,#manualSaveSeries')||locate('.dgTrigger'),'Busca el documento y elige una página. Puedes revisar el texto y personalizar el diseño antes de guardarlo.');
     if(dlg.id==='resourceManager'&&can('accounts')){
       if(/visita/.test(q))return result('accounts',locate('#homeVisits'),'Mira las visitas de hoy, los últimos 7 días y el total. Un mismo navegador cuenta una vez cada 30 minutos.','Visitas a la portada');
@@ -405,7 +405,7 @@
         return shown(entry)?entry:visible('#mainMenu summary');
       };
       if(id==='theme')return result('account',menu('fieldset.appearance'),'Elige Claro u Oscuro. Tu preferencia también se aplica al panel.','Apariencia');
-      if(id==='gifts')return result(id,menu('[data-action=gifts]'),'Abre «Regalos de BuzzCast», busca el regalo y pulsa «Añadir al flyer».');
+      if(id==='gifts'){const modes=visible('#panelBody .buzzLayer .giftChoice');if(modes)return result(id,modes,'Elige la presentación del regalo en esta misma capa. Puedes deshacer el cambio.');return result(id,menu('[data-action=gifts]'),'Abre «Regalos de BuzzCast», elige la presentación y pulsa «Añadir al flyer».')}
       if(id==='manuals')return result(id,menu('[data-action=manualsOpen]'),'Busca un documento en la biblioteca y elige una página para tu flyer.');
       if(id==='account'||id==='logout')return result('account',menu('[data-action=account]'),'Desde Mi cuenta puedes cambiar tu contraseña o cerrar sesión.');
       if(id==='video'||id==='videoLayers')return result(id,menu('[data-dv-open]'),'Desde Divas Video puedes animar el flyer abierto o añadir un archivo.');
@@ -442,7 +442,7 @@
       team:[['#invite','Comparte el registro','Este enlace sirve para varias personas y no caduca.'],['.team .box h2','Revisa las solicitudes','Comprueba el nombre y el correo. La aprobación se habilita tras confirmar el correo.'],['.team input[type=search]','Busca en el equipo','Busca por nombre, país o ID para consultar la ficha de una emisora.']],
       accounts:[['#memberSearch','Encuentra la cuenta','Busca por nombre o correo y comprueba que la ficha sea la correcta.'],['.roleSwitch','Revisa los permisos','La marca indica el rango actual de esta ficha. Un cambio de rango requiere confirmación.']],
       landing:[['[name=headline]','Presenta la agencia','Revisa el título, la firma y la presentación.'],['[name=whatsapp]','Comprueba el contacto','Incluye el código de país y verifica también el usuario de TikTok.'],['#preview','Prueba tu portada','Usa la vista previa antes de publicar. Los cambios se muestran al público cuando pulsas «Publicar cambios».']],
-      gifts:[['#giftSort','Ordena los regalos','Cambia el orden para encontrar el valor que buscas.'],['#giftMode','Elige la presentación','Prueba «Icono para flyer». Si faltan detalles, selecciona «Tarjeta original».'],['#withPicture','Filtra por imagen','Activa esta casilla si quieres ver solo regalos que ya tienen imagen.']],
+      gifts:[['#giftSort','Ordena los regalos','Cambia el orden para encontrar el valor que buscas.'],['#giftMode','Elige la presentación','Solo regalo quita el fondo. Regalo y precio añade el nombre y los diamantes. Tarjeta original conserva la ficha de BuzzCast.'],['#giftGrid','Usa tu regalo','Descarga el PNG o añádelo a un flyer. Selecciona la capa para cambiar la presentación.']],
       video:[['#dvRatio','Elige el formato','Prueba el formato vertical para una historia.'],['.dv-timeline-head','Organiza los clips','En la línea de tiempo puedes recortar o añadir capas.'],['#dvExport','Exporta tu video','Reproduce todo el proyecto y comprueba el audio antes de exportar.']]
     };
     const seen=new Set([first]);
