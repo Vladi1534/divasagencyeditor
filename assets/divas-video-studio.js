@@ -114,8 +114,8 @@ window.createVideoStudio=function({dialog,V,M,$,esc,stamp,selected,total,refresh
  inspector.querySelector('[data-content=transform]').insertAdjacentHTML('beforeend',`<label>Modo de mezcla<select id="vxBlend">${choose('blend',{'source-over':'Normal',screen:'Trama',multiply:'Multiplicar',overlay:'Superposición',lighten:'Aclarar',darken:'Oscurecer',difference:'Diferencia','soft-light':'Luz suave'})}</select></label>${action('mirror','Reflejar horizontalmente')}`);
  $('dvTransition').innerHTML=choose('transition',transitions);
  q('.dv-mobile-previewbar').insertAdjacentHTML('afterbegin',action('explore','Recursos','elements','id="dvExplore"'));
- q('.dv-timeline-head h2').insertAdjacentHTML('afterend',`<div class="vx-timeline-tools">${iconBtn('split','Dividir en el cabezal','cut')}${iconBtn('duplicate','Duplicar selección','copy')}${iconBtn('remove','Eliminar selección','remove')}${action('mute','Silenciar')}${action('inspect','Ajustes','settings')}${iconBtn('fit','Ajustar toda la línea de tiempo','fit')}</div>`);
- q('.dv-timeline-guide').textContent='Arrastra los bordes para recortar. Mueve una capa para sincronizarla.';
+ q('.dv-timeline-head h2').insertAdjacentHTML('afterend',`<div class="vx-timeline-tools">${iconBtn('split','Cortar en el punto actual','cut')}${iconBtn('duplicate','Duplicar selección','copy')}${iconBtn('remove','Eliminar selección','remove')}${action('mute','Silenciar')}${action('inspect','Ajustes','settings')}${iconBtn('fit','Ajustar toda la línea de tiempo','fit')}</div>`);
+ q('.dv-timeline-guide').textContent='Arrastra los extremos de un clip para recortarlo.';
  q('.dv-brand small').textContent='Editor de videos';
  q('.dv-top-actions [data-dv=library]')?.setAttribute('title','Abrir mis videos');
  const file=document.createElement('input');file.id='vxSubs';file.type='file';file.hidden=true;file.accept='.srt,.vtt';dialog.append(file);
@@ -145,10 +145,10 @@ window.createVideoStudio=function({dialog,V,M,$,esc,stamp,selected,total,refresh
   return `<div class="vx-row"><button class="dv-primary" data-dv="media">${svg('upload')} Importar</button><button data-dv="overlay">${svg('layers')} Capa</button></div>
   <div class="vx-row"><button data-dv="library">${svg('folder')} Mis videos</button><button data-dv="new">${svg('add')} Nuevo</button></div>
   ${items.length?heading('En este video','Toca una miniatura para reutilizar el archivo.')+`<div class="vx-grid">${items.map(a=>`<article class="vx-asset" draggable="true" data-asset="${a.id}"><button data-vx="reuse" data-key="${a.id}" title="${esc(a.name)}">${a.thumb?`<img src="${esc(a.thumb)}" alt="">`:svg('audio')}<small>${esc(a.name)}</small></button>${a.kind!=='audio'?action('over','Capa','add','data-key="'+a.id+'"'):''}</article>`).join('')}</div>`:
-   `<div class="vx-upload">${svg('media')}<b>Tu biblioteca</b><p>Importa fotos o videos para añadirlos a la secuencia. Usa Capa para superponer un logo o un chat.</p></div>`}
+   `<div class="vx-upload">${svg('media')}<b>¿Cómo empiezo?</b><p><strong>Importar</strong> añade una foto o video al final.</p><p><strong>Capa</strong> coloca un logo o imagen encima del video.</p></div>`}
   ${dialog.dataset.canCapture==='true'?'<button data-dv="animateFlyer">Animar mi flyer abierto</button>':''}
-  ${heading('Archivos del proyecto')}<div class="vx-row"><button data-dv="backup">Respaldar</button><button data-dv="restore">Restaurar</button></div>
-  <p>Los proyectos se guardan en este navegador. Descarga un respaldo para llevarlos a otro equipo.</p>`;
+  <details class="backups"><summary>Copias de seguridad</summary><p>Para seguir en otro dispositivo, descarga una copia y elige Restaurar allí.</p><div class="vx-row"><button data-dv="backup">Respaldar</button><button data-dv="restore">Restaurar</button></div></details>
+  <p>Tus videos se guardan en este navegador.</p>`;
  }
 
  function captionBody(p,script){
@@ -182,8 +182,8 @@ window.createVideoStudio=function({dialog,V,M,$,esc,stamp,selected,total,refresh
   const p=V.project,c=selected(),a=V.assets.get(c?.assetId);
   switch(section){
    case 'media':return media();
-   case 'templates':return heading('Entradas editables','Añade una escena al final y edita el título en la vista previa.')+`<div class="vx-grid">${covers.map(([name,text,,,light,,font],i)=>`<button class="vx-preset" data-vx="poster" data-key="${i}"><span class="vx-poster"><img src="${thumb(i)}" alt=""><b style="font-family:${font};color:${light}">${text}</b></span>${name}</button>`).join('')}</div>`;
-   case 'elements':return heading('Stickers','Toca para añadir al cabezal y arrastra en el visor para mover.')+`<div class="vx-stickers">${stickers.map((s,i)=>action('sticker',s,null,'data-key="'+i+'"')).join('')}</div>`+heading('Fondos')+`<div class="vx-grid">${covers.map(([n],i)=>`<button class="vx-preset" data-vx="backdrop" data-key="${i}"><img src="${thumb(i)}" alt="">${n}</button>`).join('')}</div>`;
+   case 'templates':return heading('Elige una portada','Toca un diseño para añadirlo al final. Después cambia el título.')+`<div class="vx-grid">${covers.map(([name,text,,,light,,font],i)=>`<button class="vx-preset" data-vx="poster" data-key="${i}"><span class="vx-poster"><img src="${thumb(i)}" alt=""><b style="font-family:${font};color:${light}">${text}</b></span>${name}</button>`).join('')}</div>`;
+   case 'elements':return heading('Stickers','Toca una figura y muévela en la vista previa.')+`<div class="vx-stickers">${stickers.map((s,i)=>action('sticker',s,null,'data-key="'+i+'"')).join('')}</div>`+heading('Fondos')+`<div class="vx-grid">${covers.map(([n],i)=>`<button class="vx-preset" data-vx="backdrop" data-key="${i}"><img src="${thumb(i)}" alt="">${n}</button>`).join('')}</div>`;
    case 'text':return heading('Añadir texto','Los títulos se crean como capas editables.')+titles.map(([label,,style,font],i)=>`<button class="vx-title vx-${style}" data-vx="title" data-key="${i}" style="font-family:${font}">${label}</button>`).join('')+'<button data-dv="tool" data-tool="text">Editar selección</button>';
    case 'audio':return `<div class="vx-row"><button data-dv="audio" class="dv-primary">Música</button><button data-dv="audioTrack">Pista de audio</button></div>${c?.kind==='video'?action('detach','Separar audio del clip','audio'):''}${action('voice',recording?'Detener y añadir voz':'Grabar voz','mic') }<button data-dv="tool" data-tool="audio">Volumen y fundidos</button>
     ${heading('Sonidos Divas','Reproduce una muestra o pulsa + para añadirla como pista.')}
@@ -465,6 +465,7 @@ window.createVideoStudio=function({dialog,V,M,$,esc,stamp,selected,total,refresh
   const k=b.dataset.vx,key=b.dataset.key,p=V.project,c=selected();
   if(k==='close')return close();
   if(!enabled())return;
+  if(k==='templates')return open('templates');
   if(k==='explore')return listOpen?close():open(section);
   if(k==='inspect')return c?tool(c.kind==='audio'?'audio':c.kind==='text'?'text':'clip'):open('media');
   if(['split','duplicate','remove'].includes(k))return perform(k,b);

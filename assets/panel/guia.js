@@ -22,7 +22,7 @@ window.DivasGuide=(()=>{
       ['Crea o pide ayuda','Abre el editor para crear tu primer flyer. En Soporte puedes escribirle a la dueña y consultar sus respuestas.']
     ],'profile'],
     manager:['Mi panel','Gestiona tu agencia','Usa el panel para acompañar a las emisoras y actualizar la información pública.',[
-      ['Gestiona los ingresos','En Emisoras, copia el enlace de registro o revisa solicitudes. Abre una ficha para consultar las plataformas y el horario.'],
+      ['Invita y aprueba','Pulsa Invitar emisora y pega el enlace en su chat. En Solicitudes puedes aprobarla cuando confirme su correo.'],
       ['Acompaña a cada chica','En Rendimiento del equipo, elige plataforma y mes. Busca a una emisora y toca Ver rendimiento para consultar su historial.'],
       ['Atiende y publica','Responde consultas en Soporte. En Editar portada puedes cambiar la foto, los textos y los videos antes de publicarlos.']
     ],'team'],
@@ -114,7 +114,7 @@ window.DivasGuide=(()=>{
       ['Prepara el flyer','Elige el estilo y el formato. Revisa la vista previa y guarda el diseño para terminar de editarlo en el lienzo.']
     ],'flyer'],
     video:['Divas Video','Armar mi primer video','En Multimedia añade fotos y clips. Pon los videos de chat o logos como capas sobre la secuencia.',[
-      ['Importa tus archivos','Agrega primero la foto o el clip principal. Elige un formato vertical para historias o cuadrado para una publicación.'],
+      ['Importa tus archivos','Pulsa Añadir video o foto, o empieza con Elegir plantilla. Elige un formato vertical para historias o cuadrado para una publicación.'],
       ['Edita la secuencia','Ajusta la duración arrastrando los extremos de cada clip. Añade una capa si quieres mostrar dos elementos al mismo tiempo.'],
       ['Reproduce y exporta','Prueba Filtros, Transiciones y Subtítulos. Revisa el encuadre y el volumen. Exportar crea el video para compartir. Los proyectos de video se guardan en este navegador. Descarga un respaldo para trasladarlos.']
     ],'videoLayers'],

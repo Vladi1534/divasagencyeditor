@@ -2,10 +2,12 @@
 window.createDivasPanel = function(host,bridge){
   const {esc,session,notify}=bridge;
   const root=host.attachShadow({mode:'open'});
-  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=61"><link rel="stylesheet" href="assets/panel/ia.css?v=57"><div id="panel"></div>';
+  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=63"><link rel="stylesheet" href="assets/panel/ia.css?v=57"><div id="panel"></div>';
   const $=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
   const icons={
     guide:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9h2m8 0h2M6 13h2m8 0h2',
+    invite:'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 20q0-5 7-5t7 5M19 7v6M16 10h6',
+    requests:'M5 4h14v17H5ZM9 2h6v4H9ZM8 13l3 3 5-6',
     gifts:'M3 10h18V6H3zM5 10v11h14V10M12 6v15M12 6Q3-3 5 5L12 6Q21-3 19 5Z',
     performance:'M3 3v18h18M8 17v-5M13 17V5M18 17V9',
     home:'M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
@@ -25,7 +27,6 @@ window.createDivasPanel = function(host,bridge){
   };
   const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
   const names={performance:'Mi rendimiento',gifts:'Regalos de BuzzCast',home:'Mi panel',editor:'Editor de imágenes',video:'Editor de videos',profile:'Mi perfil',team:'Emisoras',support:'Soporte',landing:'Editar portada',accounts:'Cuentas y rangos',resources:'Recursos',account:'Mi cuenta',logout:'Cerrar sesión'};
-  const hints={performance:'Jornadas, horas, monedas y metas',gifts:'Buscar y descargar PNG para flyers',editor:'Fotos, flyers y plantillas',video:'Clips, música y subtítulos',profile:'Datos y plataformas',team:'Perfiles, invitaciones y solicitudes',support:'Consultas y respuestas',landing:'Foto, videos, textos y contacto',accounts:'Permisos, contraseñas y visitas',resources:'Logos, fondos y plantillas'};
   const apps={buzzcast:'BuzzCast',salsa:'Salsa',cafe:'Café'};
   const date=s=>new Date(s).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
   let uid,identity,role,manager,admin,current,serial=0,dispose,dirty=false,busy=false;
@@ -46,14 +47,19 @@ window.createDivasPanel = function(host,bridge){
   document.addEventListener('divas-theme-local',()=>notify('El cambio de tema no se pudo sincronizar con tu cuenta.'));
   function sidebar(){
     const label=esc(session().member.display_name);
-    const sections=['home','performance',...(manager?['team']:[]),...(admin?['accounts']:[]),'editor','video','gifts',...(manager?['landing']:[]),...(admin?['resources']:[]),'profile','support'];
+    const sections=[
+      ['', ['home']],
+      [manager?'Mi agencia':'Mi actividad',manager?['team','performance','support','landing',...(admin?['accounts']:[])]:['performance','support']],
+      ['Crear', ['editor','video','gifts',...(admin?['resources']:[])]],
+      ['Mi cuenta',['profile']]
+    ];
     $('#panel').innerHTML=`<div class="bar">
       <button id="mobile" aria-label="Abrir menú del panel" aria-expanded="false">${icon('menu')}</button>
       <a class="brand" href="./" aria-label="Ver portada de Divas Agency"><img src="assets/portada/divas.webp" alt="Divas Agency"></a>
       <button id="guideButton" aria-label="Guía rápida de esta sección" title="Guía rápida de esta sección">${icon('guide')}<span>Guía rápida</span></button><button id="theme"></button><button data-page="account" class="badge" title="Mi cuenta"><b>${esc(session().member.display_name.trim()[0]||'D')}</b><span>${label}<small>${role}</small></span></button>
     </div>
     <div id="shade" hidden></div><div class="frame"><aside id="side">
-      <nav aria-label="Panel de Divas">${sections.map(id=>navBtn(id)).join('')}</nav>
+      <nav aria-label="Panel de Divas">${sections.map(([label,ids])=>(label?'<span class="groupName">'+label+'</span>':'')+ids.map(id=>navBtn(id)).join('')).join('')}</nav>
       <div class="bottom"><a href="./" target="_blank" rel="noopener">Ver portada ${icon('next')}</a>${navBtn('logout')}</div>
     </aside><main tabindex="-1" id="main"></main></div>`;
     theme();
@@ -74,7 +80,6 @@ window.createDivasPanel = function(host,bridge){
     admin=member.role==='admin';
     manager=admin||member.account_title==='Dueña';
     names.performance=manager?'Rendimiento del equipo':'Mi rendimiento';
-    hints.performance=manager?'Resultados por emisora, mes y app':'Jornadas, horas, monedas y metas';
     role=admin?'Administrador':manager?'Dueña':'Emisora';
     window.DivasGuide.bind(role);
     if(!/^#video(?:\/|$)/.test(location.hash))home();
@@ -139,23 +144,77 @@ window.createDivasPanel = function(host,bridge){
       catch(e){if(usable(token))$('#view').innerHTML='<button class="line" data-page="'+page+'">Reintentar</button>';throw e}
     });
   }
+  const inviteURL='https://divas-agency.com/registro';
+  async function copyInvite(){
+    const t=serial;
+    try{
+      await navigator.clipboard.writeText(inviteURL);
+      if(usable(t))message('Enlace copiado. Pégalo en el chat de la nueva emisora. El enlace no vence.');
+    }catch{
+      if(!usable(t))return;
+      const field=$('#inviteAddress');
+      field.value=inviteURL;field.hidden=false;
+      message('Selecciona y copia este enlace para invitar a una emisora.');
+      field.focus();field.select();
+    }
+  }
   function dashboard(){
-    const groups=manager?[
-      ['Gestiona tu agencia',['team','performance',...(admin?['accounts']:[]),'support','landing']],
-      ['Herramientas y perfil',['gifts',...(admin?['resources']:[]),'profile']]
-    ]:[['Tu espacio',['performance','gifts','profile','support']]];
     const first=session().member.display_name.trim().split(/\s+/)[0];
+    const tile=(id,title,sub,mark=id)=>`<button class="tile" data-page="${id}"><i>${icon(mark)}</i><span><strong>${title}</strong><small>${sub}</small></span>${icon('next')}</button>`;
+    const actions=manager?[
+      ['team','Mis emisoras','Invitar y ver perfiles'],
+      ['performance','Ver rendimiento','Horas, monedas y metas por emisora'],
+      ['landing','Editar portada','Cambiar foto, videos o contacto'],
+      ['gifts','Regalos de BuzzCast','Descargar imágenes para flyers'],
+      ...(admin?[['accounts','Cuentas y rangos','Permisos, contraseñas y visitas'],['resources','Recursos','Subir logos, fondos y plantillas']]:[])
+    ]:[
+      ['performance','Mi rendimiento','Registrar horas, monedas y metas'],
+      ['gifts','Regalos de BuzzCast','Descargar imágenes para flyers'],
+      ['profile','Mi perfil','Actualizar mis datos y plataformas'],
+      ['support','Pedir ayuda','Hablar con la dueña y ver respuestas']
+    ];
     $('#view').innerHTML=`<div class="hero">
       <div class="welcome"><p class="eyebrow">${role} · Divas</p>
       <h1>Hola, <em>${esc(first)}</em></h1>
-      <p>${manager?'Tu equipo y tus herramientas, en un solo lugar.':'Tu espacio para crear, aprender y pedir ayuda.'}</p>
+      <p>¿Qué quieres crear?</p>
       <div class="editorChoices">
         <button data-page="editor" class="primary" aria-label="Editor de imágenes" id="launchEditor">${icon('editor')} Imágenes</button>
         <button data-page="video" class="line" aria-label="Editor de videos" id="launchVideo">${icon('video')} Videos</button>
-      </div></div></div>
-      <div id="quickStats"></div>${groups.map(([title,entries])=>`<section><h2>${title}</h2><div class="tiles">${entries.map(id=>`<button class="tile" data-page="${id}"><i>${icon(id)}</i><span><strong>${names[id]}</strong><small>${hints[id]}</small></span>${icon('next')}</button>`).join('')}</div></section>`).join('')}
-      <div class="foot">${navBtn('account')} ${navBtn('logout')}</div>`;
-    if(!manager)void welcomeSummary(serial);
+      </div></div><span class="gloss" aria-hidden="true"></span></div>
+      ${manager?`<div class="groupTitle"><h2>Mi <em>agencia</em></h2>
+        <button class="line" id="quickInvite" title="Invitar a una emisora" aria-label="Invitar emisora · Copiar enlace de registro">${icon('invite')} Invitar emisora</button></div>
+        <input id="inviteAddress" aria-label="Enlace de registro" hidden readonly>
+        <div class="inbox" id="quickStats">
+          <button id="pending" type="button">${icon('requests')}<span><strong>Solicitudes</strong><small aria-live="polite">Revisar ingresos</small></span>${icon('next')}</button>
+          ${tile('support','Soporte','Ver consultas')}
+        </div>`:'<div id="quickStats"></div><h2>Mi <em>espacio</em></h2>'}
+      <div class="tiles">${actions.map(args=>tile(...args)).join('')}</div>
+      <div class="foot">${manager?navBtn('profile'):''} ${navBtn('account')} ${navBtn('logout')}</div>`;
+    if(!manager){void welcomeSummary(serial);return}
+    $('#quickInvite').onclick=copyInvite;
+    $('#pending').onclick=()=>{if(!busy&&sessionOK()&&manager)show('team','requests')};
+    void managerSummary(serial);
+  }
+  async function managerSummary(t){
+    // El resumen nunca bloquea la navegación ni presenta fallos de red como un cero.
+    const count=async(selector,read,one,many,empty)=>{
+      try{
+        const n=await read();
+        if(!usable(t)||!Number.isInteger(n))return;
+        const el=$(selector);
+        el.classList.toggle('waiting',n>0);
+        el.querySelector('small').setAttribute('aria-live','polite');
+        el.querySelector('small').textContent=n===0?empty:n===1?one:format(n)+' '+many;
+      }catch{/* Los accesos siguen disponibles aunque no se obtenga el contador. */}
+    };
+    await Promise.all([
+      count('#pending',async()=>(await request(db().rpc('divas_panel_requests'),t)).requests.length,
+        '1 por revisar','por revisar','Sin pendientes'),
+      count('.inbox .tile',async()=>{
+        const {count,error}=await db().from('divas_cases').select('id',{count:'exact',head:true}).eq('closed',false);
+        if(!error)return count;
+      },'1 consulta abierta','consultas abiertas','Sin consultas abiertas')
+    ]);
   }
   const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Santiago'});
   const format=n=>n.toLocaleString('es-CL');
@@ -195,7 +254,8 @@ window.createDivasPanel = function(host,bridge){
       const [days,goals]=await activityData(t,'buzzcast',month,uid);
       if(!usable(t))return;
       const stats=totals(days,'buzzcast');
-      $('#quickStats').innerHTML=`<button class="monthLink" data-page="performance"><span><strong>BuzzCast · ${monthLabel(month)}</strong><small>${days.length?format(stats.coins)+' monedas · '+time(stats.counted)+' válidas · '+stats.days+' días':'Registra tu primera jornada y define tus metas del mes.'}</small></span>${icon('next')}</button>`;
+      $('#quickStats').innerHTML=`<div class="monthCard"><button class="monthLink" data-page="performance"><span><strong>BuzzCast · ${monthLabel(month)}</strong><small>${days.length?format(stats.coins)+' monedas · '+time(stats.counted)+' válidas · '+stats.days+' días':'Registra tu primera jornada y define tus metas del mes.'}</small></span>${icon('next')}</button><button id="quickDay" class="line">＋ Registrar jornada</button></div>`;
+      $('#quickDay').onclick=()=>{if(!busy&&sessionOK()&&!manager)show('performance',{newDay:true})};
     }catch{/* La navegación se mantiene disponible sin conexión. */}
   }
   const monthLabel=m=>new Date(m+'-01T12:00:00Z').toLocaleDateString('es-CL',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -268,6 +328,7 @@ window.createDivasPanel = function(host,bridge){
       form.scrollIntoView({block:'center'});form.elements.h.focus({preventScroll:true});
     }
     $('#addDay').onclick=()=>{if(form.hidden)editDay(end);else form.scrollIntoView({block:'center'})};
+    if(options.newDay)editDay(end);
     $('#cancelDay').onclick=()=>{form.hidden=true;dirty=!!$('#goalForm').dataset.changed};
     $('#goalForm').oninput=e=>e.currentTarget.dataset.changed='1';
     form.elements.day.onchange=e=>{if(e.target.value&&e.target.validity.valid)editDay(e.target.value)};
@@ -318,29 +379,34 @@ window.createDivasPanel = function(host,bridge){
       });
     };
   }
-  async function team(t){
+  async function team(t,focus){
     const [roster,review]=await Promise.all(['divas_panel_roster','divas_panel_requests'].map(fn=>request(db().rpc(fn),t)));
     const {members,occupied,capacity}=roster, requests=review.requests;
     const active=members.filter(m=>m.active).length;
     const metric=(n,k)=>'<div class="metric"><b>'+Number(n)+'</b><small>'+k+'</small></div>';
     $('#view').innerHTML=`<div class="metrics">${metric(members.length,'Registradas')}${metric(active,'Activas')}${metric(review.approved_by_me,'Aprobadas por mí')}${metric(requests.length,'Pendientes')}</div>
       <div class="row"><p class="muted">${capacity===null?'Sin límite de accesos aprobados':occupied+' de '+capacity+' cupos ocupados'}</p>
-      <button class="line" id="invite">Copiar enlace de registro</button></div><small>divas-agency.com/registro · Permanente. Los enlaces enviados por correo son temporales.</small><input id="inviteAddress" aria-label="Enlace de registro" hidden readonly>
-      <section class="box"><h2>Solicitudes</h2>${requests.map((r,i)=>`<article class="row item"><div><strong>${esc(r.name)}</strong><small>${esc(r.email)} · ${date(r.created)}</small>
+      <button class="line" id="invite">Copiar enlace de registro</button></div><small>Comparte divas-agency.com/registro. No vence. Cada chica debe confirmar su correo antes de que puedas aprobarla.</small><input id="inviteAddress" aria-label="Enlace de registro" hidden readonly>
+      <section class="box" id="requests" tabindex="-1"><h2>Solicitudes</h2>${requests.map((r,i)=>`<article class="row item"><div><strong>${esc(r.name)}</strong><small>${esc(r.email)} · ${date(r.created)}</small>
         <small>${r.verified?'Correo confirmado':'Falta confirmar el correo'}</small></div><div class="row">
         <button class="line" data-verdict="reject" data-i="${i}">Rechazar</button>
         <button class="primary" data-verdict="approve" data-i="${i}" ${r.verified?'':'disabled'}>Aprobar</button></div></article>`).join('')||'<p class="muted">No hay solicitudes pendientes.</p>'}</section>
-      <section class="box"><h2>Registro de emisoras</h2><input type="search" aria-label="Buscar emisora" placeholder="Buscar por nombre, país o ID">
+      <section class="box"><h2>Mis emisoras</h2><small>Abre una ficha para ver sus datos o consultar su rendimiento.</small><input type="search" aria-label="Buscar emisora" placeholder="Buscar por nombre, país o ID">
       ${members.map((m,i)=>`<details class="item"><summary>${esc(m.name)} <small>${m.active?'Activa':'Suspendida'} · ${date(m.created)}</small></summary>
       <divas-permission member="${esc(m.id)}"></divas-permission>
       ${m.profile?Object.entries({alias:'Nombre artístico',country:'País',bio:'Sobre mí',schedule:'Horario',...apps}).filter(([k])=>m.profile[k]).map(([k,l])=>'<p><strong>'+l+'</strong> · '+esc(m.profile[k])+'</p>').join('')||'Ficha pendiente':'Ficha pendiente'}<button class="line" data-performance="${i}">Ver rendimiento</button></details>`).join('')||'<p>Aún no se han aprobado emisoras.</p>'}</section>`;
-    $('[type=search]').oninput=e=>all('details').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim()));
-    all('[data-performance]').forEach(b=>b.onclick=()=>show('performance',{id:members[b.dataset.performance].id}));
-    $('#invite').onclick=async()=>{
-      const url='https://divas-agency.com/registro';
-      try{await navigator.clipboard.writeText(url);if(usable(t))message('Enlace permanente de registro copiado.')}
-      catch{if(usable(t)){const el=$('#inviteAddress');el.value=url;el.hidden=false;el.select()}}
+    const empty=document.createElement('p');empty.hidden=true;empty.textContent='No encontramos coincidencias. Prueba con otro nombre o ID.';
+    $('[type=search]').after(empty);
+    $('[type=search]').oninput=e=>{
+      const term=e.target.value.toLowerCase().trim();
+      all('.team details').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(term));
+      empty.hidden=!term||!!$('.team details:not([hidden])');
     };
+    all('[data-performance]').forEach(b=>b.onclick=()=>show('performance',{id:members[b.dataset.performance].id}));
+    $('#invite').onclick=copyInvite;
+    if(focus==='requests'){
+      $('#requests').focus({preventScroll:true});$('#requests').scrollIntoView({block:'start'});
+    }
     all('[data-verdict]').forEach(b=>b.onclick=()=>{
       const r=requests[Number(b.dataset.i)],verdict=b.dataset.verdict;
       if(!confirm('¿'+(verdict==='approve'?'Aprobar a ':'Rechazar la solicitud de ')+r.name+'?'))return;
@@ -401,8 +467,11 @@ window.createDivasPanel = function(host,bridge){
     const release=k=>{if(local[k])URL.revokeObjectURL(local[k]);delete local[k];delete files[k]};
 
     $('#view').innerHTML=`<form id="publishForm" class="box">
+      <div class="jump"><strong>¿Qué quieres cambiar?</strong><div>
+        ${[['coverTools','Foto'],['videosTitle','Videos'],['introTitle','Textos'],['contactTitle','Contacto'],['faqTitle','Preguntas']].map(([id,label])=>`<button type="button" data-jump="${id}">${label}</button>`).join('')}
+      </div></div>
       <section id="coverTools"></section>
-      <h2>Videos de las plataformas</h2>
+      <h2 id="videosTitle">Videos de las plataformas</h2>
       <p class="muted">Al tocar un logo se abre su video. Usa una publicación de @divass_agency o sube un MP4 o WebM de hasta 50 MB.</p>
       ${Object.entries(apps).map(([k,title])=>`<div class="clip item" id="clip-${k}">
         <div class="row appInfo"><img width="42" height="42" src="assets/portada/${k}.webp" alt="">
@@ -420,17 +489,21 @@ window.createDivasPanel = function(host,bridge){
         </div>
         <video hidden controls playsinline preload="metadata" id="local-${k}"></video>
       </div>`).join('')}
-      <h2>Presentación</h2>
+      <h2 id="introTitle">Presentación</h2>
       <div class="fields">${field('headline','Título',saved.headline,22,false,true)}${field('signature','Firma',saved.signature,18,false,true)}</div>
       ${field('intro','Presentación',saved.intro,220,true,true)}${field('invitation','Cómo unirte',saved.invitation,220,true,true)}
-      <h2>Contacto</h2>
+      <h2 id="contactTitle">Contacto</h2>
       <div class="fields">${field('whatsapp','WhatsApp con código de país',saved.whatsapp,18,false,true)}${field('tiktok','Usuario de TikTok',saved.tiktok,25,false,true)}</div>
-      <h2>Preguntas frecuentes</h2>
+      <h2 id="faqTitle">Preguntas frecuentes</h2>
       ${['¿Puedo empezar sin experiencia?','¿Qué plataforma me conviene?','¿Cómo puedo monetizar mis lives?'].map((q,i)=>field('faq'+(i+1),q,saved['faq'+(i+1)],400,true,true)).join('')}
       <div class="row sticky"><button type="button" class="line" id="preview">Vista previa</button>${save('Publicar cambios')}</div>
       </form>
       <dialog id="previewBox"><div class="row"><strong>Vista previa</strong><button class="line" id="endPreview">Cerrar</button></div><iframe allow="autoplay; fullscreen" title="Vista previa de la portada"></iframe></dialog>`;
     const form=$('#publishForm');
+    all('[data-jump]').forEach(b=>b.onclick=()=>{
+      const target=$('#'+b.dataset.jump);
+      target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
+    });
     const cover=window.createCoverEditor({$,media,saved,bucket:covers,active:()=>usable(t),dirty:()=>dirty=true});
     dispose=()=>{cover.close();Object.keys(local).forEach(release)};
     const videoSources={};

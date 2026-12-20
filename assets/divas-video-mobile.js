@@ -29,7 +29,7 @@
   projectFields.append(...projectInputs.slice(2));projectBackups.append(...projectButtons.slice(2));
   const frame=$('dvMediaTools'),empty=$('dvEmpty');q('[data-content=transform]').prepend(frame);
   q('[data-content=media]>.dv-divider')?.remove();
-  empty.innerHTML='<span class="dv-empty-icon" aria-hidden="true">'+icon('add')+'</span><strong>Crea tu primer video</strong><p>El primer archivo define el formato.<br>Podrás cambiarlo en Proyecto.</p><button class="dv-primary" data-dv="media">Añadir video o foto</button><button class="dv-empty-flyer" data-dv="animateFlyer">Usar mi flyer abierto</button>';
+  empty.innerHTML='<span class="dv-empty-icon" aria-hidden="true">'+icon('add')+'</span><strong>Crea tu <em>video</em></strong><p>Empieza con una foto, un video o una plantilla. Después añade música y texto.</p><div class="startVideo"><button class="dv-primary" data-dv="media">Añadir video o foto</button><button class="chooseCover" data-vx="templates">Elegir plantilla</button></div><button class="dv-empty-flyer" data-dv="animateFlyer">Usar mi flyer abierto</button>';
   q('.dv-footer').insertAdjacentHTML('beforeend','<button data-dv="dismissMessage" aria-label="Cerrar aviso">×</button>');
   q('[data-dv=toggleTimeline]').textContent='Ampliar ↗';
   // Essentials first; advanced controls retain their IDs, behavior and desktop availability.

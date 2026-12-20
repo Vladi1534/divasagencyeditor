@@ -26,14 +26,14 @@ export function prepareEditor(source, access) {
 <link rel="stylesheet" href="assets/panel/shell.css?v=56">
 <link rel="stylesheet" href="assets/panel/guia.css?v=55">
 <link rel="stylesheet" href="assets/panel/estilo.css?v=55">
-<script src="assets/panel/guia.js?v=61"></script>
+<script src="assets/panel/guia.js?v=63"></script>
   <link rel="stylesheet" href="assets/panel/ia.css?v=58">
 <script src="assets/panel/ia.js?v=58"></script>
 <script defer src="assets/panel/bot.js?v=61"></script>
 <script src="assets/panel/gifts.js?v=60.1"></script>
 <script src="assets/portada/medios.js?v=61"></script>
 <script src="assets/panel/portada.js?v=61"></script>
-<script src="assets/panel/panel.js?v=61"></script>
+<script src="assets/panel/panel.js?v=63"></script>
 <style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast,#divasGuide,#divasBot){display:none!important}</style>
 </head>`);
   insert('<body>', `<body>
@@ -158,9 +158,9 @@ export function prepareEditor(source, access) {
   insert('data-ux-tab="bot"><span class="bot-nav-mark" aria-hidden="true">✧</span>Divas Bot', 'data-ux-tab="bot" aria-label="Divas Bot"><span class="bot-nav-mark" aria-hidden="true">🤖</span>DivasBot💋');
   insert('<h2><span aria-hidden="true">✧</span> Divas Bot</h2>', '<h2>'+botName+'</h2>');
   insert('bot:"Divas Bot"', 'bot:'+JSON.stringify(botName));
-  insert('Tu próxima gran idea.', 'Editor de imágenes');
+  insert('Tu próxima gran idea.', 'Editor de <em>imágenes</em>');
   insert('DIVAS · TU ESTUDIO CREATIVO','DIVAS AGENCY');
-  insert('Un poco de ti. Mucho estilo.', 'Empieza con un diseño nuevo o usa una foto que ya tienes.');
+  insert('Un poco de ti. Mucho estilo.', 'Crea desde cero, usa tu foto o elige una plantilla.');
   insert('Elige una imagen de la plantilla o sube tu archivo original.', 'Cambia una imagen de tu diseño o añade otra desde tu dispositivo.');
   insert('Toca un texto para cambiar su contenido, tamaño, color y fuente.', 'Selecciona un texto para cambiar su contenido, tamaño o estilo.');
   insert('if(!q)return null;\n  if(/manual|documento', `if(!q)return null;
@@ -169,7 +169,7 @@ export function prepareEditor(source, access) {
   insert('const HELP_TOPICS={',`const HELP_TOPICS={
   buzzGifts:{label:"Regalos de BuzzCast",icon:"♦",text:"En Imagen elige Regalos de BuzzCast. Selecciona Solo regalo, Regalo y precio o Tarjeta original y pulsa Añadir al flyer. Para cambiar la presentación toca la capa y abre Imagen.",context:"logos",related:["imagenes","capas"]},`);
   insert('const HELP_LABELS={','const HELP_LABELS={buzzGifts:"Regalos de BuzzCast",');
-  insert('assets/divas-video-mobile.js?v=47','assets/divas-video-mobile.js?v=55');
+  insert('assets/divas-video-mobile.js?v=47','assets/divas-video-mobile.js?v=63');
   insert('assets/divas-documents.js?v=38','assets/divas-documents.js?v=55');
   // Cada editor vuelve al punto de entrada. Los proyectos de video siguen en su biblioteca local.
   insert('function enterVideoView(){', 'function enterVideoView(fromPanel=false){');
@@ -179,7 +179,28 @@ export function prepareEditor(source, access) {
   insert('<button data-dv-open data-dv-new>▷ Crear video</button>','');
   insert('p=allProjectSummaries().sort(', "p=allProjectSummaries().filter(item=>PV.kind==='todos'||item.kind===PV.kind).sort(");
   insert('assets/divas-video-model.js?v=47','assets/divas-video-model.js?v=59');
-  insert('<script src="assets/divas-video.js?v=47"></script>', '<script src="assets/divas-video-studio.js?v=59"></script><script src="assets/divas-video.js?v=59"></script>');
-  insert('</head>', '<link rel="stylesheet" href="assets/divas-video-studio.css?v=59"><link rel="stylesheet" href="assets/panel/gifts.css?v=60"></head>');
+  insert('<script src="assets/divas-video.js?v=47"></script>', '<script src="assets/divas-video-studio.js?v=63"></script><script src="assets/divas-video.js?v=59"></script>');
+  insert('</head>', '<link rel="stylesheet" href="assets/divas-video-studio.css?v=59"><link rel="stylesheet" href="assets/panel/gifts.css?v=60"><link rel="stylesheet" href="assets/panel/divas.css?v=63"></head>');
+  // Accesos del estudio. Estos cambios son solo de interfaz y mantienen los archivos editables.
+  insert("notify('Bienvenida a tu espacio Divas.');", "");
+  insert('<button data-action="templates">✧ Plantillas</button><button data-action="open">↥ Abrir archivo</button>',
+    '<button data-action="templates">✧ Elegir plantilla</button><button data-action="open" title="Abrir un proyecto guardado en un archivo JSON">Abrir archivo</button>');
+  insert('<div class="projects-shortcuts">','<div class="projects-shortcuts" aria-label="Más opciones">');
+  insert('<div class="ux-project-heading"><h2>Mis proyectos</h2>','<div class="ux-project-heading"><h2>Mis <em>proyectos</em></h2>');
+  insert('<div id="resumeProject" hidden></div>', '');
+  insert('<button class="nv-home"', '<div id="resumeProject" hidden></div><div class="specialProjects"><button class="nv-home"');
+  insert('<p id="storageNotice"', '</div><p id="storageNotice"');
+  insert("const filtered=search||filter!=='todos'||PV.kind!=='todos',", "const filtered=search||filter!=='todos'||(all.length>0&&PV.kind!=='todos'),");
+  insert('Tu próximo proyecto empieza aquí','Aquí verás tus proyectos');
+  insert('Crea un diseño o un vídeo. Ambos aparecerán aquí para retomarlos cuando quieras.', 'Cuando guardes tu primer diseño, podrás volver aquí para seguir editándolo.');
+  insert('<p class="layer-dock-hint">De delante hacia atrás</p>',
+    '<p class="layer-dock-hint">${S.doc.capas.length?"Lo que está arriba va delante. Arrastra para cambiar el orden.":"Cada foto o texto que añadas aparecerá aquí. Podrás moverlo por separado."}</p>');
+  insert('<p class="help">Añade tu primer texto para empezar.</p>', '<div class="startTip"><b>Tu primer texto</b><p>Pulsa <strong>+ Texto</strong>, escribe tu mensaje y arrástralo en el diseño. Para darle brillo, prueba <strong>Dorado 3D</strong>.</p></div>');
+  insert('<button class="wide" data-action="addImage">Añadir otra imagen</button>', '');
+  insert('<h3 class="section-title">Imágenes de este diseño</h3>', '<button class="wide primary" data-action="addImage">＋ Añadir imagen</button>');
+  insert('Cambia una imagen de tu diseño o añade otra desde tu dispositivo.', 'Para reemplazar una foto, elige Cambiar junto a su nombre.');
+  insert('Elige qué añadir al lienzo.', '¿Qué quieres añadir?');
+  insert('Prueba una composición por temática.', 'Elige un tema y prueba un diseño automático.');
+  insert('data-action="home" class="quiet">‹ Proyectos</button>','data-action="home" class="quiet">‹ Mis proyectos</button>');
   return source;
 }
