@@ -235,6 +235,7 @@ window.createVideoStudio=function({dialog,V,M,$,esc,stamp,selected,total,refresh
   if(!force&&key===shelfVersion)return;
   shelfVersion=key;shelf.querySelector('h2').textContent=sections[section][0];
   const scroll=body.scrollTop;body.innerHTML=content();filterBody();body.scrollTop=scroll;
+  if(section==='transitions')for(const b of body.querySelectorAll('.vx-sample'))b.style.setProperty('--vx-before','url('+thumb(5)+')');
   if(section==='filters'&&filters)for(const b of body.querySelectorAll('[data-key].vx-preset'))b.querySelector('img').style.filter=filters[b.dataset.key];
   if(focusedCue)body.querySelector('[data-cue="'+focusedCue+'"]')?.classList.add('vx-active');
  }
@@ -348,10 +349,11 @@ window.createVideoStudio=function({dialog,V,M,$,esc,stamp,selected,total,refresh
   c.transition='cut';await insert(c,key);
  }
  async function addPoster(i,withTitle){
-  const p=V.project,[w,h]=M.formats[p.ratio],file=await imageFile(poster(i,w,h),covers[i][0]);
-  if(!enabled()||V.project!==p)return;
+  const p=V.project,[w,h]=M.formats[p.ratio];
   if(phone())close();
   await job(async()=>{
+   const file=await imageFile(poster(i,w,h),covers[i][0]);
+   if(dialog.hidden||V.project!==p)return;
    await addFiles([file]);const c=selected();if(!c)return;
    if(withTitle){
     const [,text,,,color,style,font]=covers[i];
@@ -362,15 +364,25 @@ window.createVideoStudio=function({dialog,V,M,$,esc,stamp,selected,total,refresh
   });
  }
  async function stampLayer(type,k){
-  const p=V.project;
+  const p=V.project,end=total();
+  if(phone())close();
+  await job(async()=>{
   const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');
   if(type==='logo'){
    const logo=new Image();logo.src='assets/portada/divas.webp';await logo.decode();
    const h=512*logo.height/logo.width;ctx.drawImage(logo,0,(512-h)/2,512,h);
   }else{ctx.font='365px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(stickers[k],256,270)}
-  const f=await imageFile(canvas,type==='logo'?'Divas Agency':'Sticker '+(k+1));if(!enabled()||p!==V.project)return;
-  if(phone())close();
-  await job(async()=>{await addFiles([f],'layer');const c=selected();commitChange(()=>{c.transform.scale=type==='logo'?.28:.23;if(type==='logo'){c.transform.x=.79;c.transform.y=.15;c.duration=Math.max(.25,total()-c.start)}c.animation.end={...c.transform}});await seekSelected()});
+  const f=await imageFile(canvas,type==='logo'?'Divas Agency':'Sticker '+(k+1));if(dialog.hidden||p!==V.project)return;
+  await addFiles([f],'layer');const c=selected();
+  commitChange(()=>{
+   c.transform.scale=type==='logo'?.28:.23;
+   if(type==='logo'){c.transform.x=.79;c.transform.y=.15}
+   if(end>c.start)c.duration=Math.max(.25,Math.min(type==='logo'?end:5,end-c.start));
+   c.animation.end={...c.transform};
+  });
+  if(!phone())tool('transform',true,true);
+  await seekSelected();
+  });
  }
 
  // El proceso de voz no tiene acceso al DOM del editor, la sesión ni a sus archivos.

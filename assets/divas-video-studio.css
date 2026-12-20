@@ -151,3 +151,13 @@
 @media(max-height:600px) and (max-width:1000px){
  body:has(#divasVideoDialog:not([hidden])[data-shelf=open]) #divasBot{visibility:hidden}
 }
+
+#vxShelf .vx-sample[style]{background:var(--vx-before) center/cover}
+#vxShelf .vx-sample[style][data-effect=slide] img{transform:translateX(40%)}
+#vxShelf .vx-sample[style][data-effect=up] img{transform:translateY(30%)}
+#vxShelf .vx-sample[style][data-effect=fade] img{filter:brightness(.52)}
+#vxShelf .vx-sample[style][data-effect=dissolve] img{opacity:.6}
+#vxShelf .vx-sample[style][data-effect=wipe] img{clip-path:inset(0 40% 0 0)}
+#vxShelf .vx-sample[style][data-effect=curtain] img{clip-path:inset(0 22%)}
+#vxShelf .vx-sample[style][data-effect=flash] img{filter:brightness(2)}
+#vxShelf .vx-sample[style][data-effect=zoomIn] img{transform:scale(.68)}

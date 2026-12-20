@@ -3,6 +3,16 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 module.exports=async function testStudio(page,width,picture){
+ const M=require('../assets/divas-video-model.js');
+ const clip={id:'video',kind:'video',type:'video/webm',width:720,height:1280,size:400000,duration:50,name:'Live'};
+ const p=M.blank();p.scenes=[M.scene(clip),M.scene(clip)];
+ Object.assign(p.scenes[0],{out:22,filter:'matte',effect:'glitter',strength:.45,mirror:true});
+ Object.assign(p.scenes[1],{transition:'dissolve',transitionTime:1,blend:'soft-light',blur:1,hue:10});
+ p.captions.push({id:'frase',start:1,end:2,text:'¡Hola!'});
+ assert.deepEqual(M.normalize(p,[clip]),p);
+ assert.equal(M.visibleFrames(p,22.6)[0].held,true);
+ assert.equal(M.visibleFrames(p,23.1).length,1);
+ assert.throws(()=>M.normalize({...p,captions:[{start:3,end:2,text:'Inválido'}]},[clip]));
  const el=s=>page.locator(s),click=s=>el(s).click({timeout:6000});
  const tab=async name=>{
   if(!await el('#vxRail').isVisible())await click('#dvExplore');
@@ -51,7 +61,8 @@ module.exports=async function testStudio(page,width,picture){
   await click('#vxShelf [data-vx=detach]');await ready();
   await el('.dv-layer-bar').first().waitFor({timeout:7000});
   assert.equal(await el('#dvTrackStart').inputValue(),'0');
-  await tab('brand');await click('[data-vx=logo]');await ready();
+  await tab('brand');await click('[data-vx=logo]');
+  await el('.dv-layer-bar').nth(1).waitFor({timeout:8000});await ready();
   assert.equal(await el('.dv-layer-bar').count(),2);
   await tab('media');await picture(page,'multipista-'+width);
   console.log('PASS reimportación del video, separación de audio y marca sobrepuesta');
