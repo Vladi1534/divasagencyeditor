@@ -193,9 +193,31 @@ window.createDivasPanel = function(host,bridge){
     if(!manager){void welcomeSummary(serial);return}
     $('#quickInvite').onclick=copyInvite;
     $('#pending').onclick=()=>{if(!busy&&sessionOK()&&manager)show('team','requests')};
-    void managerSummary(serial);
+    const t=serial;
+    watchRequests(t,()=>managerSummary(t,true));
+    void managerSummary(t);
   }
-  async function managerSummary(t){
+  // Las confirmaciones pueden ocurrir en otro teléfono. Actualizar solo solicitudes,
+  // sin cerrar una ficha de emisora ni borrar lo que se estaba buscando.
+  function watchRequests(t,read){
+    let checking=false;
+    async function refresh(){
+      if(document.hidden||!usable(t)||checking||busy)return;
+      checking=true;
+      try{await read()}catch{
+        if(usable(t)&&$('#requestHint'))$('#requestHint').textContent='No pudimos actualizar. Reintentaremos en unos segundos.';
+      }finally{checking=false}
+    }
+    const timer=setInterval(refresh,30000);
+    document.addEventListener('visibilitychange',refresh);
+    window.addEventListener('focus',refresh);
+    dispose=()=>{
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange',refresh);
+      window.removeEventListener('focus',refresh);
+    };
+  }
+  async function managerSummary(t,onlyRequests=false){
     // El resumen nunca bloquea la navegación ni presenta fallos de red como un cero.
     const count=async(selector,read,one,many,empty)=>{
       try{
@@ -210,7 +232,7 @@ window.createDivasPanel = function(host,bridge){
     await Promise.all([
       count('#pending',async()=>(await request(db().rpc('divas_panel_requests'),t)).requests.length,
         '1 por revisar','por revisar','Sin pendientes'),
-      count('.inbox .tile',async()=>{
+      !onlyRequests&&count('.inbox .tile',async()=>{
         const {count,error}=await db().from('divas_cases').select('id',{count:'exact',head:true}).eq('closed',false);
         if(!error)return count;
       },'1 consulta abierta','consultas abiertas','Sin consultas abiertas')
@@ -381,16 +403,14 @@ window.createDivasPanel = function(host,bridge){
   }
   async function team(t,focus){
     const [roster,review]=await Promise.all(['divas_panel_roster','divas_panel_requests'].map(fn=>request(db().rpc(fn),t)));
-    const {members,occupied,capacity}=roster, requests=review.requests;
+    const {members,occupied,capacity}=roster;
+    let requests=review.requests;
     const active=members.filter(m=>m.active).length;
     const metric=(n,k)=>'<div class="metric"><b>'+Number(n)+'</b><small>'+k+'</small></div>';
     $('#view').innerHTML=`<div class="metrics">${metric(members.length,'Registradas')}${metric(active,'Activas')}${metric(review.approved_by_me,'Aprobadas por mí')}${metric(requests.length,'Pendientes')}</div>
       <div class="row"><p class="muted">${capacity===null?'Sin límite de accesos aprobados':occupied+' de '+capacity+' cupos ocupados'}</p>
       <button class="line" id="invite">Copiar enlace de registro</button></div><small>Comparte divas-agency.com/registro. No vence. Cada chica debe confirmar su correo antes de que puedas aprobarla.</small><input id="inviteAddress" aria-label="Enlace de registro" hidden readonly>
-      <section class="box" id="requests" tabindex="-1"><h2>Solicitudes</h2>${requests.map((r,i)=>`<article class="row item"><div><strong>${esc(r.name)}</strong><small>${esc(r.email)} · ${date(r.created)}</small>
-        <small>${r.verified?'Correo confirmado':'Falta confirmar el correo'}</small></div><div class="row">
-        <button class="line" data-verdict="reject" data-i="${i}">Rechazar</button>
-        <button class="primary" data-verdict="approve" data-i="${i}" ${r.verified?'':'disabled'}>Aprobar</button></div></article>`).join('')||'<p class="muted">No hay solicitudes pendientes.</p>'}</section>
+      <section class="box" id="requests" tabindex="-1"><h2>Solicitudes</h2><small id="requestHint">Las solicitudes se actualizan cada 30 segundos.</small><div id="requestList" aria-live="polite"></div></section>
       <section class="box"><h2>Mis emisoras</h2><small>Abre una ficha para ver sus datos o consultar su rendimiento.</small><input type="search" aria-label="Buscar emisora" placeholder="Buscar por nombre, país o ID">
       ${members.map((m,i)=>`<details class="item"><summary>${esc(m.name)} <small>${m.active?'Activa':'Suspendida'} · ${date(m.created)}</small></summary>
       <divas-permission member="${esc(m.id)}"></divas-permission>
@@ -407,14 +427,31 @@ window.createDivasPanel = function(host,bridge){
     if(focus==='requests'){
       $('#requests').focus({preventScroll:true});$('#requests').scrollIntoView({block:'start'});
     }
-    all('[data-verdict]').forEach(b=>b.onclick=()=>{
-      const r=requests[Number(b.dataset.i)],verdict=b.dataset.verdict;
-      if(!confirm('¿'+(verdict==='approve'?'Aprobar a ':'Rechazar la solicitud de ')+r.name+'?'))return;
-      void task(async token=>{
-        await request(db().rpc('divas_panel_decide',{target:r.id,verdict}),token);
-        show('team');message(verdict==='approve'?'Acceso aprobado. Ya puede entrar con su contraseña.':'Solicitud rechazada.');
+    function renderRequests(){
+      $('#requestList').innerHTML=requests.map((r,i)=>`<article class="row item"><div><strong>${esc(r.name)}</strong><small>${esc(r.email)} · ${date(r.created)}</small>
+        <small>${r.verified?'Correo confirmado':'Falta confirmar el correo'}</small></div><div class="row">
+        <button class="line" data-verdict="reject" data-i="${i}">Rechazar</button>
+        <button class="primary" data-verdict="approve" data-i="${i}" ${r.verified?'':'disabled'}>Aprobar</button></div></article>`).join('')||'<p class="muted">No hay solicitudes pendientes.</p>';
+      all('[data-verdict]').forEach(b=>b.onclick=()=>{
+        const r=requests[Number(b.dataset.i)],verdict=b.dataset.verdict;
+        if(!confirm('¿'+(verdict==='approve'?'Aprobar a ':'Rechazar la solicitud de ')+r.name+'?'))return;
+        void task(async token=>{
+          await request(db().rpc('divas_panel_decide',{target:r.id,verdict}),token);
+          show('team');message(verdict==='approve'?'Acceso aprobado. Ya puede entrar con su contraseña.':'Solicitud rechazada.');
+        });
       });
+    }
+    renderRequests();
+    watchRequests(t,async()=>{
+      const next=await request(db().rpc('divas_panel_requests'),t);
+      if(busy)return;
+      $('#requestHint').textContent='Las solicitudes se actualizan cada 30 segundos.';
+      if(JSON.stringify(requests)===JSON.stringify(next.requests))return;
+      requests=next.requests;
+      $('.team .metrics .metric:last-child b').textContent=requests.length;
+      renderRequests();
     });
+
   }
   async function support(t,id){
     if(id){

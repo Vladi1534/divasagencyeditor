@@ -348,9 +348,12 @@ async function onboarding(browser,base,width){
     await controls('#checkApprovalButton').click();
     await controls('#accountStatus').filter({hasText:'pendiente'}).waitFor();
     assert.ok(!await controls('#projects').isVisible());
-    await owner.locator('#main .back').click();
-    await owner.locator('#pending').filter({hasText:'1 por revisar'}).click();
-    await approve.waitFor();assert.ok(await approve.isEnabled());
+    const search=owner.locator('.team [type=search]');
+    await search.fill('Luna');
+    await owner.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await owner.locator('#requests [data-verdict=approve]:enabled').waitFor();
+    assert.equal(await search.inputValue(),'Luna');
+    assert.ok(await approve.isEnabled());
     owner.once('dialog',d=>d.accept());await approve.click();
     await owner.getByText('No hay solicitudes pendientes.').waitFor();
     assert.equal(record.accepted,true);
