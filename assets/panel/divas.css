@@ -28,6 +28,8 @@ html[data-theme] #projects #projectsTitle,html[data-theme] #projects .ux-project
 html[data-theme] :is(#projectsTitle,.ux-project-heading h2,#dvEmpty strong) em{font:400 1.24em/1.04 var(--divas-sign);letter-spacing:0;color:var(--da-accent);display:inline-block;transform:rotate(-3deg)}
 html[data-theme] #projects .ux-project-heading h2{font-size:clamp(24px,2.4vw,32px);margin:0}
 #projects .projects-top p.ux-welcome{font-size:15px;color:var(--da-muted);max-width:65%}
+html[data-theme] #projects.firstDesign :is(#projectCount,#projectKindFilters,.projects-tools){display:none}
+html[data-theme] #divasVideoDialog:not([data-can-capture=true]) #dvEmpty .dv-empty-flyer{display:none}
 #projects .projects-actions{max-width:460px;margin-top:20px}
 #projects .projects-actions button{min-height:48px;border-radius:30px}
 html[data-theme] #projects .projects-shortcuts{justify-content:flex-start;gap:10px}

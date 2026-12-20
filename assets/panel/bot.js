@@ -85,7 +85,7 @@
   const preferQuiet=matchMedia('(prefers-reduced-motion: reduce)');
   const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
   const pref='divas.bot.quiet';
-  let quiet=preferQuiet.matches;
+  let quiet=false;
   try{quiet=localStorage.getItem(pref)==='1'||quiet}catch{}
   root.innerHTML=`<link rel="stylesheet" href="assets/panel/bot.css?v=63">
     <div id="ring" hidden></div>
@@ -185,19 +185,26 @@
     if(!layoutFrame)layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;layout()});
   }
   // No tapar el acceso al panel, los logos de las apps ni los controles de video.
-  function clearCorner(x,y,size,oy){
+  function clearCorner(x,y,size,oy,yMax){
     const scope=inPanel()&&!currentDialog()?panel():document;
     if(!scope?.elementsFromPoint)return y;
     const controls='a,button,select,input,label,textarea,summary,.apps li,.dv-transport,.dv-playerbar,[role=button],[role=slider]';
-    const limit=oy+(window.visualViewport?.height||innerHeight)-size-5;
-    for(const steps of [0,-1,1,-2,2,-3,3,-4,4]){
-      const top=y+steps*(size+6);
-      if(top<oy+12||top>limit)continue;
-      const overlaps=[.22,.73].some(dx=>[.22,.8].some(dy=>
-        scope.elementsFromPoint(x+size*dx,top+size*dy).some(el=>el!==host&&el.closest?.(controls))));
-      if(!overlaps)return top;
+    const panelUI=scope!==document;
+    const avoid=panelUI?controls+',.metric,.muted,h1,h2,h3,p,small,strong,.bar':controls;
+    // No dejar la mascota encima de una acción o de los datos de una emisora.
+    // En pantallas llenas, asomarse un poco menos sin alejarse de la última guía.
+    let space,fit;
+    const occupied=(a,b)=>scope.elementsFromPoint(a,b).some(el=>el!==host&&el.closest?.(avoid));
+    for(const step of [0,-.55,.55,-1,1,-1.6,1.6,-2.1,2.1,-2.7,2.7]){
+      const top=y+step*size;
+      if(top<oy+10||top>yMax)continue;
+      const free=dx=>![.18,.5,.82].some(dy=>occupied(x+size*dx,top+size*dy));
+      if(!free(side ? .25 : .75))continue;
+      space??=top;
+      if(free(side ? .67 : .33)){fit=top;break}
     }
-    return y;
+    robot.classList.toggle('narrow',fit===undefined&&panelUI);
+    return fit??space??y;
   }
   const platforms=find('#plataformas');
   function layout(){
@@ -215,7 +222,10 @@
       const viewer=document.querySelector('#divasVideoDialog .dv-preview-wrap')?.getBoundingClientRect();
       if(viewer?.height>100)y=Math.min(y,viewer.bottom-oy-size-5);
     }
-    if(card.hidden||!target)y=clearCorner(x+ox,y+oy,size,oy)-oy;
+    if(card.hidden||!target){
+      const limit=phone&&video()&&!currentDialog()?y:h-size-bottom;
+      y=clearCorner(x+ox,y+oy,size,oy,limit+oy)-oy;
+    }
     robot.style.width=size+'px';
     ring.hidden=true;
     if(!card.hidden){
@@ -608,7 +618,10 @@
   function active(){lastInput=performance.now();if(peek)stopPeek()}
   for(const name of ['pointerdown','keydown','wheel','touchmove'])document.addEventListener(name,active,{capture:true,passive:true});
   robot.addEventListener('pointerenter',active);
-  preferQuiet.addEventListener('change',()=>{hideTip();schedule()});
+  preferQuiet.addEventListener('change',()=>{
+    if(still()){flight?.cancel();robot.classList.add('quiet')}
+    hideTip();
+  });
   // Los atajos del editor no reciben las teclas escritas en la pregunta.
   for(const type of ['input','click','keydown','keyup','submit','pointerdown'])root.addEventListener(type,e=>{
     e.stopPropagation();

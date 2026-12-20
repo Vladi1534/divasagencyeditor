@@ -164,7 +164,7 @@ export function prepareEditor(source, access) {
   insert('DIVAS · TU ESTUDIO CREATIVO','DIVAS AGENCY');
   insert('Un poco de ti. Mucho estilo.', 'Crea desde cero, usa tu foto o elige una plantilla.');
   insert('Elige una imagen de la plantilla o sube tu archivo original.', 'Cambia una imagen de tu diseño o añade otra desde tu dispositivo.');
-  insert('Toca un texto para cambiar su contenido, tamaño, color y fuente.', 'Selecciona un texto para cambiar su contenido, tamaño o estilo.');
+  insert('<p class="help">Toca un texto para cambiar su contenido, tamaño, color y fuente.</p>', '${list.length?\'<p class="help">Selecciona un texto para cambiar su contenido, tamaño o estilo.</p>\':""}');
   insert('if(!q)return null;\n  if(/manual|documento', `if(!q)return null;
   if(/regalos?|diamantes?|buzzcast/.test(q))return 'buzzGifts';
   if(/manual|documento`);
@@ -193,12 +193,13 @@ export function prepareEditor(source, access) {
   insert('<button class="nv-home"', '<div id="resumeProject" hidden></div><div class="specialProjects"><button class="nv-home"');
   insert('<p id="storageNotice"', '</div><p id="storageNotice"');
   insert("const filtered=search||filter!=='todos'||PV.kind!=='todos',", "const filtered=search||filter!=='todos'||(all.length>0&&PV.kind!=='todos'),");
+  insert("$('projectCount').textContent=loading?", "$('projects').classList.toggle('firstDesign',!all.length&&!filtered&&!PV.error);$('projectCount').textContent=loading?");
   insert('Tu próximo proyecto empieza aquí','Aquí verás tus proyectos');
   insert('Crea un diseño o un vídeo. Ambos aparecerán aquí para retomarlos cuando quieras.', 'Cuando guardes tu primer diseño, podrás volver aquí para seguir editándolo.');
   insert('<p class="layer-dock-hint">De delante hacia atrás</p>',
     '<p class="layer-dock-hint">${S.doc.capas.length?"Lo que está arriba va delante. Arrastra para cambiar el orden.":"Cada foto o texto que añadas aparecerá aquí. Podrás moverlo por separado."}</p>');
   insert('<p class="help">Añade tu primer texto para empezar.</p>', '<div class="startTip"><b>Tu primer texto</b><p>Pulsa <strong>+ Texto</strong>, escribe tu mensaje y arrástralo en el diseño. Para darle brillo, prueba <strong>Dorado 3D</strong>.</p></div>');
-  insert('<button class="wide" data-action="addImage">Añadir otra imagen</button>', '');
+  insert(').join("")+\n    `<button class="wide" data-action="addImage">Añadir otra imagen</button>`;', ').join("");');
   insert('<h3 class="section-title">Imágenes de este diseño</h3>', '<button class="wide primary" data-action="addImage">＋ Añadir imagen</button>');
   insert('Cambia una imagen de tu diseño o añade otra desde tu dispositivo.', 'Para reemplazar una foto, elige Cambiar junto a su nombre.');
   insert('Elige qué añadir al lienzo.', '¿Qué quieres añadir?');

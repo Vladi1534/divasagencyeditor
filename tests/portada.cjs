@@ -179,6 +179,7 @@ async function testMascot(browser,base) {
     await page.reload();
     await page.locator('#divasBot #robot[data-edge=left]').waitFor();
     await page.emulateMedia({reducedMotion:'reduce'});
+    await page.locator('#divasBot #robot.quiet').waitFor();
     await page.clock.fastForward(26000);
     assert.equal(await robot.getAttribute('data-edge'),'left');
     assert.equal(await robot.evaluate(el=>el.getAnimations({subtree:true}).length),0);
