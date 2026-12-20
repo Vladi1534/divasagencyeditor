@@ -28,7 +28,25 @@ async function connect(page, base) {
     if (url.origin === base) return route.continue();
     if(url.origin==='https://www.tiktok.com'&&url.pathname.startsWith('/player/v1/')){
       (state.players??=[]).push(req.url());
-      return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Video local</title><p>Vista de prueba</p>'});
+      return route.fulfill({contentType:'text/html',body:`<!doctype html><title>Video local</title><p>Inicio</p>
+        <script>
+          const send=(type,value)=>parent.postMessage({type,value,'x-tiktok-player':true},'${base}');
+          const fail=location.pathname.endsWith('7720985989241474325');
+          const label=document.querySelector('p');
+          let changes=0;
+          addEventListener('message',event=>{
+            if(event.origin!=='${base}'||event.source!==parent||!event.data['x-tiktok-player'])return;
+            if(event.data.type==='unMute'){
+              changes++;
+              if(fail&&changes===1){send('onPlayerError',{errorCode:3002});return}
+              label.textContent=changes===1||fail?'Con audio':'Se forzó el sonido';
+              send('onMute',false);
+              send('onStateChange',1);
+            }
+          });
+          label.onclick=()=>{label.textContent='Silenciado';send('onMute',true);send('onStateChange',1)};
+          send('onMute',true);send('onPlayerReady');
+        </script>`});
     }
     if (!url.hostname.endsWith('.supabase.co')) return route.abort();
     const api = url.pathname;
@@ -147,7 +165,17 @@ async function visit(page,base,width) {
   await page.goto(base);
   await page.locator('#divasBot #tip').waitFor();
   assert.match(await page.locator('#divasBot #tip').textContent(),/púlsame y pregúntame/);
+  await page.evaluate(()=>document.fonts.ready);
+  assert.ok(await page.evaluate(()=>['400 36px Bodoni','400 62px Firma','400 16px Poppins','700 16px Poppins'].every(font=>document.fonts.check(font))));
   await picture(page,'inicio-'+width);
+  assert.equal(await page.locator('.app-guide').count(),3);
+  assert.equal(state.players,undefined);
+  await page.getByRole('button',{name:'Ver video de BuzzCast'}).click();
+  await page.locator('#soundRetry').click();
+  await page.frameLocator('#tikPlayer iframe').getByText('Con audio').waitFor();
+  await page.getByRole('button',{name:'Cerrar video'}).click();
+  await page.locator('#tikPlayer iframe').waitFor({state:'detached'});
+  console.log('PASS Divas, tipografías y recuperación de reproducción con audio',width);
   await page.locator('#divasBot #robot').click();
   const botName=page.locator('#divasBot #botLabel');
   assert.equal(await botName.textContent(),'🤖DivasBot💋');
@@ -555,12 +583,20 @@ async function owner(page,base,width){
   assert.equal(frameSrc.origin,'https://www.tiktok.com');
   assert.equal(frameSrc.pathname,'/player/v1/7711179559965576469');
   assert.equal(frameSrc.searchParams.get('autoplay'),'1');
-  await preview.locator('#guideDialog button').click();
+  assert.equal(frameSrc.searchParams.get('force_muted'),'0');
+  const mock=preview.frameLocator('#tikPlayer iframe');
+  await mock.getByText('Con audio').waitFor();
+  assert.ok(await preview.locator('#soundRetry').isHidden());
+  await mock.getByText('Con audio').click();
+  await mock.getByText('Silenciado').waitFor();
+  assert.ok(await preview.locator('#soundRetry').isHidden());
+  await preview.getByRole('button',{name:'Cerrar video'}).click();
   await preview.locator('#tikPlayer iframe').waitFor({state:'detached'});
   assert.equal(state.photo,undefined);
   await preview.getByRole('button',{name:'Ver video de Café'}).click();
   await preview.locator('#guideDialog video').waitFor();
-  await preview.locator('#guideDialog button').click();
+  assert.ok(await preview.locator('#guideDialog video').evaluate(v=>!v.muted&&v.volume>0));
+  await preview.getByRole('button',{name:'Cerrar video'}).click();
   await page.locator('#endPreview').click();
   await page.locator('#remove-buzzcast').click();
   await page.getByRole('button',{name:'Publicar cambios'}).click();

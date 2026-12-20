@@ -8,9 +8,40 @@
   const media=window.DivasMedia;
   const mount=$('#tikPlayer'),source=$('#tikSource');
   const tiktok='https://www.tiktok.com';
-  let ticket=0,timer,embed;
+  const retry=$('#soundRetry');
+  let ticket=0,timer,embed,sound;
+  // Un solo intento durante el arranque. Después mandan los controles de la visitante.
+  function send(type){
+    embed?.contentWindow?.postMessage({'x-tiktok-player':true,type},tiktok);
+  }
+  function startAudio(){
+    if(!sound||sound.requested)return;
+    sound.requested=true;
+    send('unMute');
+  }
+  function checkSound(){
+    if(!sound||sound.done)return;
+    clearTimeout(sound.timer);
+    sound.timer=setTimeout(()=>{
+      if(!sound||!dialog.open)return;
+      sound.done=true;
+      if(sound.muted===true)retry.hidden=false;
+    },900);
+  }
+  retry.onclick=()=>{
+    if(!dialog.open)return;
+    retry.hidden=true;status.textContent='';
+    if(embed){send('unMute');send('play')}
+    else if(!video.hidden){video.muted=false;playFile(ticket)}
+  };
+  function playFile(turn){
+    video.play().catch(error=>{
+      if(turn!==ticket||!dialog.open||video.error||error.name==='AbortError')return;
+      retry.hidden=false;
+    });
+  }
   function stop(){
-    ++ticket;clearTimeout(timer);embed=null;
+    ++ticket;clearTimeout(timer);clearTimeout(sound?.timer);sound=null;embed=null;retry.hidden=true;
     mount.replaceChildren();mount.hidden=true;source.hidden=true;source.removeAttribute('href');
     video.pause();video.hidden=true;video.removeAttribute('src');video.load();
     dialog.classList.remove('vertical');status.textContent='';
@@ -35,7 +66,8 @@
     player.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';
     player.allowFullscreen=true;
     player.referrerPolicy='strict-origin-when-cross-origin';
-    player.src=tiktok+'/player/v1/'+id+'?autoplay=1&controls=1&rel=0&music_info=0&description=0';
+    sound={requested:false,started:false,muted:null,done:false};
+    player.src=tiktok+'/player/v1/'+id+'?autoplay=1&force_muted=0&volume_control=1&controls=1&rel=0&music_info=0&description=0';
     mount.hidden=false;source.hidden=false;source.href=media.watch(id);
     dialog.classList.add('vertical');embed=player;
     timer=setTimeout(()=>{if(embed===player)status.textContent='Si no comienza, pulsa ▶ o abre el video en TikTok.'},9000);
@@ -45,12 +77,27 @@
     if(!embed||!dialog.open||e.origin!==tiktok||e.source!==embed.contentWindow||!e.data?.['x-tiktok-player'])return;
     const {type,value}=e.data;
     if(type==='onPlayerReady'){
-      clearTimeout(timer);status.textContent='';
+      startAudio();
+    }else if(type==='onMute'&&typeof value==='boolean'){
+      sound.muted=value;
+      if(!value){
+        retry.hidden=true;
+        if(sound.requested)sound.done=true;
+      }
     }else if(type==='onStateChange'&&Number(value)===1){
       clearTimeout(timer);status.textContent='';
+      if(!sound.started){
+        sound.started=true;
+        // Algunos reproductores inicializan el silencio después de emitir ready.
+        if(sound.requested&&sound.muted===true&&!sound.done)send('unMute');
+        else startAudio();
+        checkSound();
+      }
     }else if(type==='onPlayerError'||type==='onError'){
       clearTimeout(timer);
-      status.textContent=value?.errorCode===3002?'Pulsa ▶ para iniciar el video.':'No se pudo iniciar aquí. Puedes verlo directamente en TikTok.';
+      const blocked=Number(value?.errorCode??value)===3002;
+      retry.hidden=!blocked;
+      status.textContent=blocked?'':'No se pudo iniciar aquí. Puedes verlo directamente en TikTok.';
     }
   });
   async function openGuide(key,name,path,local,id){
@@ -62,8 +109,8 @@
     try{
       const src=local||await signed('divas-guides',path);
       if(turn!==ticket||!dialog.open)return;
-      status.textContent='';video.hidden=false;video.src=src;
-      video.play().catch(()=>{if(turn===ticket&&dialog.open&&!video.error)status.textContent='Pulsa ▶ para iniciar el video.'});
+      status.textContent='';video.hidden=false;video.defaultMuted=false;video.muted=false;video.src=src;
+      playFile(turn);
     }catch{if(turn===ticket)status.textContent='La guía no está disponible en este momento. Vuelve a intentarlo.'}
   }
   const original=$('.photo picture'),mobile=matchMedia('(max-width:760px)');
@@ -87,13 +134,14 @@
   function links(data,local={}){
     let count=0;
     document.querySelectorAll('.apps li').forEach((li,i)=>{
-      const key=keys[i],file=data[key],name=li.textContent.trim();
+      const key=keys[i],file=data[key],name=li.querySelector('.app-name').textContent.trim();
       const blob=previewBlob(local[key]),id=media.post(data,key);
       const path=typeof file==='string'&&file.startsWith(key+'/')&&/^\w+\/[\da-f-]{36}\.(mp4|webm)$/.test(file)?file:null;
       const prev=li.querySelector('button');
       if(!blob&&!path&&!id){if(prev)prev.replaceWith(...prev.childNodes);return}
       const b=prev||document.createElement('button');
       if(!prev){
+        b.type='button';b.setAttribute('aria-describedby','playHint');
         b.className='app-guide';b.setAttribute('aria-label','Ver video de '+name);
         b.append(...li.childNodes);li.append(b);
       }
@@ -126,7 +174,7 @@
     if(data.headline!=='Brilla en vivo'||data.signature!=='con Divas'){
       function fit(){
         const h=$('#titulo');h.style.fontSize='';
-        const w=Math.max($('#headline').offsetWidth,$('#signature').offsetWidth);
+        const w=Math.max($('#headline').offsetWidth,$('.script').offsetWidth*(mobile.matches?1.44:1.33));
         const available=Math.min(innerWidth*(innerWidth<=760?.82:.44),680);
         if(w>available)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*available/w+'px';
       }
@@ -143,5 +191,5 @@
     const fallback=setTimeout(()=>links({}),4500);
     fetch(api+'/rest/v1/divas_landing?select=*&limit=1',{headers,credentials:'omit',cache:'no-store'})
       .then(r=>r.ok?r.json():[]).then(rows=>rows?.[0]?render(rows[0]):links({})).catch(()=>links({})).finally(()=>clearTimeout(fallback));
-  }
+  }else links({});
 })();
