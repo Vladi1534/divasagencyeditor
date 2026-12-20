@@ -30,7 +30,7 @@ export function prepareEditor(source, access) {
   <link rel="stylesheet" href="assets/panel/ia.css?v=58">
 <script src="assets/panel/ia.js?v=58"></script>
 <script defer src="assets/panel/bot.js?v=60"></script>
-<script src="assets/panel/gifts.js?v=60"></script>
+<script src="assets/panel/gifts.js?v=60.1"></script>
 <script src="assets/panel/panel.js?v=59"></script>
 <style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast,#divasGuide,#divasBot){display:none!important}</style>
 </head>`);

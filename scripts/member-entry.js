@@ -95,7 +95,7 @@ async function recoverBuzz(p){
     const item=await cloudResult(A.client.from('divas_gifts').select('code,png').eq('code',row.code).maybeSingle());
     const g=buzz.metadata({...row,mode:'original',card:item?.png});if(!g)continue;
     if(g.card!==p.original){
-      if(await buzz.variant(g,'icon')!==p.original)continue;
+      if(await buzz.variant(g,'icon')!==p.original&&await buzz.icon(g.card,true)!==p.original)continue;
       g.mode='icon';
     }
     assertAssetContext(intent);
