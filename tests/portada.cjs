@@ -10,6 +10,10 @@ const session = {user, access_token:'local-test-only', refresh_token:'test', tok
 // No browser request may leave the local test server.
 async function connect(page, base) {
   const state = {membership:'active', role:'editor', requests:[],errors:[]};
+  let emitterIA=false;
+  const other='22222222-2222-4222-8222-222222222222';
+  const permissions=()=>({enabled:state.role==='admin'||!!state.ai,manage:state.role==='admin',site:state.role==='admin'||state.title==='Dueña'&&!!state.ai,
+    ...(state.role==='admin'?{people:[{id:user.id,name:'Andrea',self:true,enabled:true,active:true},{id:other,name:'Luna',enabled:emitterIA,active:true}]}:{})});
   const samplePng=await page.evaluate(()=>{
     const c=document.createElement('canvas');c.width=180;c.height=200;
     const ctx=c.getContext('2d');ctx.fillStyle='#1b1b20';ctx.fillRect(0,0,180,200);
@@ -26,6 +30,22 @@ async function connect(page, base) {
     const api = url.pathname;
     state.requests.push(api);
     const reply = (json,status=200) => route.fulfill({status,json,headers:{'Access-Control-Allow-Origin':'*'}});
+    if(api.endsWith('/divas_ai_state'))return reply(permissions());
+    if(api.endsWith('/divas_ai_set')){
+      const body=req.postDataJSON();
+      if(state.role!=='admin'||body.person!==other)return reply({},403);
+      emitterIA=body.allow_ai;state.grant=emitterIA;return reply(permissions());
+    }
+    if(api.endsWith('/functions/v1/divas-ai')){
+      const body=req.postDataJSON();state.asked=body;
+      if(!permissions().enabled)return reply({error:'denied'},403);
+      if(body.kind==='status')return reply({ready:!!state.connected});
+      if(!state.connected)return reply({error:'setup'},503);
+      if(body.kind==='site')return reply({answer:'Listo para revisar',value:'Divas en vivo'});
+      if(body.kind==='tool')return reply({answer:'Revisa tu filtro',name:'Rosa mate',changes:{fotoGlamour:18,fotoTinte:7}});
+      if(body.kind==='create'||body.kind==='edit')return reply({image:samplePng.split(',')[1]});
+      return reply({answer:'Aquí está tu propuesta.'});
+    }
     if (api.endsWith('/token')) {
       if (req.postDataJSON().password === 'invalid') return reply({error_code:'invalid_credentials',msg:'Invalid login credentials'},400);
       return reply(session);
@@ -37,7 +57,7 @@ async function connect(page, base) {
     ] : []);
     if (api.endsWith('/divas_access_requests')) return reply(state.membership==='denied' ? [] :
       [{user_id:user.id,status:state.membership,display_name:'Prueba'}]);
-    if (api.endsWith('/divas_admin_accounts')) return reply({ok:true, members:[{display_name:'Luna',user_id:user.id,role:'editor',active:true,account_title:'Emisora',email:user.email}], requests:[],
+    if (api.endsWith('/divas_admin_accounts')) return reply({ok:true, members:[{display_name:'Luna',user_id:other,role:'editor',active:true,account_title:'Emisora',email:user.email}], requests:[],
       settings:{version:1,member_limit:10,app_url:base+'/editor'}});
     if (api.endsWith('/divas_admin_access_summary')) return reply({pending:0,ready:0});
     if (api.endsWith('/divas_panel_roster')) return reply({members:[{id:user.id,name:'Isabel',active:true,created:'2026-12-01',profile:{alias:'Luna'}}],capacity:null,occupied:2});
@@ -189,6 +209,9 @@ async function visit(page,base,width) {
   assert.equal(await page.locator('#divasPanel [data-page=landing]').count(),0);
   assert.equal(await page.locator('#divasPanel [data-page=team]').count(),0);
   await picture(page,'emisora-'+width);
+  await page.locator('#divasBot #robot').click();
+  assert.ok(!await page.locator('#divasBot #iaOpen').isVisible());assert.equal(state.asked,undefined);
+  await page.locator('#divasBot #exit').click();
   await askBot(page,'Cambiar rango','.tile[data-page=support]');
   assert.equal(await page.locator('#resourceManager').isVisible(),false);
   await askBot(page,'¿Cómo registro mis horas?','#addDay','bot-jornada-'+width,{next:'#platform'});
@@ -286,6 +309,48 @@ async function adminStats(page,base,width) {
   await page.locator('#launchEditor').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   await picture(page,'panel-'+width);
+  page.on('dialog',d=>d.accept());
+  const openAI=async()=>{await page.locator('#divasBot #robot').click();await page.locator('#divasBot #iaOpen').click();await page.locator('#divasAI[open]').waitFor()};
+  await openAI();
+  await page.locator('#iaSetup').waitFor();await page.locator('#iaStatus').filter({hasText:'Falta conectar'}).waitFor();
+  await picture(page,'ia-inicio-'+width);await page.locator('#iaClose').click();
+  await page.locator('.tile[data-page=support]').click();
+  await page.locator('divas-permission select').selectOption({label:'Luna'});
+  await page.getByRole('button',{name:'Otorgar IA · Luna'}).click();
+  await page.getByRole('button',{name:'Retirar IA · Luna'}).waitFor();
+  assert.equal(state.grant,true);await picture(page,'ia-soporte-'+width);
+  await page.locator('#main .back').click();
+  state.connected=true;
+  await openAI();
+  await page.locator('#iaModes [data-mode=site]').click();
+  await page.locator('#iaPoint').click();
+  await page.frameLocator('#iaPick iframe').locator('#headline[role=button]').click();
+  await page.locator('#iaText').fill('Cambia el título');
+  await page.locator('#iaSend').click();
+  await page.locator('#iaResult button').waitFor();
+  assert.equal(state.asked.field,'headline');assert.equal(state.saved,undefined);
+  await picture(page,'ia-portada-'+width);
+  await page.locator('#iaResult button').click();
+  assert.equal(await page.locator('#publishForm [name=headline]').inputValue(),'Divas en vivo');
+  assert.equal(state.saved,undefined);
+  await page.locator('#main .back').click();
+  await page.locator('#launchEditor').click();
+  await page.locator('#projects [data-action=newDesign]').first().click();
+  await page.locator('[data-action=blankStart]').click();await page.locator('#createFormatButton').click();
+  await openAI();await page.locator('#iaModes [data-mode=edit]').click();
+  await page.locator('#iaText').fill('Hazlo rosado');await page.locator('#iaSend').click();
+  await page.locator('#iaResult img').waitFor();
+  assert.ok(state.asked.image.startsWith('data:image/jpeg;base64,'));
+  await page.locator('#iaResult button').click();await page.locator('#divasAI').waitFor({state:'hidden'});
+  await openAI();await page.locator('#iaModes [data-mode=tool]').click();
+  await page.locator('#iaText').fill('Un filtro rosa');await page.locator('#iaSend').click();
+  await page.getByRole('button',{name:'Guardar ajuste'}).click();
+  await page.locator('#iaTools').getByRole('button',{name:'Rosa mate'}).waitFor();
+  await picture(page,'ia-filtro-'+width);
+  await page.getByRole('button',{name:'Aplicar a mi foto'}).click();
+  await page.locator('#divasAI').waitFor({state:'hidden'});
+  await page.reload();await page.locator('#launchEditor').waitFor();
+  console.log('PASS permiso IA, soporte, portada por clic, edición y ajuste reutilizable',width);
   await page.locator('#theme').click();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.reload();
@@ -300,6 +365,8 @@ async function adminStats(page,base,width) {
   assert.ok(await page.locator('#homeVisits').evaluate(el=>el.scrollWidth<=el.clientWidth));
   assert.equal(await page.locator('.roleSwitch [aria-current]').textContent(),'✓ Emisora');
   assert.equal(await page.locator('#resourceManager .admin-tabs').isVisible(),false);
+  await page.getByRole('button',{name:'Retirar IA · Luna'}).click();
+  await page.getByRole('button',{name:'Otorgar IA · Luna'}).waitFor();assert.equal(state.grant,false);
   await picture(page,'visitas-'+width);
   await guide(page,'#resourceManager [data-guide=agency]','Cuentas, rangos y accesos');
   state.statsError = true;

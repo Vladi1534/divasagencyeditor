@@ -87,7 +87,7 @@
   const pref='divas.bot.quiet';
   let quiet=preferQuiet.matches;
   try{quiet=localStorage.getItem(pref)==='1'||quiet}catch{}
-  root.innerHTML=`<link rel="stylesheet" href="assets/panel/bot.css?v=56">
+  root.innerHTML=`<link rel="stylesheet" href="assets/panel/bot.css?v=57">
     <div id="ring" hidden></div>
     <button type="button" id="robot" aria-label="Preguntar a Divas Bot" aria-controls="card" aria-expanded="false">
       <span class="ride">${mascot}</span>
@@ -98,6 +98,7 @@
       <div id="response" aria-live="polite"><h2 id="title"></h2><p id="copy"></p></div>
       <div id="chat">
         <form id="question"><input id="ask" maxlength="160" type="search" required autocomplete="off" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta a Divas Bot"><button aria-label="Preguntar" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+        <button type="button" class="primary" id="iaOpen" hidden>Crear y conversar con IA</button>
         <div id="suggest"></div><div class="foot"><button type="button" id="pause"></button><button type="button" id="side">Cambiar lado</button></div>
       </div>
       <div id="steps" hidden><button type="button" id="prev">‹ Anterior</button><span id="position"></span><button type="button" id="next">Siguiente ›</button></div>
@@ -119,7 +120,7 @@
     margin:'0',padding:'0',border:'none',overflow:'visible',background:'transparent',zIndex:'2147483600'});
   function sync(){
     const dlg=currentDialog();
-    const blocked=['divasGuide','guideDialog','recoveryDialog','removalDialog'].includes(dlg?.id)||
+    const blocked=!!find('#divasAI[open]')||['divasGuide','guideDialog','recoveryDialog','removalDialog'].includes(dlg?.id)||
       document.documentElement.hasAttribute('data-locked')&&!account()||!!document.fullscreenElement;
     const parent=blocked?document.body:dlg||document.body;
     if(blocked||host.parentNode!==parent){
@@ -259,7 +260,17 @@
     card.hidden=false;card.scrollTop=0;
     robot.setAttribute('aria-expanded','true');schedule();
   }
+  function iaButton(){ $('#iaOpen').hidden=!window.DivasAI?.enabled||!!currentDialog() }
+  document.addEventListener('divas-ai-change',iaButton);
+  function invokeAI(initial='',mode='chat'){
+    close(false);
+    if(modal()==='helpDialog')currentDialog().close();
+    window.DivasAI.open(initial,mode);
+  }
+  $('#iaOpen').onclick=()=>invokeAI();
   function question(message){
+    iaButton();
+    if(bridge())void window.DivasAI?.refresh();
     sequence++;pending=false;target=null;hideTip();
     openedFrom=robot;
     $('#chat').hidden=false;$('#steps').hidden=$('#follow').hidden=true;
@@ -452,6 +463,14 @@
   $('#next').onclick=()=>showStep(step+1);
   async function ask(raw){
     if(!raw.trim())return;
+    const intentText=normal(raw);
+    if(window.DivasAI?.enabled&&(!currentDialog()||modal()==='helpDialog')){
+      if(window.DivasAI.site&&/(cambia|modifica|reescri|mejora|edita).*(pagina|portada|sitio web)/.test(intentText)&&!/^(¿?como|donde)/.test(intentText))return invokeAI(raw,'site');
+      if(canvas()&&/(crea|hazme|genera|disena).*(filtro|efecto|ajuste|herramienta)/.test(intentText))return invokeAI(raw,'tool');
+      if(canvas()&&/(crea|hazme|genera|disena).*(imagen|flyer|afiche|fondo)/.test(intentText))return invokeAI(raw,'create');
+      if(canvas()&&/(edita|transforma|retoca|modifica).*(foto|imagen|diseno|flyer)/.test(intentText))return invokeAI(raw,'edit');
+      if(/^ia\b/.test(intentText))return invokeAI(raw);
+    }
     const ticket=++sequence;
     pending=true;hideTip();target=null;
     input.blur();input.value='';
