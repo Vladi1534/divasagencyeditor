@@ -184,6 +184,49 @@ async function askBot(page,q,selector,photo,opts={}){
     await page.locator('#divasGuide').waitFor({state:'hidden'});
   }else await page.locator('#divasBot #exit').click();
 }
+async function testDrag(browser,base,width){
+  const mobile=width===390;
+  const page=await browser.newPage({viewport:{width,height:820},hasTouch:mobile,isMobile:mobile});
+  try{
+    const state=await connect(page,base);
+    const cdp=mobile?await page.context().newCDPSession(page):null;
+    const touch=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[{...point,id:1}]:[]});
+    const robot=page.locator('#divasBot #robot'),marker=page.locator('#divasBot #landing');
+    await page.goto(base);
+    await robot.waitFor();await page.waitForTimeout(480);
+    assert.equal(await robot.evaluate(el=>getComputedStyle(el).touchAction),'none');
+    async function pull(edge,x,y,grip,rx,ry,cancel=false){
+      const b=await robot.boundingBox();
+      const start={x:Math.round(b.x+rx*b.width),y:Math.round(b.y+ry*b.height)};
+      if(mobile){await touch('touchStart',start);await touch('touchMove',{x,y})}
+      else{await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(x,y,{steps:6})}
+      await marker.waitFor({timeout:2300});
+      assert.equal(await robot.getAttribute('data-pull'),grip);
+      if(mobile)await touch(cancel?'touchCancel':'touchEnd');else await page.mouse.up();
+      await marker.waitFor({state:'hidden'});await page.waitForTimeout(305);
+      assert.equal(await robot.getAttribute('data-edge'),edge);
+      assert.equal(await robot.getAttribute('aria-expanded'),'false');
+      const r=await robot.boundingBox();
+      assert.ok(({left:r.x,right:width-r.x-r.width,top:r.y,bottom:820-r.y-r.height})[edge]<=6,JSON.stringify(r));
+    }
+    await pull('left',16,355,'feet',.5,.84);
+    await pull('top',width/2,27,'fly',.81,.57);
+    await pull('right',width-22,410,'float',.49,.47);
+    await pull('bottom',width/2,795,'fly',.2,.55);
+    if(mobile)await pull('bottom',12,390,'float',.45,.42,true);
+    await page.reload();
+    await page.locator('#divasBot #robot[data-edge=bottom]').waitFor();
+    if(mobile)await robot.tap();else await robot.click();
+    await page.locator('#divasBot #card').waitFor();
+    await page.locator('#divasBot #exit').click();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await pull('left',22,290,'float',.5,.5);
+    await robot.press('Enter');
+    await page.locator('#divasBot #card').waitFor();
+    assert.deepEqual(state.errors,[]);
+    console.log('PASS arrastre DivasBot',width,mobile?'dedo':'mouse','cuatro bordes, tres gestos, recuerdo y teclado');
+  }finally{await page.close()}
+}
 async function testMascot(browser,base) {
   const page=await browser.newPage({viewport:{width:390,height:840}});
   try{
@@ -306,6 +349,7 @@ async function onboarding(browser,base,width){
 }
 async function visit(page,base,width) {
   await onboarding(page.context().browser(),base,width);
+  await testDrag(page.context().browser(),base,width);
   if(width===390)await testMascot(page.context().browser(),base);
   const state = await connect(page,base);
   await page.goto(base);

@@ -59,3 +59,24 @@ p{margin:0 0 14px;color:var(--da-muted);font-size:14px}
 #steps button{padding:0 4px;background:transparent;font-size:13px}
 #steps button:disabled{cursor:default;color:var(--da-muted);opacity:.56}
 #iaOpen{width:100%;margin-top:10px;font-size:14px;min-height:42px}
+
+/* El gesto es exclusivo de la mascota. El resto del editor conserva el desplazamiento táctil. */
+#robot{touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#robot[data-edge=top]{--turn:0;--peek:-19%}
+#robot[data-edge=bottom]{--turn:0;--peek:23%}
+#robot:is([data-edge=top],[data-edge=bottom]):not(.quiet):not(:focus-visible,:hover)[aria-expanded=false] .ride svg{transform:translateY(var(--peek)) rotate(-6deg)}
+#landing{pointer-events:none;position:absolute;border-radius:10px;background:#ec246e;box-shadow:0 0 0 1px #fffb,0 0 10px #e21961b3;z-index:1}
+#robot[data-pull]{cursor:grabbing;filter:none;z-index:4}
+#robot[data-pull] .ride svg{transform:none!important;transition:none!important}
+#robot[data-pull]:not(.quiet) .ride{filter:drop-shadow(0 8px 6px #7a1a4938)}
+#robot[data-pull=feet]:not(.quiet) .ride{transform-origin:50% 89%;animation:swing .62s ease-in-out infinite alternate}
+#robot[data-pull=fly]:not(.quiet) .ride{transform-origin:center;animation:takeoff .52s ease-in-out infinite alternate}
+#robot[data-pull=fly]:not(.quiet) .wave{animation:none;transform:rotate(-21deg) translate(-5px,-12px)}
+#robot[data-pull=fly]:not(.quiet)::before{content:"";position:absolute;top:49%;left:15%;width:70%;height:3px;border-radius:100%;background:#fff;box-shadow:0 -6px 0 #ffbbcd,0 6px 0 #ffcd74,0 0 5px #e52b79;pointer-events:none;animation:trail .32s ease-out infinite}
+#robot[data-pull=float]:not(.quiet) .ride{transform-origin:center;animation:floatBot .6s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-29deg)}to{transform:rotate(29deg)}}
+@keyframes takeoff{from{transform:rotate(calc(var(--dir)*42deg))}to{transform:translateY(-7%) rotate(calc(var(--dir)*55deg))}}
+@keyframes trail{from{transform:translateX(calc(var(--dir)*-65%)) scaleX(.6)}to{transform:translateX(calc(var(--dir)*-130%));opacity:0}}
+@keyframes floatBot{from{transform:rotate(-6deg)}to{transform:translateY(-11%) rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){#robot::before{display:none}}
+

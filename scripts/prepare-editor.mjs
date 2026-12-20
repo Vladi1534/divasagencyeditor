@@ -31,7 +31,7 @@ export function prepareEditor(source, access) {
 <script src="assets/panel/guia.js?v=63"></script>
   <link rel="stylesheet" href="assets/panel/ia.css?v=58">
 <script src="assets/panel/ia.js?v=58"></script>
-<script defer src="assets/panel/bot.js?v=63"></script>
+<script defer src="assets/panel/bot.js?v=64"></script>
 <script src="assets/panel/gifts.js?v=60.1"></script>
 <script src="assets/portada/medios.js?v=61"></script>
 <script src="assets/panel/portada.js?v=61"></script>
@@ -80,7 +80,7 @@ export function prepareEditor(source, access) {
     <div class="joinSteps"><strong>1. Tus datos</strong><span>2. Confirmación</span><span>3. Aprobación</span></div>
     <p id="joinNotice" tabindex="-1" role="alert" hidden></p>`);
   insert('<form id="loginForm">',`<form id="loginForm">
-    <div id="joinMail" tabindex="-1" role="status" hidden><strong>Revisa tu correo</strong><p>Abre el enlace de Divas y vuelve a entrar con tu contraseña. Si ya tenías una cuenta, puedes entrar ahora.</p>
+    <div id="joinMail" tabindex="-1" role="status" hidden><strong>Revisa tu correo</strong><p>Busca el mensaje de Divas Agency en tu bandeja o en spam. Confirma tu correo y entra con tu contraseña. Si ya tienes cuenta, puedes entrar ahora.</p>
     <button id="fixJoinEmail" type="button">Corregir mi correo</button></div>`);
   insert('Confirma tu correo. El administrador revisará tu solicitud antes de darte acceso a la agencia.', 'El equipo de Divas revisará tu solicitud cuando confirmes tu correo.');
   insert('El administrador debe aprobar tu acceso. Esta ventana lo comprueba cada 30 segundos; no necesitas registrarte otra vez ni cambiar la contraseña.', 'La agencia revisará tu solicitud. Comprobamos tu acceso cada 30 segundos. Si cierras esta ventana, vuelve a entrar con el mismo correo y contraseña.');

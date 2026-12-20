@@ -87,9 +87,10 @@
   const pref='divas.bot.quiet';
   let quiet=false;
   try{quiet=localStorage.getItem(pref)==='1'||quiet}catch{}
-  root.innerHTML=`<link rel="stylesheet" href="assets/panel/bot.css?v=63">
+  root.innerHTML=`<link rel="stylesheet" href="assets/panel/bot.css?v=64">
     <div id="ring" hidden></div>
-    <button type="button" id="robot" aria-label="Preguntar a Divas Bot" aria-controls="card" aria-expanded="false">
+    <div id="landing" hidden aria-hidden="true"></div>
+    <button type="button" id="robot" title="Arrástrame a un borde o pulsa para preguntar" aria-description="Puedes arrastrarme a cualquier borde o cambiar de lado desde el menú." aria-label="Preguntar a Divas Bot" aria-controls="card" aria-expanded="false">
       <span class="ride">${mascot}</span>
     </button>
     <div id="tip" hidden></div>
@@ -106,19 +107,25 @@
     </section>`;
   const robot=$('#robot'),card=$('#card'),tip=$('#tip'),ring=$('#ring'),input=$('#ask');
   let target,topic,sequence=0,tipTimer,layoutFrame,openedFrom,ready=false;
-  // El sitio y el editor comparten solo el borde y la altura relativa dentro de la pestaña.
+  // Una posición relativa compartida por la portada y los editores de esta pestaña.
   const dockKey='divas.bot.borde';
   let side=false,level=1,pinned=false,lastPoint,flight,peek,peekTimer,dockedTarget;
+  let anchor='',along=.5,drag=null,returnFrom=null,suppressTap=false;
+  const landing=$('#landing');
   let lastInput=performance.now(),visit=0;
   try{
     const d=JSON.parse(sessionStorage.getItem(dockKey));
     if(typeof d?.left==='boolean'&&Number.isFinite(d.y)&&d.y>=0&&d.y<=1){
       side=d.left;level=d.y;pinned=d.pinned===true;
+      if(['left','right','top','bottom'].includes(d.edge)&&Number.isFinite(d.along)&&d.along>=0&&d.along<=1){
+        anchor=d.edge;along=d.along;pinned=true;
+      }
     }
   }catch{}
-  function dock(left,y,stay=true){
+  function dock(left,y,stay=true,edge='',at=.5){
+    anchor=edge;along=Math.max(0,Math.min(1,at));
     side=left;level=Math.max(0,Math.min(1,y));pinned=stay;
-    try{sessionStorage.setItem(dockKey,JSON.stringify({left:side,y:level,pinned}))}catch{}
+    try{sessionStorage.setItem(dockKey,JSON.stringify({left:side,y:level,pinned,edge:anchor,along}))}catch{}
   }
   const still=()=>quiet||preferQuiet.matches;
   const ride=$('.ride');
@@ -129,20 +136,22 @@
   function position(x,y,size,guiding){
     const left=Math.round(x),top=Math.round(y);
     const pose=`translate3d(${left}px,${top}px,0)`;
-    const prev=lastPoint;
+    const prev=lastPoint,snap=returnFrom;returnFrom=null;
     const enter=!prev||prev.parent!==host.parentNode||prev.side!==side||prev.guiding;
     const newStep=guiding&&prev?.guiding!==guiding;
     robot.classList.toggle('quiet',still());
-    robot.dataset.edge=guiding?'guide':side?'left':'right';
-    if(!prev||prev.pose!==pose||prev.guiding!==guiding||prev.parent!==host.parentNode||still()){
+    robot.dataset.edge=guiding?'guide':anchor||(side?'left':'right');
+    if(snap||!prev||prev.pose!==pose||prev.guiding!==guiding||prev.parent!==host.parentNode||still()){
       const start=newStep&&prev?getComputedStyle(robot).transform:null;
       flight?.cancel();
       robot.style.transform=pose;
       robot.style.visibility='visible';
       if(!still()&&robot.animate){
-        if(newStep&&start&&start!=='none'){
+        if(snap){
+          flight=robot.animate([{transform:snap},{transform:pose}],{duration:230,easing:'cubic-bezier(.2,.85,.32,1)'});
+        }else if(newStep&&start&&start!=='none'){
           flight=robot.animate([{transform:start},{transform:pose}],{duration:460,easing:'cubic-bezier(.23,.8,.31,1)'});
-        }else if(!guiding&&enter){
+        }else if(!guiding&&enter&&!anchor){
           const shift=(side?-1:1)*size*.78;
           flight=robot.animate([{transform:`translate3d(${left+shift}px,${top}px,0)`,opacity:0},
             {transform:pose,opacity:1}],{duration:390,easing:'cubic-bezier(.18,.82,.31,1)'});
@@ -169,6 +178,7 @@
       document.documentElement.hasAttribute('data-locked')&&!account()||!!document.fullscreenElement;
     const parent=blocked?document.body:dlg||document.body;
     if(blocked||host.parentNode!==parent){
+      if(drag)finishDrag(null,true);
       if(host.parentNode&&!card.hidden&&!pending)close(false);
       if(host.parentNode!==parent||blocked){
         stopPeek();flight?.cancel();lastPoint=null;robot.style.visibility='hidden';
@@ -208,7 +218,7 @@
   }
   const platforms=find('#plataformas');
   function layout(){
-    if(host.hidden||!ready)return;
+    if(host.hidden||!ready||drag)return;
     const vv=window.visualViewport,w=vv?.width||innerWidth,h=vv?.height||innerHeight;
     const ox=vv?.offsetLeft||0,oy=vv?.offsetTop||0;
     const phone=w<650,work=canvas()||video(),small=phone||!!currentDialog()||work;
@@ -223,10 +233,16 @@
       if(viewer?.height>100)y=Math.min(y,viewer.bottom-oy-size-5);
     }
     // Al lado de una columna de herramientas, reservar espacio real bajo la última opción.
-    if(card.hidden)document.documentElement.toggleAttribute('data-bot-rail',!!(side&&work));
-    const rail=side&&work&&!currentDialog()&&document.documentElement.hasAttribute('data-bot-rail')
+    if(card.hidden)document.documentElement.toggleAttribute('data-bot-rail',!!(side&&work&&!anchor));
+    const rail=!anchor&&side&&work&&!currentDialog()&&document.documentElement.hasAttribute('data-bot-rail')
       ?find(video()?'#vxRail':'#toolRail')?.getBoundingClientRect():null;
-    if(rail?.height&&rail.bottom+size+4<=oy+h&&rail.left>=ox){
+    if(anchor){
+      // Al alternar herramientas conserva el punto elegido, incluso en otro tamaño de pantalla.
+      const vertical=anchor==='left'||anchor==='right';
+      x=vertical?(side?edge:w-size-edge):clamp(along*w-size/2,edge,w-size-edge);
+      y=vertical?clamp(along*h-size/2,edge,h-size-edge):anchor==='top'?edge:h-size-edge;
+      robot.classList.remove('narrow');
+    }else if(rail?.height&&rail.bottom+size+4<=oy+h&&rail.left>=ox){
       x=rail.left-ox+5;y=rail.bottom-oy+4;
       robot.classList.remove('narrow');
     }else if(card.hidden||!target){
@@ -249,7 +265,7 @@
         const r=target.getBoundingClientRect(),l=r.left-ox,t=r.top-oy,b=r.bottom-oy,right=r.right-ox;
         if(t<h&&b>0&&l<w&&right>0){
           guiding=target;
-          if(dockedTarget!==target){
+          if(!anchor&&dockedTarget!==target){
             const center=(l+right)/2;
             dock(Math.abs(center-w/2)<8?side:center<w/2,(t+b)/(2*h));
             dockedTarget=target;
@@ -287,7 +303,7 @@
     x=clamp(x,0,w-size);y=clamp(y,0,h-size);
     if(!tip.hidden)tip.style.maxWidth=Math.min(244,w-size-3*pad)+'px';
     // En la portada, dejar libres la invitación a escuchar y los tres logos.
-    if(platforms&&card.hidden&&!currentDialog()){
+    if(!anchor&&platforms&&card.hidden&&!currentDialog()){
       const apps=find('.apps',platforms).getBoundingClientRect();
       const end=find('.dgTrigger',platforms)?.getBoundingClientRect();
       const top=platforms.getBoundingClientRect().top-oy;
@@ -297,14 +313,19 @@
         y+size+margin>top && y-margin<Math.max(apps.bottom,end?.bottom||0)-oy &&
         top>=size+margin+pad)y=top-size-margin;
     }
-    if(!tip.hidden)place(tip,side?x+size+4:x-tip.offsetWidth-4,clamp(y+(size-tip.offsetHeight)/2,pad,h-tip.offsetHeight-pad));
+    if(!tip.hidden){
+      const flat=anchor==='top'||anchor==='bottom';
+      const tx=flat?x+(size-tip.offsetWidth)/2:side?x+size+4:x-tip.offsetWidth-4;
+      const ty=flat?(anchor==='top'?y+size+5:y-tip.offsetHeight-5):y+(size-tip.offsetHeight)/2;
+      place(tip,clamp(tx,pad,w-tip.offsetWidth-pad),clamp(ty,pad,h-tip.offsetHeight-pad));
+    }
     position(x+ox,y+oy,size,guiding);
   }
 
   function hideTip(){clearTimeout(tipTimer);tip.hidden=true;stopPeek();schedule()}
   function speak(text){
     const focus=document.activeElement?.shadowRoot?.activeElement||document.activeElement;
-    if(still()||document.hidden||!ready||host.hidden||!card.hidden||currentDialog()||
+    if(drag||still()||document.hidden||!ready||host.hidden||!card.hidden||currentDialog()||
       focus?.matches('input,textarea,select,[contenteditable=true]')||
       document.querySelector('video:not([hidden])')?.paused===false)return;
     hideTip();
@@ -328,13 +349,19 @@
   let tipIndex=0;
   function resting(){
     const focus=document.activeElement?.shadowRoot?.activeElement||document.activeElement;
-    return !still()&&!document.hidden&&!host.hidden&&card.hidden&&tip.hidden&&!currentDialog()&&
+    return !drag&&!still()&&!document.hidden&&!host.hidden&&card.hidden&&tip.hidden&&!currentDialog()&&
       !robot.matches(':hover,:focus-visible')&&!focus?.matches('input,textarea,select,[contenteditable=true]')&&
       performance.now()-lastInput>4200&&document.querySelector('video:not([hidden])')?.paused!==false;
   }
   function stroll(){
     if(!ride.animate||!resting())return;
     const direction=side?1:-1;
+    if(anchor==='top'||anchor==='bottom'){
+      const dy=anchor==='top'?1:-1;
+      peek=ride.animate([{transform:'none'},{transform:`translateY(${dy*14}%) rotate(-9deg)`},{transform:'none'}],
+        {duration:1300,easing:'ease-in-out'});
+      return;
+    }
     // Una vez elegida o enseñada una herramienta se queda en ese costado.
     if(pinned||canvas()||video()){
       peek=ride.animate([{transform:'none'},{transform:`translateX(${-direction*21}%) rotate(${-direction*9}deg)`,offset:.34},
@@ -387,7 +414,7 @@
     sequence++;pending=false;target=null;hideTip();
     openedFrom=robot;
     $('#chat').hidden=false;$('#steps').hidden=$('#follow').hidden=true;
-    label('¿En qué te ayudo?',message||'Puedo mostrarte dónde está cada herramienta. Pregúntame sin incluir datos privados.');
+    label('¿En qué te ayudo?',message||'Te muestro dónde está cada herramienta. Si te estorbo, arrástrame a un borde. Evita compartir datos privados.');
     $('#suggest').replaceChildren(...choices().map(k=>{
       const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=()=>ask(k);return b;
     }));
@@ -609,7 +636,76 @@
     showStep(0);
   }
   window.DivasBot={ask};
-  robot.onclick=()=>card.hidden?question():close();
+  // La captura mantiene el gesto sobre el robot aunque el dedo cruce el lienzo.
+  function destination(e){
+    const vv=window.visualViewport,ox=vv?.offsetLeft||0,oy=vv?.offsetTop||0;
+    const w=vv?.width||innerWidth,h=vv?.height||innerHeight;
+    const x=clamp(e.clientX-ox,0,w),y=clamp(e.clientY-oy,0,h);
+    const nearest=Math.min(x,w-x,y,h-y);
+    const edge=nearest===x?'left':nearest===w-x?'right':nearest===y?'top':'bottom';
+    return {ox,oy,w,h,x,y,edge,vertical:edge==='left'||edge==='right'};
+  }
+  function moveDrag(e){
+    if(!drag||drag.id!==e.pointerId)return;
+    const d=drag,dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.moving){
+      if(Math.hypot(dx,dy)<d.threshold)return;
+      d.moving=true;hideTip();flight?.cancel();
+      if(!card.hidden)close(false);
+      robot.classList.remove('narrow');
+      robot.dataset.pull=d.grip;
+    }
+    const {x,y,w,h,ox,oy,edge,vertical}=destination(e);
+    const px=Math.round(ox+clamp(x-d.mx,0,w-d.size));
+    const py=Math.round(oy+clamp(y-d.my,0,h-d.size));
+    robot.style.transform=`translate3d(${px}px,${py}px,0)`;
+    if(Math.abs(dx)>6)robot.style.setProperty('--dir',dx<0?'-1':'1');
+    // Una marca fina anticipa dónde se va a asomar.
+    const bar= Math.min(56,d.size);
+    landing.hidden=false;
+    landing.style.width=(vertical?4:bar)+'px';
+    landing.style.height=(vertical?bar:4)+'px';
+    landing.style.left=ox+(vertical?(edge==='left'?1:w-5):clamp(x-bar/2,2,w-bar-2))+'px';
+    landing.style.top=oy+(vertical?clamp(y-bar/2,2,h-bar-2):(edge==='top'?1:h-5))+'px';
+  }
+  function finishDrag(e,cancel=false){
+    if(!drag||e&&e.pointerId!==drag.id)return;
+    const d=drag;drag=null;
+    if(robot.hasPointerCapture(d.id))robot.releasePointerCapture(d.id);
+    if(d.moving){
+      suppressTap=true;
+      returnFrom=robot.style.transform;
+      delete robot.dataset.pull;
+      landing.hidden=true;
+      if(!cancel){
+        const {x,y,w,h,edge,vertical}=destination(e);
+        dock(vertical?edge==='left':x<w/2,y/h,true,edge,vertical?y/h:x/w);
+      }
+    }
+    active();schedule();
+  }
+  robot.addEventListener('pointerdown',e=>{
+    if(drag||!e.isPrimary||e.button!==0)return;
+    suppressTap=false;
+    const r=robot.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+    const x=mx/r.width,y=my/r.height;
+    const grip=y>=.78?'feet':y>=.3&&(x<.28||x>.72)?'fly':'float';
+    try{robot.setPointerCapture(e.pointerId)}catch{return}
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,size:r.width,mx,my,grip,threshold:e.pointerType==='touch'?8:5};
+    robot.style.setProperty('--dir',x<.5?'-1':'1');
+  });
+  robot.addEventListener('pointermove',moveDrag);
+  robot.addEventListener('pointerup',e=>finishDrag(e));
+  for(const type of ['pointercancel','lostpointercapture'])robot.addEventListener(type,e=>finishDrag(e,true));
+  window.addEventListener('blur',()=>finishDrag(null,true));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishDrag(null,true)});
+  robot.addEventListener('contextmenu',e=>{if(drag)e.preventDefault()});
+  for(const name of ['pointermove','pointerup','pointercancel','touchstart','touchmove','touchend'])
+    robot.addEventListener(name,e=>e.stopPropagation(),{passive:true});
+  robot.onclick=e=>{
+    if(suppressTap&&e.detail){suppressTap=false;e.preventDefault();return}
+    if(card.hidden)question();else close();
+  };
   $('#exit').onclick=()=>close();
   $('#again').onclick=()=>question();
   $('#question').onsubmit=e=>{e.preventDefault();ask(input.value)};
