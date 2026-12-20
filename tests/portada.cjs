@@ -263,7 +263,8 @@ async function testMascot(browser,base) {
 // Dos sesiones aisladas comparten la misma solicitud sintética. El SDK y el formulario son los entregados.
 async function onboarding(browser,base,width){
   const applicant=await browser.newPage({viewport:{width,height:820}});
-  const owner=await browser.newPage({viewport:{width:1440,height:900}});
+  const managerContext=await browser.newContext({viewport:{width:1440,height:900}});
+  const owner=await managerContext.newPage();
   const record={attempts:0,verified:false,accepted:false};
   const a=await connect(applicant,base,{record});
   const o=await connect(owner,base,{record,manager:true});o.title='Dueña';
@@ -320,7 +321,7 @@ async function onboarding(browser,base,width){
     assert.equal(await owner.evaluate(()=>navigator.clipboard.readText()),'https://divas-agency.com/registro');
     const isolated=await owner.context().newPage();
     try{
-      await connect(isolated,base,{record});
+      const temp=await connect(isolated,base,{record,manager:true});temp.title='Dueña';
       await isolated.goto(base+'/registro');
       await isolated.locator('#trialOption summary').click();
       await isolated.locator('#trialJoin').click();
@@ -368,7 +369,7 @@ async function onboarding(browser,base,width){
     console.log('PASS alta de inicio a fin, correo, reenvío, aprobación de dueña y segundo inicio',width);
   }catch(e){
     await picture(applicant,'error-alta-'+width);await picture(owner,'error-duena-'+width);throw e;
-  }finally{await applicant.close();await owner.close()}
+  }finally{await applicant.close();await managerContext.close()}
 }
 async function visit(page,base,width) {
   await onboarding(page.context().browser(),base,width);
