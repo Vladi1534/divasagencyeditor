@@ -195,12 +195,19 @@ async function testDrag(browser,base,width){
     await page.goto(base);
     await robot.waitFor();await page.waitForTimeout(480);
     assert.equal(await robot.evaluate(el=>getComputedStyle(el).touchAction),'none');
+    await page.evaluate(()=>{
+      window.dragLog=[];
+      for(const type of ['pointerdown','pointerup','pointercancel','lostpointercapture','click'])document.addEventListener(type,e=>window.dragLog.push([e.type,e.composedPath()[0].id,e.clientX,e.clientY]),true);
+    });
     async function pull(edge,x,y,grip,rx,ry,cancel=false){
       const b=await robot.boundingBox();
       const start={x:Math.round(b.x+rx*b.width),y:Math.round(b.y+ry*b.height)};
       if(mobile){await touch('touchStart',start);await touch('touchMove',{x,y})}
       else{await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(x,y,{steps:6})}
-      await marker.waitFor({timeout:2300});
+      try{await marker.waitFor({timeout:2300})}catch(err){
+        console.log('Drag missed',JSON.stringify({edge,start,b,actual:await robot.boundingBox(),trace:await page.evaluate(()=>window.dragLog)}));
+        await picture(page,'drag-error-'+width);throw err
+      }
       assert.equal(await robot.getAttribute('data-pull'),grip);
       if(mobile)await touch(cancel?'touchCancel':'touchEnd');else await page.mouse.up();
       await marker.waitFor({state:'hidden'});await page.waitForTimeout(305);
@@ -306,6 +313,22 @@ async function onboarding(browser,base,width){
     await controls('#accountStatus').filter({hasText:'falta confirmar'}).waitFor();
     assert.equal(await controls('#launchEditor').count(),0);
     await owner.goto(base+'/editor.html');await signIn(owner);
+    const invite=owner.locator('#quickInvite');
+    await invite.waitFor();
+    await owner.context().grantPermissions(['clipboard-read','clipboard-write']);
+    await owner.bringToFront();await invite.click();
+    assert.equal(await owner.evaluate(()=>navigator.clipboard.readText()),'https://divas-agency.com/registro');
+    const isolated=await owner.context().newPage();
+    try{
+      await connect(isolated,base,{record});
+      await isolated.goto(base+'/registro');
+      await isolated.locator('#trialOption summary').click();
+      await isolated.locator('#trialJoin').click();
+      await isolated.locator('#registerForm').waitFor({timeout:6000});
+      await isolated.reload();await isolated.locator('#registerForm').waitFor();
+      await owner.reload();await invite.waitFor();
+    }finally{await isolated.close()}
+
     await owner.locator('#pending').filter({hasText:'1 por revisar'}).click();
     const approve=owner.locator('#requests [data-verdict=approve]');
     await approve.waitFor();assert.ok(await approve.isDisabled());

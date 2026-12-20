@@ -58,12 +58,33 @@ export function prepareEditor(source, access) {
     break;
     case "account":await run(openAccount);break;`);
   insert('<head>', `<head><script>if(location.hostname==='www.divas-agency.com'){const u=new URL(location.href);u.hostname='divas-agency.com';location.replace(u.href)}</script>`);
+  // Probar el alta desde la cuenta gestora sin reemplazar ni cerrar su sesión.
+  // El SDK usa una clave y un canal independientes. Se aplican las mismas políticas de acceso.
+  insert('function authStorage(){', `const trialKey='divas-registration-tab';
+let trialId='';
+try{trialId=sessionStorage.getItem(trialKey)||''}catch{}
+const sessionKey=trialId?'divas-tab-'+trialId:'divas-account-session';
+function authStorage(){
+  if(trialId){A.storageMode='tab';return sessionStorage}`);
+  insert("storageKey:'divas-account-session'",'storageKey:sessionKey');
+  insert("globalThis.sessionStorage?.removeItem('divas-account-session')","globalThis.sessionStorage?.removeItem(sessionKey)");
+  insert('function readRegistrationCallback(){',`$('trialJoin').onclick=()=>run(async()=>{
+  if(trialId||!(isAdmin()||A.member?.account_title==='Dueña'))return;
+  await ensureProjectSaved();
+  sessionStorage.setItem(trialKey,crypto.randomUUID());
+  location.replace('./registro');
+});
+function readRegistrationCallback(){`);
   // El enlace permanente mantiene el registro al recargar. Una sesión abierta requiere una elección explícita.
   insert(source.match(/async function registerAccount\(\)\{[\s\S]*?\n\}/)[0],
     'async function registerAccount(){return requestAccess()}');
   insert("J.view=view==='register'?'register':'login';", "J.view=view==='register'?'register':'login';changeJoinView(J.view==='register');");
   insert(source.match(/  if\(location.hash==='#solicitar'\).*?return;\}/)[0],`  if(!J.confirmation&&!R.token&&!R.invalid&&(location.hash==='#solicitar'||new URLSearchParams(location.search).get('registro')==='1')){
-    if(A.member?.active){changeJoinView(false);showDialog('joinSession');return}
+    if(A.member?.active){
+      changeJoinView(false);
+      $('trialOption').hidden=!!trialId||!(isAdmin()||A.member.account_title==='Dueña');
+      showDialog('joinSession');return
+    }
     if(!A.request){J.view='register';changeJoinView(true)}
     await openAccount();return;
   }`);
@@ -73,6 +94,10 @@ export function prepareEditor(source, access) {
     <p>Si el enlace es para otra persona, pídele que lo abra en su celular o en una ventana privada.</p>
     <button type="button" class="primary wide" id="staySigned">Volver a mi panel</button>
     <button type="button" class="wide" id="joinNew">Cerrar sesión y registrarme</button>
+    <details id="trialOption" hidden><summary>Probar el registro</summary>
+      <p>Solo para tu propia prueba. Se creará una solicitud real. Tu sesión de gestión seguirá abierta en las otras pestañas. No prestes tu dispositivo.</p>
+      <button type="button" class="wide" id="trialJoin">Probar en esta pestaña</button>
+    </details>
    </div>
   </dialog>
   <dialog id="memberEditDialog"`);
