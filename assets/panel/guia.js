@@ -103,9 +103,9 @@ window.DivasGuide=(()=>{
       ['Personaliza','Cambia nombres, horarios, fotos y colores. En Imágenes encontrarás los recursos de la agencia y los archivos de tu dispositivo.']
     ],'flyer'],
     gifts:['Editor de imágenes','Usar regalos de BuzzCast','Descarga un PNG desde el panel o agrégalo directamente a un diseño abierto.',[
-      ['Busca el regalo','Escribe el nombre o su valor exacto en diamantes. Desmarca Solo con imagen para consultar también las fichas sin PNG.'],
-      ['Compara las versiones','Icono para flyer intenta separar el dibujo del fondo. Si el recorte pierde un detalle, cambia a Tarjeta original. Algunos originales incluyen un candado.'],
-      ['Úsalo en tu diseño','Pulsa Descargar PNG o abre Regalos de BuzzCast desde el menú de tu flyer y elige Añadir al flyer. Podrás moverlo como cualquier capa.']
+      ['Busca el regalo','En Imagen elige la categoría Regalos de BuzzCast. Busca por nombre o valor en diamantes. Ver sin imagen muestra las fichas que aún no tienen PNG.'],
+      ['Compara las versiones','Solo regalo quita el fondo. Regalo y precio añade el nombre y los diamantes en alta resolución. Tarjeta original conserva la ficha completa.'],
+      ['Úsalo en tu diseño','Descarga el PNG o pulsa Añadir al flyer. Para cambiar de formato, selecciona la capa y abre Imagen. El giro y la posición se conservan.']
     ],'layers'],
     manuals:['Editor de imágenes','Convertir un manual en flyer','Lleva el contenido de una página de la biblioteca a un diseño editable.',[
       ['Abre un documento','Elige un manual y busca la página o sección que necesitas. Si tienes permiso, también puedes subir un documento.'],

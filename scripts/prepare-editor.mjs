@@ -26,11 +26,11 @@ export function prepareEditor(source, access) {
 <link rel="stylesheet" href="assets/panel/shell.css?v=56">
 <link rel="stylesheet" href="assets/panel/guia.css?v=55">
 <link rel="stylesheet" href="assets/panel/estilo.css?v=55">
-<script src="assets/panel/guia.js?v=59"></script>
+<script src="assets/panel/guia.js?v=60"></script>
   <link rel="stylesheet" href="assets/panel/ia.css?v=58">
 <script src="assets/panel/ia.js?v=58"></script>
-<script defer src="assets/panel/bot.js?v=59"></script>
-<script src="assets/panel/gifts.js?v=55"></script>
+<script defer src="assets/panel/bot.js?v=60"></script>
+<script src="assets/panel/gifts.js?v=60"></script>
 <script src="assets/panel/panel.js?v=59"></script>
 <style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast,#divasGuide,#divasBot){display:none!important}</style>
 </head>`);
@@ -71,8 +71,21 @@ export function prepareEditor(source, access) {
     case "copyRegistration":`);
   insert('<h3 class="section-title">Imágenes de este diseño</h3>', '<h3 class="section-title">Imágenes de este diseño</h3><button class="wide" data-action="gifts">Regalos de BuzzCast</button>');
   insert('<button data-action="addText">Texto</button><button data-action="addImage">Imagen</button>', '<button data-action="addText">Texto</button><button data-action="addImage">Imagen</button><button data-action="gifts" style="grid-column:1/-1">Regalos de BuzzCast</button>');
-  insert('<div class="catalog-filters"><input id="assetPickerSearch"', '<button class="wide" id="addBuzzGift" data-action="gifts">Regalos de BuzzCast</button><div class="catalog-filters"><input id="assetPickerSearch"');
-  insert("$('assetUploadButton').hidden=intent.category", "$('addBuzzGift').hidden=intent.kind!=='add'||intent.category==='textos';$('assetUploadButton').hidden=intent.category");
+  // Regalos es una categoría del selector compartido. Los fondos y los estilos de texto
+  // mantienen sus filtros exclusivos.
+  insert('<p id="assetPickerStatus"', '<section id="assetGiftPane" hidden></section><p id="assetPickerStatus"');
+  insert("['fondos','Fondos'],['figuras','Figuras']];","['fondos','Fondos'],['figuras','Figuras'],['regalos','Regalos de BuzzCast']];");
+  insert("$('assetPickerCategory').disabled=categories.length===1;", "$('assetPickerCategory').disabled=categories.length===1;if(giftCategory(intent))return;");
+  insert("K.query=$('assetPickerSearch').value;renderAssetPicker();","K.query=$('assetPickerSearch').value;if(K.category==='regalos')openGifts.search();else renderAssetPicker();");
+  insert("K.category=$('assetPickerCategory').value;renderAssetPicker();","K.category=$('assetPickerCategory').value;renderAssetPicker();$('assetDialog').querySelector('.dialog-body').scrollTop=0;");
+  insert("$('assetDialog').addEventListener('close',()=>{K.request++;K.intent=null;});", "$('assetDialog').addEventListener('close',()=>{if($('assetDialog').open)return;openGifts.detach();K.request++;K.intent=null;});");
+  insert('case "imageSection":', 'case "giftVariant":await run(()=>switchBuzz(p,v));break;case "recoverBuzz":await run(()=>recoverBuzz(p));break;case "imageSection":');
+  insert("if(section==='imagen')html=`<div class=\"image-primary-tools\">","if(section==='imagen')html=buzzPanel(p)+`<div class=\"image-primary-tools\">");
+  insert('$("panelBody").innerHTML=html[S.tab]();uxPanelState();','$("panelBody").innerHTML=html[S.tab]();uxPanelState();if(p?.buzzGift)buzz.previews($("panelBody").querySelector(".buzzLayer"),p.buzzGift);');
+  insert("p.recorte=normalizeCrop(r.recorte);","p.recorte=normalizeCrop(r.recorte);if(r.buzzGift&&p.src){const g=window.DivasGiftReader.metadata(r.buzzGift);if(g)p.buzzGift=g;}");
+  insert("p.src=asset.src;p.original=asset.original||asset.src;p.recorte=null;","p.src=asset.src;p.original=asset.original||asset.src;p.recorte=null;delete p.buzzGift;if(asset.buzzGift)p.buzzGift=copy(asset.buzzGift);");
+  insert("result.push({src:p.src,original:p.original||p.src,nombre:p.nombre});","result.push({src:p.src,original:p.original||p.src,nombre:p.nombre,...(p.buzzGift?{buzzGift:copy(p.buzzGift)}:{})});");
+  insert("layer('imagen',{nombre:asset.nombre,src:asset.src,original:asset.original||asset.src,x:s.ancho/2", "layer('imagen',{nombre:asset.nombre,src:asset.src,original:asset.original||asset.src,...(asset.buzzGift?{buzzGift:copy(asset.buzzGift)}:{}),x:s.ancho/2");
   insert('async function setMemberTitle(id,title){requireMember(true);',`async function setMemberTitle(id,title){requireMember(true);
     const who=C.members.find(m=>m.user_id===id&&m.role==='editor');if(!who||who.account_title===title)return;
     if (!confirm(who.display_name+' · '+(title==='Dueña'?'¿Dar permiso para publicar la portada, ver perfiles, atender consultas y decidir solicitudes?':'¿Quitar a esta cuenta los permisos de dueña?'))) return;`);
@@ -152,7 +165,7 @@ export function prepareEditor(source, access) {
   if(/regalos?|diamantes?|buzzcast/.test(q))return 'buzzGifts';
   if(/manual|documento`);
   insert('const HELP_TOPICS={',`const HELP_TOPICS={
-  buzzGifts:{label:"Regalos de BuzzCast",icon:"♦",text:"Abre el menú del diseño y elige Regalos de BuzzCast. Busca por nombre o valor y toca Añadir al flyer.",context:"logos",related:["imagenes","capas"]},`);
+  buzzGifts:{label:"Regalos de BuzzCast",icon:"♦",text:"En Imagen elige Regalos de BuzzCast. Selecciona Solo regalo, Regalo y precio o Tarjeta original y pulsa Añadir al flyer. Para cambiar la presentación toca la capa y abre Imagen.",context:"logos",related:["imagenes","capas"]},`);
   insert('const HELP_LABELS={','const HELP_LABELS={buzzGifts:"Regalos de BuzzCast",');
   insert('assets/divas-video-mobile.js?v=47','assets/divas-video-mobile.js?v=55');
   insert('assets/divas-documents.js?v=38','assets/divas-documents.js?v=55');
@@ -165,6 +178,6 @@ export function prepareEditor(source, access) {
   insert('p=allProjectSummaries().sort(', "p=allProjectSummaries().filter(item=>PV.kind==='todos'||item.kind===PV.kind).sort(");
   insert('assets/divas-video-model.js?v=47','assets/divas-video-model.js?v=59');
   insert('<script src="assets/divas-video.js?v=47"></script>', '<script src="assets/divas-video-studio.js?v=59"></script><script src="assets/divas-video.js?v=59"></script>');
-  insert('</head>', '<link rel="stylesheet" href="assets/divas-video-studio.css?v=59"></head>');
+  insert('</head>', '<link rel="stylesheet" href="assets/divas-video-studio.css?v=59"><link rel="stylesheet" href="assets/panel/gifts.css?v=60"></head>');
   return source;
 }

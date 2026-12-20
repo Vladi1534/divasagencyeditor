@@ -70,7 +70,11 @@ async function connect(page, base) {
       if(req.method()==='POST'){state.day=req.postDataJSON();return reply(state.day)}
       return reply(state.day?[state.day]:[]);
     }
-    if(api.endsWith('/divas_gifts'))return reply([{code:'1',name:'Rosa',diamonds:12,png:samplePng}]);
+    if(api.endsWith('/divas_gifts')){
+      const rows=[{code:'1',name:'Rosa',diamonds:12,has_image:true,png:samplePng}];
+      if(url.searchParams.get('select')?.includes('has_image'))rows.push({code:'2',name:'Falta foto',diamonds:25,has_image:false});
+      return reply(rows);
+    }
     if(api.endsWith('/divas_profiles')){
       if(req.method()==='POST')state.profile=req.postDataJSON();
       return reply(state.profile?[state.profile]:[]);
@@ -251,7 +255,19 @@ async function visit(page,base,width) {
   const crop=await page.locator('#giftGrid img').evaluate(i=>[i.naturalWidth,i.naturalHeight]);
   console.log('Icono PNG',crop);
   assert.ok(crop.every(n=>n>85&&n<110),crop.join('x'));
-  await page.locator('#giftMode').selectOption('original');
+  const giftFormat=mode=>page.locator('#giftMode [data-value="'+mode+'"]').click();
+  await page.locator('#giftOther').click();
+  await page.getByText('Falta foto',{exact:true}).waitFor();
+  assert.equal(await page.locator('#giftGrid a').count(),0);
+  await page.locator('#giftOther').click();
+  await giftFormat('price');
+  await page.waitForFunction(()=>document.querySelector('#giftGrid img')?.naturalWidth===300);
+  await picture(page,'regalo-precio-'+width);
+  const giftDownload=page.waitForEvent('download',{timeout:8000});
+  await page.locator('#giftGrid a').click();
+  const giftBytes=await fs.readFile(await (await giftDownload).path());
+  assert.equal(giftBytes.readUInt32BE(16),1200);assert.equal(giftBytes.readUInt32BE(20),1380);
+  await giftFormat('original');
   await page.waitForFunction(()=>document.querySelector('#giftGrid img')?.naturalHeight===200);
   await page.locator('#giftClose').click();
   await page.locator('.tile[data-page=profile]').click();
@@ -294,8 +310,36 @@ async function visit(page,base,width) {
   await page.locator('#mainMenu [data-action=gifts]').click();
   await page.getByRole('button',{name:'Añadir al flyer'}).click();
   await page.locator('#giftGallery').waitFor({state:'hidden'});
+  const selectedGift=key=>page.locator('.buzzLayer [data-value="'+key+'"][aria-pressed=true]').waitFor();
+  const chooseFormat=async key=>{await page.locator('.buzzLayer [data-value="'+key+'"]').click();await selectedGift(key)};
+  await selectedGift('icon');
+  const sameLayer=await page.locator('#panelBody [data-action=chooseAsset]').first().getAttribute('data-id');
+  await chooseFormat('price');
+  await picture(page,'regalo-capa-'+width);
+  await chooseFormat('original');
+  await page.locator('#undoBtn').click();await selectedGift('price');
+  await page.locator('#redoBtn').click();await selectedGift('original');
+  await chooseFormat('icon');
+  const replace=page.locator('#panelBody [data-action=chooseAsset]').first();
+  assert.equal(await replace.getAttribute('data-id'),sameLayer);
+  await replace.click();
+  await page.locator('#assetPickerCategory').selectOption('regalos');
+  await page.locator('#assetGiftPane #giftGrid img').first().waitFor();
+  await giftFormat('price');
+  await page.locator('#assetPickerSearch').fill('12');
+  await page.waitForFunction(()=>document.querySelector('#assetGiftPane #giftGrid img')?.naturalWidth===300);
+  await picture(page,'regalo-categoria-'+width);
+  assert.ok(await page.locator('#assetPickerSeason').isHidden());
+  await page.locator('#assetPickerCategory').selectOption('logos');
+  assert.ok(await page.locator('#assetPickerSeason').isVisible());
+  await page.locator('#assetPickerCategory').selectOption('regalos');
+  await giftFormat('price');
+  await page.locator('#assetGiftPane #giftGrid .primary').click();
+  await selectedGift('price');assert.equal(await replace.getAttribute('data-id'),sameLayer);
+  assert.equal(await page.locator('#assetGiftPane #giftGrid').count(),0);
   if(width<=760)await page.locator('[data-ux-tab=capas]').click();
   await page.locator(width<=760?'body':'#layerDock').filter({hasText:'Rosa - 12'}).waitFor({state:'attached'});
+  console.log('PASS regalos: tres versiones, PNG en alta resolución, categoría, deshacer y reemplazo en la misma capa',width);
   await picture(page,'capas-'+width);
   console.log('PASS flyer gift layer '+width);
   await page.locator('#mainMenu summary').first().click();
