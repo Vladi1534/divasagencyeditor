@@ -83,6 +83,7 @@ async function connect(page, base) {
       settings:{version:1,member_limit:10,app_url:base+'/editor'}});
     if (api.endsWith('/divas_admin_access_summary')) return reply({pending:0,ready:0});
     if (api.endsWith('/divas_panel_roster')) return reply({members:[{id:user.id,name:'Isabel',active:true,created:'2026-12-01',profile:{alias:'Luna'}}],capacity:null,occupied:2});
+    if (api.endsWith('/divas_cases')&&req.method()==='HEAD')return route.fulfill({status:200,body:'',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'Content-Range','Content-Range':'0-1/2'}});
     if (api.endsWith('/divas_panel_requests')) return reply({approved_by_me:1,requests:state.decided?[]:[{name:'Ana',id:'fake',email:'test@example.invalid',created:'2026-12-18',verified:true}]});
     if (api.endsWith('/divas_panel_decide')) {state.decided=req.postDataJSON();return reply(null)}
     if (api.startsWith('/storage/v1/object/divas-covers/') && req.method()==='POST'){
@@ -160,7 +161,34 @@ async function askBot(page,q,selector,photo,opts={}){
     await page.locator('#divasGuide').waitFor({state:'hidden'});
   }else await page.locator('#divasBot #exit').click();
 }
+async function testMascot(browser,base) {
+  const page=await browser.newPage({viewport:{width:390,height:840}});
+  try{
+    const state=await connect(page,base);
+    await page.clock.install();
+    await page.goto(base);
+    const robot=page.locator('#divasBot #robot');
+    await robot.waitFor();
+    assert.equal(await robot.getAttribute('data-edge'),'right');
+    await page.clock.fastForward(3000);
+    await page.clock.fastForward(8000);
+    await page.clock.fastForward(12000);
+    await page.clock.fastForward(1000);
+    await page.locator('#divasBot #robot[data-edge=left]').waitFor();
+    await picture(page,'asoma-390');
+    await page.reload();
+    await page.locator('#divasBot #robot[data-edge=left]').waitFor();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.locator('#divasBot #robot.quiet').waitFor();
+    await page.clock.fastForward(26000);
+    assert.equal(await robot.getAttribute('data-edge'),'left');
+    assert.equal(await robot.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+    assert.deepEqual(state.errors,[]);
+    console.log('PASS DivasBot asoma por otro lado, conserva posición y respeta movimiento reducido');
+  }finally{await page.close()}
+}
 async function visit(page,base,width) {
+  if(width===390)await testMascot(page.context().browser(),base);
   const state = await connect(page,base);
   await page.goto(base);
   await page.locator('#divasBot #tip').waitFor();
@@ -189,6 +217,7 @@ async function visit(page,base,width) {
   await page.locator('#divasBot #pause').click();
   await page.locator('#divasBot #side').click();
   await page.reload();
+  await page.locator('#divasBot #robot[data-edge=left]').waitFor();
   await page.locator('#divasBot #robot').click();
   assert.equal(await page.locator('#divasBot #pause').textContent(),'Activar consejos');
   await page.locator('#divasBot #pause').click();
@@ -256,7 +285,13 @@ async function visit(page,base,width) {
   await page.locator('#launchEditor').waitFor();
   assert.equal(await page.locator('#divasPanel [data-page=landing]').count(),0);
   assert.equal(await page.locator('#divasPanel [data-page=team]').count(),0);
+  assert.equal(await page.locator('#quickInvite').count(),0);
+  await page.locator('#quickDay').waitFor();
   await picture(page,'emisora-'+width);
+  await page.locator('#quickDay').click();
+  await page.locator('#dayForm').waitFor();
+  await page.locator('#cancelDay').click();
+  await page.locator('#main .back').click();
   await page.locator('#divasBot #robot').click();
   assert.ok(!await page.locator('#divasBot #iaOpen').isVisible());assert.equal(state.asked,undefined);
   await page.locator('#divasBot #exit').click();
@@ -515,9 +550,36 @@ async function owner(page,base,width){
   await signIn(page);
   await page.locator('#launchEditor').waitFor();
   assert.equal(await page.locator('#divasPanel [data-page=accounts]').count(),0);
+  await page.locator('#pending').filter({hasText:'1 por revisar'}).waitFor();
+  await page.locator('.inbox .tile').filter({hasText:'2 consultas abiertas'}).waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  assert.ok(await page.evaluate(()=>['400 36px DivasDisplay','400 45px DivasScript','400 15px DivasUI','700 15px DivasUI'].every(font=>document.fonts.check(font))));
+  assert.ok(await page.locator('#divasPanel').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await picture(page,'duena-'+width);
-  await askBot(page,'Invitar a una emisora','#invite','bot-equipo-'+width);
+  if(width===390){
+    await page.setViewportSize({width:320,height:740});
+    await picture(page,'mini-'+width);
+    assert.ok(await page.locator('#divasPanel').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.setViewportSize({width,height:900});
+  }
+  await page.locator('#quickInvite').click();
+  await page.locator('#message:not(:empty)').waitFor();
+  if(await page.locator('#inviteAddress').isVisible())assert.equal(await page.locator('#inviteAddress').inputValue(),'https://divas-agency.com/registro');
+  await page.locator('#pending').click();
+  await page.locator('#requests [data-verdict=approve]').waitFor();
+  assert.equal(state.decided,undefined);
   await page.locator('#main .back').click();
+  await askBot(page,'Invitar a una emisora','#invite','bot-equipo-'+width);
+  const goal=await page.locator('#invite').boundingBox();
+  const dock=page.locator('#divasBot #robot');
+  await page.locator('#divasBot #robot:not([data-edge=guide])').waitFor();
+  const edge=await dock.getAttribute('data-edge');
+  if(Math.abs(goal.x+goal.width/2-width/2)>8)assert.equal(edge,goal.x+goal.width/2<width/2?'left':'right');
+  await picture(page,'acompanar-'+width);
+  await page.locator('#main .back').click();
+  await page.locator('#launchEditor').waitFor();
+  assert.equal(await dock.getAttribute('data-edge'),edge);
+  assert.equal(await dock.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
   await askBot(page,'¿Cómo veo el rendimiento de una chica?','#searchStats','bot-report-'+width);
   await page.locator('[data-report]').click();
   await page.locator('#allStats').waitFor();
@@ -532,7 +594,11 @@ async function owner(page,base,width){
   await page.getByText('No hay solicitudes pendientes.').waitFor();
   assert.equal(state.decided.verdict,'approve');
   await page.locator('#main .back').click();
+  await page.locator('#pending').filter({hasText:'Sin pendientes'}).waitFor();
   await page.locator('.tile[data-page=landing]').click();
+  await page.locator('[data-jump=videosTitle]').click();
+  assert.ok(await page.locator('#videosTitle').evaluate(el=>el.getRootNode().activeElement===el));
+  await page.locator('[data-jump=coverTools]').click();
   await page.locator('#publishForm [name=headline]').fill('En vivo');
   await page.locator('#coverImage').evaluate(img=>img.decode());
   await picture(page,'personalizar-'+width);

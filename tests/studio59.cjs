@@ -21,7 +21,22 @@ module.exports=async function testStudio(page,width,picture){
  };
  const ready=()=>page.waitForFunction(()=>!document.getElementById('dvBody').inert,null,{timeout:8000});
  assert.equal(await el('#vxRail button').count(),11);
- await tab('templates');await picture(page,'plantillas-'+width);
+ if(width>760){
+  const robot=el('#divasBot #robot');
+  if(await robot.getAttribute('data-edge')!=='left'){
+    await robot.click();
+    await click('#divasBot #side');
+  }
+  await el('html[data-bot-rail]').waitFor({state:'attached'});
+  const box=await robot.boundingBox(),rail=await el('#vxRail').boundingBox();
+  assert.ok(box.y>=rail.y+rail.height-1,'El robot debe dejar libres las herramientas de video');
+  assert.ok(box.y+box.height<=page.viewportSize().height);
+  await picture(page,'herramientas-'+width);
+ }
+ await click('#dvEmpty .chooseCover');
+ await el('#vxRail [data-shelf=templates][aria-pressed=true]').waitFor();
+ assert.equal(await el('#vxShelf').evaluate(e=>e.scrollWidth>e.clientWidth+1),false);
+ await picture(page,'plantillas-'+width);
  await click('[data-vx=poster][data-key="0"]');await ready();
  await el('#dvTitle').waitFor({state:'visible',timeout:6000});
  assert.equal(await el('#dvTitle').inputValue(),'Gala Divas');
