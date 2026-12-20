@@ -135,6 +135,19 @@ $('accountDialog').addEventListener('toggle',async()=>{
 // Alta pública. El enlace de registro nunca lleva una contraseña ni un código de sesión.
 let nextConfirmation=0,joinAfterLogout=false;
 const confirmationURL=()=>location.origin+'/editor';
+// Cuando el enlace vuelve a la misma pestaña, solo cambia el fragmento y boot no se repite.
+window.addEventListener('hashchange',async()=>{
+  const args=new URLSearchParams(location.hash.slice(1));
+  if(location.hash!=='#solicitar'&&args.get('type')!=='signup'&&!args.has('error_code'))return;
+  readRegistrationCallback();
+  if(J.confirmation){
+    if(J.confirmation.error==='otp_expired')nextConfirmation=0;
+    J.view='login';changeJoinView(false);
+  }
+  try{await showRegistrationCallback()}
+  catch{$('accountStatus').textContent='No pudimos verificar este enlace. Intenta entrar o pide otro correo.'}
+});
+$('accountTabs').after($('accountStatus'));
 function changeJoinView(register){
   const url=new URL(location.href);
   if(url.hash==='#solicitar')url.hash='';

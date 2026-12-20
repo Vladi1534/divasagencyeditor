@@ -121,6 +121,7 @@ export function prepareEditor(source, access) {
   insert('<button id="teamMenuEntry"', '<button data-action="gifts">Regalos de BuzzCast</button><button id="teamMenuEntry"');
   insert('<p id="accountStatus"', `<div id="manualSupport" hidden>¿No te llega el correo? <a id="manualHelp" href="https://wa.me/573143457935?text=Hola%20Divas%2C%20necesito%20ayuda%20para%20activar%20mi%20cuenta." rel="noopener noreferrer" target="_blank">Pide el alta por WhatsApp</a>. Nunca compartas tu contraseña.</div><p id="accountStatus"`);
   insert("$('accountTabs').hidden=signed||pending;", "$('manualSupport').hidden=signed||pending;$('accountTabs').hidden=signed||pending;");
+  insert("if(!J.confirmation)return;const callback=J.confirmation;J.confirmation=null;", "if(!J.confirmation)return;const callback=J.confirmation;J.confirmation=null;J.view='login';changeJoinView(false);");
   insert('>Solicitar acceso</button>','>Registrarme</button>');
   insert('Los recursos de la agencia requieren aprobación del administrador.', '¿Es tu primera vez? Elige Registrarme y solicita acceso a la agencia.');
   insert('document.title=S.view==="video"?', 'document.title=document.documentElement.hasAttribute("data-panel")?"Mi panel · Divas Agency":S.view==="video"?');
