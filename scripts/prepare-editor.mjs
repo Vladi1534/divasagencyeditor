@@ -58,11 +58,35 @@ export function prepareEditor(source, access) {
     break;
     case "account":await run(openAccount);break;`);
   insert('<head>', `<head><script>if(location.hostname==='www.divas-agency.com'){const u=new URL(location.href);u.hostname='divas-agency.com';location.replace(u.href)}</script>`);
-  insert('if(location.hash===\'#solicitar\'){globalThis.history.replaceState(null,\'\',location.pathname+location.search);', 
-    `if(location.hash==='#solicitar'||(!J.confirmation&&!R.token&&new URLSearchParams(location.search).get('registro')==='1')){
-      const clean=new URL(location.href);clean.searchParams.delete('registro');clean.hash='';globalThis.history.replaceState(null,'',clean.pathname+clean.search);`);
+  // El enlace permanente mantiene el registro al recargar. Una sesión abierta requiere una elección explícita.
+  insert(source.match(/async function registerAccount\(\)\{[\s\S]*?\n\}/)[0],
+    'async function registerAccount(){return requestAccess()}');
+  insert("J.view=view==='register'?'register':'login';", "J.view=view==='register'?'register':'login';changeJoinView(J.view==='register');");
+  insert(source.match(/  if\(location.hash==='#solicitar'\).*?return;\}/)[0],`  if(!J.confirmation&&!R.token&&!R.invalid&&(location.hash==='#solicitar'||new URLSearchParams(location.search).get('registro')==='1')){
+    if(A.member?.active){changeJoinView(false);showDialog('joinSession');return}
+    if(!A.request){J.view='register';changeJoinView(true)}
+    await openAccount();return;
+  }`);
+  insert('<dialog id="memberEditDialog"',`<dialog id="joinSession" aria-labelledby="joinTitle">
+   <div class="dialog-body">
+    <h2 id="joinTitle">Ya tienes una sesión abierta</h2>
+    <p>Si el enlace es para otra persona, pídele que lo abra en su celular o en una ventana privada.</p>
+    <button type="button" class="primary wide" id="staySigned">Volver a mi panel</button>
+    <button type="button" class="wide" id="joinNew">Cerrar sesión y registrarme</button>
+   </div>
+  </dialog>
+  <dialog id="memberEditDialog"`);
+  insert('<form id="registerForm" hidden>',`<form id="registerForm" hidden>
+    <div class="joinSteps"><strong>1. Tus datos</strong><span>2. Confirmación</span><span>3. Aprobación</span></div>
+    <p id="joinNotice" tabindex="-1" role="alert" hidden></p>`);
+  insert('<form id="loginForm">',`<form id="loginForm">
+    <div id="joinMail" tabindex="-1" role="status" hidden><strong>Revisa tu correo</strong><p>Abre el enlace de Divas y vuelve a entrar con tu contraseña. Si ya tenías una cuenta, puedes entrar ahora.</p>
+    <button id="fixJoinEmail" type="button">Corregir mi correo</button></div>`);
+  insert('Confirma tu correo. El administrador revisará tu solicitud antes de darte acceso a la agencia.', 'El equipo de Divas revisará tu solicitud cuando confirmes tu correo.');
+  insert('El administrador debe aprobar tu acceso. Esta ventana lo comprueba cada 30 segundos; no necesitas registrarte otra vez ni cambiar la contraseña.', 'La agencia revisará tu solicitud. Comprobamos tu acceso cada 30 segundos. Si cierras esta ventana, vuelve a entrar con el mismo correo y contraseña.');
+  insert("if(/Email not confirmed/i.test(error?.message))", "if(error?.code==='email_not_confirmed'||/Email not confirmed/i.test(error?.message))");
+  insert('Confirma el correo de tu cuenta antes de entrar.', 'Aún falta confirmar tu correo. Revisa también spam o pulsa Reenviar correo de confirmación.');
   insert("const link=new URL(location.pathname,location.origin);link.hash='solicitar';","const link=new URL('https://divas-agency.com/registro');");
-  insert('emailRedirectTo:location.origin+location.pathname','emailRedirectTo:location.origin+"/editor"');
   insert('<details class="property"><summary>¿Olvidaste tu contraseña?',`<button class="quiet wide" type="button" id="resendConfirm">Reenviar correo de confirmación</button><details class="property"><summary>¿Olvidaste tu contraseña?`);
   insert('No se pudo confirmar el correo con este enlace. Revisa si ya lo habías confirmado o pide ayuda al administrador.', 'Este correo de confirmación venció o ya fue utilizado. Ingresa tu correo y elige Reenviar correo de confirmación o inicia sesión si ya lo confirmaste.');
   insert(source.match(/function memberCard\(m\)\{[\s\S]*?\n\}/)[0],'function memberCard(m){return displayAccount(m)}');
@@ -97,14 +121,7 @@ export function prepareEditor(source, access) {
   insert('<button id="teamMenuEntry"', '<button data-action="gifts">Regalos de BuzzCast</button><button id="teamMenuEntry"');
   insert('<p id="accountStatus"', `<div id="manualSupport" hidden>¿No te llega el correo? <a id="manualHelp" href="https://wa.me/573143457935?text=Hola%20Divas%2C%20necesito%20ayuda%20para%20activar%20mi%20cuenta." rel="noopener noreferrer" target="_blank">Pide el alta por WhatsApp</a>. Nunca compartas tu contraseña.</div><p id="accountStatus"`);
   insert("$('accountTabs').hidden=signed||pending;", "$('manualSupport').hidden=signed||pending;$('accountTabs').hidden=signed||pending;");
-  insert('    if(error)throw cloudError(error);\n    J.submittedEmail=',`    if(error&&(/email (address )?not authorized|sending confirmation email|rate limit/i.test(error.message)||error.status===429)){
-      $('accountStatus').textContent='No se pudo enviar la confirmación. Pide el alta a la agencia por WhatsApp. Solo necesitarás tu nombre y tu correo.';return;
-    }
-    if(error)throw cloudError(error);
-    J.submittedEmail=`);
   insert('>Solicitar acceso</button>','>Registrarme</button>');
-  insert('El administrador revisará tu solicitud','La agencia revisará tu solicitud');
-  insert('El administrador debe aprobar tu acceso.', 'La agencia debe aprobar tu acceso.');
   insert('Los recursos de la agencia requieren aprobación del administrador.', '¿Es tu primera vez? Elige Registrarme y solicita acceso a la agencia.');
   insert('document.title=S.view==="video"?', 'document.title=document.documentElement.hasAttribute("data-panel")?"Mi panel · Divas Agency":S.view==="video"?');
   insert('<details id="accountSettings"', `<section id="homeVisits" aria-labelledby="homeVisitsTitle" hidden>
@@ -182,7 +199,7 @@ export function prepareEditor(source, access) {
   insert('p=allProjectSummaries().sort(', "p=allProjectSummaries().filter(item=>PV.kind==='todos'||item.kind===PV.kind).sort(");
   insert('assets/divas-video-model.js?v=47','assets/divas-video-model.js?v=59');
   insert('<script src="assets/divas-video.js?v=47"></script>', '<script src="assets/divas-video-studio.js?v=63"></script><script src="assets/divas-video.js?v=59"></script>');
-  insert('</head>', '<link rel="stylesheet" href="assets/divas-video-studio.css?v=59"><link rel="stylesheet" href="assets/panel/gifts.css?v=60"><link rel="stylesheet" href="assets/panel/divas.css?v=63"></head>');
+  insert('</head>', '<link rel="stylesheet" href="assets/divas-video-studio.css?v=59"><link rel="stylesheet" href="assets/panel/gifts.css?v=60"><link rel="stylesheet" href="assets/panel/divas.css?v=64"></head>');
   // Accesos del estudio. Estos cambios son solo de interfaz y mantienen los archivos editables.
   insert("notify('Bienvenida a tu espacio Divas.');", "");
   insert('<button data-action="templates">✧ Plantillas</button><button data-action="open">↥ Abrir archivo</button>',

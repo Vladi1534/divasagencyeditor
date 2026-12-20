@@ -8,7 +8,7 @@ const session = {user, access_token:'local-test-only', refresh_token:'test', tok
 
 // Exercise the real SDK and editor UI against synthetic Supabase responses.
 // No browser request may leave the local test server.
-async function connect(page, base) {
+async function connect(page, base, join) {
   const state = {membership:'active', role:'editor', requests:[],errors:[]};
   let emitterIA=false;
   const other='22222222-2222-4222-8222-222222222222';
@@ -52,6 +52,29 @@ async function connect(page, base) {
     const api = url.pathname;
     state.requests.push(api);
     const reply = (json,status=200) => route.fulfill({status,json,headers:{'Access-Control-Allow-Origin':'*'}});
+    if(join){
+      const {record:r,manager}=join;
+      if(api.endsWith('/signup')){
+        const body=req.postDataJSON();r.attempts++;
+        if(r.problem)return reply({error_code:r.problem,msg:'Test delivery error'},r.problem.startsWith('over')?429:422);
+        Object.assign(r,{name:body.data.display_name,email:body.email,signup:body.data.divas_request,dest:url.searchParams.get('redirect_to')});
+        return reply({...user,id:other,email:r.email,identities:[{provider:'email'}]});
+      }
+      if(api.endsWith('/resend')){r.resent=(r.resent||0)+1;return reply({})}
+      if(!manager){
+        const identity={...user,id:other,email:r.email,email_confirmed_at:r.verified?'2026-12-20T00:00:00Z':null};
+        if(api.endsWith('/token'))return !r.verified?reply({error_code:'email_not_confirmed',msg:'Email not confirmed'},400):reply({...session,user:identity});
+        if(api.endsWith('/user'))return reply(identity);
+        if(api.endsWith('/divas_members'))return reply(r.accepted?[{user_id:other,active:true,role:'editor',account_title:'Emisora',display_name:r.name}]:[]);
+        if(api.endsWith('/divas_access_requests'))return reply([{user_id:other,status:'pending',display_name:r.name}]);
+      }else{
+        if(api.endsWith('/divas_panel_requests'))return reply({approved_by_me:Number(r.accepted),requests:r.accepted||!r.email?[]:[{id:other,name:r.name,email:r.email,created:'2026-12-20',verified:r.verified}]});
+        if(api.endsWith('/divas_panel_decide')){
+          const body=req.postDataJSON();if(!r.verified||body.target!==other||body.verdict!=='approve')return reply({},403);
+          r.accepted=true;return reply(null);
+        }
+      }
+    }
     if(api.endsWith('/divas_ai_state'))return reply(permissions());
     if(api.endsWith('/divas_ai_set')){
       const body=req.postDataJSON();
@@ -120,8 +143,8 @@ async function picture(page,name) {
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:path.join(out,name+'.jpg'),fullPage:true,type:'jpeg',quality:88,animations:'disabled'});
 }
-async function signIn(page,pass='only-a-test') {
-  await page.locator('#loginEmail').fill(user.email);
+async function signIn(page,pass='only-a-test',email=user.email) {
+  await page.locator('#loginEmail').fill(email);
   await page.locator('#loginPassword').fill(pass);
   await page.locator('#loginForm [type=submit]').click();
 }
@@ -187,7 +210,102 @@ async function testMascot(browser,base) {
     console.log('PASS DivasBot asoma por otro lado, conserva posición y respeta movimiento reducido');
   }finally{await page.close()}
 }
+// Dos sesiones aisladas comparten la misma solicitud sintética. El SDK y el formulario son los entregados.
+async function onboarding(browser,base,width){
+  const applicant=await browser.newPage({viewport:{width,height:820}});
+  const owner=await browser.newPage({viewport:{width:1440,height:900}});
+  const record={attempts:0,verified:false,accepted:false};
+  const a=await connect(applicant,base,{record});
+  const o=await connect(owner,base,{record,manager:true});o.title='Dueña';
+  const controls=s=>applicant.locator(s);
+  try{
+    await applicant.goto(base+'/registro');
+    await controls('#registerForm').waitFor();
+    await applicant.reload();
+    await controls('#registerForm').waitFor();
+    await controls('#registerName').fill('  Ana Prueba  ');
+    await controls('#registerEmail').fill('Ana@Example.invalid');
+    const pass='Solo-Pruebas-12';
+    await controls('#registerPassword').fill(pass);
+    await controls('#registerRepeat').fill('No-coincide-123');
+    const send=async()=>{await controls('#registerSubmit').click()};
+    await send();
+    await controls('#joinNotice').filter({hasText:'no coinciden'}).waitFor();
+    assert.equal(record.attempts,0);
+    await controls('#registerRepeat').fill(pass);
+    record.problem='email_address_not_authorized';
+    await send();
+    await controls('#joinNotice a').waitFor();
+    assert.equal(record.email,undefined);
+    assert.ok((await controls('#joinNotice a').getAttribute('href')).startsWith('https://wa.me/'));
+    assert.ok(!(await controls('#joinNotice a').getAttribute('href')).includes(pass));
+    await picture(applicant,'ayuda-registro-'+width);
+    record.problem='over_email_send_rate_limit';
+    await send();
+    await controls('#joinNotice').filter({hasText:'límite'}).waitFor();
+    record.problem=null;
+    await send();
+    await controls('#joinMail').waitFor();
+    assert.equal(record.attempts,3);
+    assert.deepEqual([record.name,record.email,record.signup,record.dest],['Ana Prueba','ana@example.invalid',true,base+'/editor']);
+    assert.equal(await controls('#registerPassword').inputValue(),'');
+    await picture(applicant,'confirmar-'+width);
+    await controls('#resendConfirm').click();
+    await controls('#accountStatus').filter({hasText:'otro correo en'}).waitFor();
+    assert.equal(record.resent,undefined);
+    await controls('#fixJoinEmail').click();await controls('#registerForm').waitFor();
+    await controls('#registerPassword').fill(pass);
+    await controls('#registerRepeat').fill(pass);
+    await send();
+    await controls('#joinMail').waitFor();
+    assert.equal(record.attempts,3);
+    await signIn(applicant,pass,'ana@example.invalid');
+    await controls('#accountStatus').filter({hasText:'falta confirmar'}).waitFor();
+    assert.equal(await controls('#launchEditor').count(),0);
+    await owner.goto(base+'/editor.html');await signIn(owner);
+    await owner.locator('#pending').filter({hasText:'1 por revisar'}).click();
+    const approve=owner.locator('#requests [data-verdict=approve]');
+    await approve.waitFor();assert.ok(await approve.isDisabled());
+    await applicant.goto(base+'/editor.html#error=access_denied&error_code=otp_expired');
+    await controls('#accountStatus').filter({hasText:'venció'}).waitFor();
+    await controls('#loginEmail').fill(record.email);await controls('#resendConfirm').click();
+    await controls('#accountStatus').filter({hasText:'mensaje más reciente'}).waitFor();
+    assert.equal(record.resent,1);
+    record.verified=true;
+    await applicant.goto(base+'/editor.html#access_token=local-confirmation-only&type=signup');
+    await controls('#accountStatus').filter({hasText:'Correo confirmado'}).waitFor();
+    assert.equal(await controls('#loginEmail').inputValue(),record.email);
+    assert.ok(!applicant.url().includes('#'));
+    await signIn(applicant,pass,record.email);
+    await controls('#accountPending').waitFor();
+    await controls('#checkApprovalButton').click();
+    await controls('#accountStatus').filter({hasText:'pendiente'}).waitFor();
+    assert.ok(!await controls('#projects').isVisible());
+    await owner.locator('#main .back').click();
+    await owner.locator('#pending').filter({hasText:'1 por revisar'}).click();
+    await approve.waitFor();assert.ok(await approve.isEnabled());
+    owner.once('dialog',d=>d.accept());await approve.click();
+    await owner.getByText('No hay solicitudes pendientes.').waitFor();
+    assert.equal(record.accepted,true);
+    await controls('#checkApprovalButton').click();await controls('#quickDay').waitFor();
+    assert.equal(await controls('#quickInvite').count(),0);
+    await applicant.goto(base+'/registro');
+    await controls('#joinSession').waitFor();await controls('#staySigned').click();
+    await controls('#launchEditor').waitFor();
+    await applicant.goto(base+'/registro');
+    applicant.once('dialog',d=>d.accept());
+    await controls('#joinNew').click();
+    await controls('#registerForm').waitFor();
+    await controls('#accountTabs [data-value=login]').click();
+    await signIn(applicant,pass,record.email);await controls('#quickDay').waitFor();
+    assert.deepEqual([...a.errors,...o.errors],[]);
+    console.log('PASS alta de inicio a fin, correo, reenvío, aprobación de dueña y segundo inicio',width);
+  }catch(e){
+    await picture(applicant,'error-alta-'+width);await picture(owner,'error-duena-'+width);throw e;
+  }finally{await applicant.close();await owner.close()}
+}
 async function visit(page,base,width) {
+  await onboarding(page.context().browser(),base,width);
   if(width===390)await testMascot(page.context().browser(),base);
   const state = await connect(page,base);
   await page.goto(base);
