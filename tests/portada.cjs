@@ -168,6 +168,11 @@ async function visit(page,base,width) {
   await page.evaluate(()=>document.fonts.ready);
   assert.ok(await page.evaluate(()=>['400 36px Bodoni','400 62px Firma','400 16px Poppins','700 16px Poppins'].every(font=>document.fonts.check(font))));
   await picture(page,'inicio-'+width);
+  const greeting=await page.locator('#divasBot #tip').boundingBox();
+  const logos=await page.locator('#plataformas .apps').boundingBox();
+  const title=await page.locator('#platform-title').boundingBox();
+  if(greeting)assert.ok(greeting.x+greeting.width<=logos.x || greeting.x>=logos.x+logos.width ||
+    greeting.y+greeting.height<=title.y || greeting.y>=logos.y+logos.height,'DivasBot tapa las guías');
   assert.equal(await page.locator('.app-guide').count(),3);
   assert.equal(state.players,undefined);
   await page.getByRole('button',{name:'Ver video de BuzzCast'}).click();
