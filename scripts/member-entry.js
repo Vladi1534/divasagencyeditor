@@ -132,18 +132,120 @@ $('accountDialog').addEventListener('toggle',async()=>{
     }
   }catch{/* Mantener el contacto publicado en la portada inicial. */}
 });
-let nextConfirmation=0;
+// Alta pública. El enlace de registro nunca lleva una contraseña ni un código de sesión.
+let nextConfirmation=0,joinAfterLogout=false;
+const confirmationURL=()=>location.origin+'/editor';
+// Cuando el enlace vuelve a la misma pestaña, solo cambia el fragmento y boot no se repite.
+window.addEventListener('hashchange',async()=>{
+  const args=new URLSearchParams(location.hash.slice(1));
+  if(location.hash!=='#solicitar'&&args.get('type')!=='signup'&&!args.has('error_code'))return;
+  readRegistrationCallback();
+  if(J.confirmation){
+    if(J.confirmation.error==='otp_expired')nextConfirmation=0;
+    J.view='login';changeJoinView(false);
+  }
+  try{await showRegistrationCallback()}
+  catch{$('accountStatus').textContent='No pudimos verificar este enlace. Intenta entrar o pide otro correo.'}
+});
+$('accountTabs').after($('accountStatus'));
+function changeJoinView(register){
+  const url=new URL(location.href);
+  if(url.hash==='#solicitar')url.hash='';
+  if(register)url.searchParams.set('registro','1');else url.searchParams.delete('registro');
+  globalThis.history.replaceState(globalThis.history.state,'',url.pathname+url.search+url.hash);
+  $('joinNotice').hidden=$('joinMail').hidden=true;
+}
+$('staySigned').onclick=()=>$('joinSession').close();
+$('joinNew').onclick=()=>run(async()=>{
+  if(!confirm('Se cerrará tu sesión de Divas en este navegador. ¿Continuar con el registro?'))return;
+  joinAfterLogout=true;
+  try{await logoutAccount()}finally{joinAfterLogout=false}
+});
+function joinProblem(text,help=false){
+  const note=$('joinNotice');note.textContent=text;note.hidden=false;
+  if(help){
+    const link=$('manualHelp').cloneNode(true);link.removeAttribute('id');
+    note.append(' ',link);
+  }
+  note.scrollIntoView({block:'nearest'});
+}
+function joinSent(email){
+  changeJoinView(false);
+  J.view='login';A.error='';updateAccountUI();
+  $('loginEmail').value=email;$('joinMail').hidden=false;
+  $('joinMail').scrollIntoView({block:'nearest'});
+}
+$('fixJoinEmail').onclick=()=>{setAccountView('register');$('registerEmail').focus();$('registerEmail').select()};
+$('registerForm').addEventListener('input',()=>{$('joinNotice').hidden=true});
+$('loginEmail').addEventListener('input',()=>{$('joinMail').hidden=true});
+function deliveryProblem(error){
+  const code=error?.code;
+  if(code==='over_email_send_rate_limit'||code==='over_request_rate_limit'||error?.status===429)
+    return 'Se alcanzó el límite de envíos. Revisa si ya tienes un correo de Divas, espera unos minutos o pide ayuda.';
+  if(code==='email_address_not_authorized'||code==='email_send_failed'||/sending confirmation email|email (address )?not authorized/i.test(error?.message||''))
+    return 'No pudimos enviar la confirmación. Pide ayuda a la agencia con tu nombre y correo. Nunca envíes tu contraseña.';
+  return '';
+}
+async function requestAccess(){
+  if(J.busy||A.ownAuth||A.request||A.member)return;
+  const name=$('registerName').value.trim(),email=$('registerEmail').value.trim().toLowerCase();
+  const password=$('registerPassword').value,button=$('registerSubmit');
+  if(!name||name.length>80)return joinProblem('Escribe tu nombre o nombre artístico.');
+  if(!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email))return joinProblem('Revisa tu correo. Por ejemplo, nombre@correo.com.');
+  if(password.length<12)return joinProblem('Elige una contraseña de 12 caracteres o más.');
+  if(password!==$('registerRepeat').value)return joinProblem('Las contraseñas no coinciden. Revisa ambos campos antes de continuar.');
+  J.busy=true;A.ownAuth=true;button.disabled=true;button.textContent='Enviando solicitud…';
+  $('joinNotice').hidden=true;$('accountStatus').textContent='';
+  try{
+    if(email===J.submittedEmail)return joinSent(email);
+    if(!A.client)await initializeAuth();
+    if(!A.client||A.member||A.request)return joinProblem('No pudimos abrir el registro. Actualiza la página y revisa tu conexión.');
+    const {data,error}=await awaitAuth(A.client.auth.signUp({email,password,options:{
+      data:{display_name:name,divas_request:true},emailRedirectTo:confirmationURL()
+    }}));
+    if(error)throw error;
+    if(!data?.user&&!data?.session)throw Error('Respuesta incompleta');
+    J.submittedEmail=email;
+    if(data.session){
+      changeJoinView(false);J.view='login';
+      const next=await verifyMember({allowPending:true});
+      await resetAccountWorkspace(next);
+      if(!next.member)showDialog('accountDialog');
+    }else{
+      nextConfirmation=Date.now()+60000;
+      joinSent(email);
+    }
+  }catch(error){
+    const warning=deliveryProblem(error);
+    if(warning)return joinProblem(warning,true);
+    if(['user_already_exists','email_exists'].includes(error?.code)){
+      setAccountView('login');$('loginEmail').value=email;
+      $('accountStatus').textContent='Si ya tienes cuenta, entra con tu contraseña o pide ayuda a la agencia.';return;
+    }
+    if(error?.code==='weak_password')return joinProblem('Prueba con 12 caracteres o más, mayúsculas, minúsculas, un número y un símbolo.');
+    if(error?.code==='email_address_invalid'||error?.code==='validation_failed')return joinProblem('Comprueba la dirección de correo antes de volver a enviarla.');
+    if(error?.code==='signup_disabled')return joinProblem('El registro está cerrado por el momento. Contacta a la agencia.',true);
+    joinProblem('No pudimos comprobar el envío. Revisa tu conexión y tu bandeja de entrada antes de volver a intentar.',true);
+  }finally{
+    if(J.submittedEmail===email||J.view==='login'){
+      $('registerPassword').value=$('registerRepeat').value=$('registerPasswordHint').textContent='';
+    }
+    J.busy=false;A.ownAuth=false;button.disabled=false;button.textContent='Registrarme y solicitar acceso';
+  }
+}
 $('resendConfirm').onclick=async()=>{
-  const input=$('loginEmail'),email=input.value.trim(),button=$('resendConfirm'),status=$('accountStatus');
-  if(!input.reportValidity())return;
-  if(Date.now()<nextConfirmation){status.textContent='Espera un minuto antes de pedir otro correo.';return}
+  const input=$('loginEmail'),email=input.value.trim().toLowerCase(),button=$('resendConfirm'),status=$('accountStatus');
+  if(!input.reportValidity()||button.disabled)return;
+  const wait=Math.ceil((nextConfirmation-Date.now())/1000);
+  if(wait>0){status.textContent='Revisa también spam. Puedes pedir otro correo en '+wait+' s.';return}
   button.disabled=true;nextConfirmation=Date.now()+60000;
   try{
-    const {error}=await A.client.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/editor'}});
+    const {error}=await awaitAuth(A.client.auth.resend({type:'signup',email,options:{emailRedirectTo:confirmationURL()}}));
     if(error)throw error;
-    status.textContent='Si tu correo sigue pendiente, revisa la carpeta de entrada y spam. Usa el mensaje más reciente.';
-  }catch{status.textContent='No pudimos reenviar el correo. Espera unos minutos o contacta a la agencia para revisar tu acceso.'}
-  finally{button.disabled=false}
+    status.textContent='Si tu correo sigue pendiente, revisa la bandeja de entrada y spam. Abre el mensaje más reciente.';
+  }catch(error){
+    status.textContent=deliveryProblem(error)||'No pudimos reenviar el correo. Inténtalo más tarde o pide ayuda a la agencia.';
+  }finally{button.disabled=false}
 };
 const divasPanel = window.createDivasPanel($('divasPanel'), {
   esc, notify,
@@ -289,7 +391,7 @@ let goingHome = false;
 function returnToCover() {
   if (goingHome) return;
   goingHome = true;
-  location.replace('./');
+  location.replace(joinAfterLogout?'./registro':'./');
 }
 for (const dialog of [$('accountDialog'), $('recoveryDialog')]) {
   dialog.addEventListener('close', () => {

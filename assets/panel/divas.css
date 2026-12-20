@@ -151,3 +151,17 @@ html[data-theme] #workspace #panelBody .grid2 button[data-action=addGoldText]{pa
   #projects .specialProjects button,#projects .projects-top:after{transition:translate .25s}
   @media(hover:hover){#projects .specialProjects button:hover,#projects .projects-top:hover:after{translate:0 -3px}}
 }
+
+/* Registro y regreso a una cuenta que ya estaba abierta. */
+#joinSession{max-width:min(420px,92vw);border-radius:25px;color:var(--da-ink);background:var(--da-card)}
+#joinSession h2{font:400 28px/1.14 var(--divas-title);margin:0}
+#joinSession .wide{margin-top:9px}
+#accountDialog #accountStatus:empty{display:none}
+#accountDialog #accountStatus:not(:empty){padding:12px 14px;margin:6px 0 14px;background:var(--da-soft);color:var(--da-ink);border-radius:14px;line-height:1.5}
+#registerForm .joinSteps{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px 12px;margin:0 0 15px;background:var(--da-soft);color:var(--da-muted);font-size:12px;line-height:1.4;border-radius:16px}
+#registerForm .joinSteps strong,#joinMail strong{color:var(--da-accent)}
+#joinNotice,#joinMail{padding:14px 16px;border:1px solid var(--da-border);background:var(--da-soft);color:var(--da-ink);font-size:14px;line-height:1.5;border-radius:18px;margin:0 0 12px}
+#joinNotice a{display:block;width:fit-content;color:var(--da-accent);font-weight:700;margin-top:6px}
+#joinMail p{margin:4px 0 8px}
+#fixJoinEmail{color:var(--da-accent);padding:4px 0;margin:0;background:none;border:0;text-decoration:underline;min-height:32px}
+@media(max-width:390px){#registerForm .joinSteps{font-size:11px;text-align:center;padding-inline:5px}}
