@@ -10,7 +10,7 @@ divas-permission .iaGrant{display:flex;align-items:center;flex-wrap:wrap;gap:10p
 #divasAI::backdrop{background:#2b0d215c;backdrop-filter:blur(4px)}
 #divasAI header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--da-border);position:static;background:var(--da-card)}
 #divasAI h2{font:400 25px/1.2 DivasTitle,Georgia,serif;letter-spacing:-.6px;margin:4px 0}
-#divasAI header small{letter-spacing:1.6px;color:var(--da-accent);font-weight:bold;font-size:11px}
+#divasAI header small{letter-spacing:normal;text-transform:none;color:var(--da-accent);font-weight:bold;font-size:15px}
 #divasAI .iaBody{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:16px 22px 23px;overflow-wrap:anywhere}
 #divasAI p{font-size:14px;line-height:1.45;color:var(--da-muted);margin:9px 0 15px;white-space:pre-line}
 #divasAI button{border:1px solid var(--da-border);background:var(--da-card);font:700 14px DM,system-ui,sans-serif;padding:10px 15px;color:var(--da-accent);border-radius:14px;min-height:43px;cursor:pointer;box-shadow:none}

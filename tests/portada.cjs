@@ -138,6 +138,10 @@ async function visit(page,base,width) {
   assert.match(await page.locator('#divasBot #tip').textContent(),/púlsame y pregúntame/);
   await picture(page,'inicio-'+width);
   await page.locator('#divasBot #robot').click();
+  const botName=page.locator('#divasBot #botLabel');
+  assert.equal(await botName.textContent(),'🤖DivasBot💋');
+  assert.equal(await botName.evaluate(el=>getComputedStyle(el).textTransform),'none');
+  await picture(page,'nombre-bot-'+width);
   await page.locator('#divasBot #pause').click();
   await page.locator('#divasBot #side').click();
   await page.reload();
@@ -313,6 +317,9 @@ async function adminStats(page,base,width) {
   const openAI=async()=>{await page.locator('#divasBot #robot').click();await page.locator('#divasBot #iaOpen').click();await page.locator('#divasAI[open]').waitFor()};
   await openAI();
   await page.locator('#iaSetup').waitFor();await page.locator('#iaStatus').filter({hasText:'Falta conectar'}).waitFor();
+  assert.equal(await page.locator('#divasAI header small').textContent(),'🤖DivasBot💋');
+  assert.equal(await page.locator('#mobileBar [data-ux-tab=bot]').textContent(),'🤖DivasBot💋');
+  assert.equal(await page.locator('.ux-bot-shortcut').textContent(),'🤖DivasBot💋');
   await picture(page,'ia-inicio-'+width);await page.locator('#iaClose').click();
   await page.locator('.tile[data-page=support]').click();
   await page.locator('divas-permission select').selectOption({label:'Luna'});
@@ -329,6 +336,7 @@ async function adminStats(page,base,width) {
   await page.locator('#iaSend').click();
   await page.locator('#iaResult button').waitFor();
   assert.equal(state.asked.field,'headline');assert.equal(state.saved,undefined);
+  assert.equal(await page.locator('#iaThread strong').last().textContent(),'🤖DivasBot💋');
   await picture(page,'ia-portada-'+width);
   await page.locator('#iaResult button').click();
   assert.equal(await page.locator('#publishForm [name=headline]').inputValue(),'Divas en vivo');

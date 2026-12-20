@@ -87,14 +87,14 @@
   const pref='divas.bot.quiet';
   let quiet=preferQuiet.matches;
   try{quiet=localStorage.getItem(pref)==='1'||quiet}catch{}
-  root.innerHTML=`<link rel="stylesheet" href="assets/panel/bot.css?v=57">
+  root.innerHTML=`<link rel="stylesheet" href="assets/panel/bot.css?v=58">
     <div id="ring" hidden></div>
     <button type="button" id="robot" aria-label="Preguntar a Divas Bot" aria-controls="card" aria-expanded="false">
       <span class="ride">${mascot}</span>
     </button>
     <div id="tip" hidden></div>
     <section id="card" aria-labelledby="botLabel" hidden>
-      <header><strong id="botLabel">Divas Bot</strong><button type="button" id="exit" aria-label="Cerrar Divas Bot">×</button></header>
+      <header><strong id="botLabel"><span aria-hidden="true">🤖</span>DivasBot<span aria-hidden="true">💋</span></strong><button type="button" id="exit" aria-label="Cerrar Divas Bot">×</button></header>
       <div id="response" aria-live="polite"><h2 id="title"></h2><p id="copy"></p></div>
       <div id="chat">
         <form id="question"><input id="ask" maxlength="160" type="search" required autocomplete="off" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta a Divas Bot"><button aria-label="Preguntar" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>

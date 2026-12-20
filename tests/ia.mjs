@@ -11,6 +11,7 @@ async function fake(url,init){
   assert.ok(!JSON.stringify(init).includes('synthetic'));
   spent++;
   const b=JSON.parse(init.body);
+  assert.ok(b.instructions.includes('🤖DivasBot💋'));
   assert.equal(b.model,'gpt-6.3-astra');assert.equal(b.store,false);
   if(revoked)enabled=false;
   const t=b.text?.format.name;

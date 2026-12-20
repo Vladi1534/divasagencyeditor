@@ -118,7 +118,7 @@ window.DivasAI=window.createDivasAI({
     if(!aiCanvasReady()||source.epoch!==A.epoch||source.doc!==S.doc)throw Error();
     const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
     S.imageIntent={kind:'add',doc:S.doc,epoch:A.epoch};
-    await importImages([new File([bytes],'Propuesta de Divas Bot.png',{type:'image/png'})]);
+    await importImages([new File([bytes],'Propuesta de 🤖DivasBot💋.png',{type:'image/png'})]);
   },
   applyTool(changes){
     requireMember();if(!aiSelectedPhoto())throw Error();
