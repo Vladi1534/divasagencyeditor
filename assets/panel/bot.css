@@ -1,4 +1,4 @@
-:host{font:400 14px/1.45 DM,system-ui,sans-serif;color:var(--da-ink);text-align:left;letter-spacing:normal;text-transform:none}
+:host{font:400 14px/1.45 DivasUI,Poppins,DM,system-ui,sans-serif;color:var(--da-ink);text-align:left;letter-spacing:normal;text-transform:none}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 button,input{font:inherit;color:var(--da-ink)}
@@ -7,9 +7,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--da-accent);outl
 button:hover{filter:brightness(.95)}
 #robot,#card,#tip,#ring{position:absolute;pointer-events:auto;z-index:2}
 #ring{border:3px solid #d61060;box-shadow:0 0 0 2px #fff,0 0 0 6px #f4146826,0 4px 18px #860b3330;pointer-events:none;border-radius:16px;z-index:1;animation:reveal .5s ease-out}
-#robot{left:0;top:0;aspect-ratio:1;background:none;border:0;min-height:0;padding:0;border-radius:40%;transition:transform .68s cubic-bezier(.27,.73,.33,1);outline-offset:1px}
+#robot{left:0;top:0;aspect-ratio:1;background:none;border:0;min-height:0;padding:0;border-radius:40%;visibility:hidden;outline-offset:1px}
 .ride,.ride svg{display:block;width:100%;height:100%;overflow:visible}
-.ride{filter:drop-shadow(0 4px 4px #6c103b35)}
+.ride{filter:drop-shadow(0 4px 4px #6c103b35);pointer-events:none;transform-origin:50% 80%}
+#robot[data-edge=left]{--turn:1}
+#robot[data-edge=right]{--turn:-1}
+#robot[data-edge]:not([data-edge=guide]):not(.quiet) .ride svg{transition:transform .3s ease-out;transform-origin:50% 82%}
+#robot[data-edge]:not([data-edge=guide]):not(.quiet):not(:hover,:focus-visible)[aria-expanded=false] .ride svg{transform:translateX(calc(var(--turn) * -16%)) rotate(calc(var(--turn) * 12deg))}
+#robot[data-edge]:not([data-edge=guide]):is(:hover,:focus-visible) .ride svg{transform:translateX(calc(var(--turn) * 6%))}
 .head,.wave,.eyes{transform-box:fill-box}
 .head{transform-origin:50% 95%;animation:nod 5.3s ease-in-out infinite}
 .wave{transform-origin:0% 90%;animation:hello 6s infinite}
@@ -28,11 +33,11 @@ header,.foot{justify-content:space-between}
 header strong{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--da-accent);font-size:16px;letter-spacing:normal;text-transform:none}
 header strong span{font-size:1.12em;line-height:1}
 #exit{margin:-4px -5px 0 0;border-radius:50%;width:36px;min-height:36px;padding:0;font-size:22px}
-h2{font:400 22px/1.18 DivasTitle,Georgia,serif;margin:4px 0 8px;text-wrap:balance;overflow-wrap:anywhere}
+h2{font:400 23px/1.18 DivasDisplay,Bodoni,DivasTitle,Georgia,serif;margin:4px 0 8px;text-wrap:balance;overflow-wrap:anywhere}
 p{margin:0 0 14px;color:var(--da-muted);font-size:14px}
 #question input{font-size:16px;border-radius:14px;border:1px solid var(--da-input);background:var(--da-bg);color:var(--da-ink);padding:10px 12px;min-width:0;width:100%;height:44px}
 #question input::placeholder{color:var(--da-muted)}
-.primary{background:var(--da-action);color:white}
+.primary{background:var(--da-action);color:white;border-radius:24px}
 #question button{height:44px;width:44px;flex:none;padding:10px}
 #question svg{width:24px;height:24px}
 #suggest{margin-top:14px;flex-wrap:wrap}

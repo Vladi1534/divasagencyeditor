@@ -87,7 +87,7 @@
   const pref='divas.bot.quiet';
   let quiet=preferQuiet.matches;
   try{quiet=localStorage.getItem(pref)==='1'||quiet}catch{}
-  root.innerHTML=`<link rel="stylesheet" href="assets/panel/bot.css?v=58">
+  root.innerHTML=`<link rel="stylesheet" href="assets/panel/bot.css?v=63">
     <div id="ring" hidden></div>
     <button type="button" id="robot" aria-label="Preguntar a Divas Bot" aria-controls="card" aria-expanded="false">
       <span class="ride">${mascot}</span>
@@ -105,7 +105,52 @@
       <div id="follow" hidden><button type="button" id="again">Otra pregunta</button><button type="button" class="primary" id="learn">Ver tutorial</button></div>
     </section>`;
   const robot=$('#robot'),card=$('#card'),tip=$('#tip'),ring=$('#ring'),input=$('#ask');
-  let target,topic,side=false,sequence=0,tipTimer,slideTimer,layoutFrame,openedFrom,drift=0,ready=false;
+  let target,topic,sequence=0,tipTimer,layoutFrame,openedFrom,ready=false;
+  // El sitio y el editor comparten solo el borde y la altura relativa dentro de la pestaña.
+  const dockKey='divas.bot.borde';
+  let side=false,level=1,pinned=false,lastPoint,flight,peek,peekTimer,dockedTarget;
+  let lastInput=performance.now(),visit=0;
+  try{
+    const d=JSON.parse(sessionStorage.getItem(dockKey));
+    if(typeof d?.left==='boolean'&&Number.isFinite(d.y)&&d.y>=0&&d.y<=1){
+      side=d.left;level=d.y;pinned=d.pinned===true;
+    }
+  }catch{}
+  function dock(left,y,stay=true){
+    side=left;level=Math.max(0,Math.min(1,y));pinned=stay;
+    try{sessionStorage.setItem(dockKey,JSON.stringify({left:side,y:level,pinned}))}catch{}
+  }
+  const still=()=>quiet||preferQuiet.matches;
+  const ride=$('.ride');
+  function stopPeek(){
+    clearTimeout(peekTimer);peek?.cancel();peek=null;
+  }
+  // La única travesía por la pantalla es una indicación pedida expresamente.
+  function position(x,y,size,guiding){
+    const left=Math.round(x),top=Math.round(y);
+    const pose=`translate3d(${left}px,${top}px,0)`;
+    const prev=lastPoint;
+    const enter=!prev||prev.parent!==host.parentNode||prev.side!==side||prev.guiding;
+    const newStep=guiding&&prev?.guiding!==guiding;
+    robot.classList.toggle('quiet',still());
+    robot.dataset.edge=guiding?'guide':side?'left':'right';
+    if(!prev||prev.pose!==pose||prev.guiding!==guiding||prev.parent!==host.parentNode||still()){
+      const start=newStep&&prev?getComputedStyle(robot).transform:null;
+      flight?.cancel();
+      robot.style.transform=pose;
+      robot.style.visibility='visible';
+      if(!still()&&robot.animate){
+        if(newStep&&start&&start!=='none'){
+          flight=robot.animate([{transform:start},{transform:pose}],{duration:460,easing:'cubic-bezier(.23,.8,.31,1)'});
+        }else if(!guiding&&enter){
+          const shift=(side?-1:1)*size*.78;
+          flight=robot.animate([{transform:`translate3d(${left+shift}px,${top}px,0)`,opacity:0},
+            {transform:pose,opacity:1}],{duration:390,easing:'cubic-bezier(.18,.82,.31,1)'});
+        }
+      }
+      lastPoint={pose,side,guiding,parent:host.parentNode};
+    }
+  }
   const currentDialog=()=>Array.from(document.querySelectorAll('dialog[open]')).at(-1);
   const account=()=>find('#accountDialog[open]');
   const video=()=>shown(find('#divasVideoDialog'));
@@ -125,7 +170,10 @@
     const parent=blocked?document.body:dlg||document.body;
     if(blocked||host.parentNode!==parent){
       if(host.parentNode&&!card.hidden&&!pending)close(false);
-      if(host.parentNode!==parent)parent.append(host);
+      if(host.parentNode!==parent||blocked){
+        stopPeek();flight?.cancel();lastPoint=null;robot.style.visibility='hidden';
+        if(host.parentNode!==parent)parent.append(host);
+      }
       hideTip();
     }
     if(blocked||!ready){if(host.matches('[popover]')&&host.matches(':popover-open'))host.hidePopover();host.hidden=true;return}
@@ -141,8 +189,10 @@
     const scope=inPanel()&&!currentDialog()?panel():document;
     if(!scope?.elementsFromPoint)return y;
     const controls='a,button,select,input,label,textarea,summary,.apps li,.dv-transport,.dv-playerbar,[role=button],[role=slider]';
-    for(const top of [y,y-size-6,y-size*2-12]){
-      if(top<oy+20)break;
+    const limit=oy+(window.visualViewport?.height||innerHeight)-size-5;
+    for(const steps of [0,-1,1,-2,2,-3,3,-4,4]){
+      const top=y+steps*(size+6);
+      if(top<oy+12||top>limit)continue;
       const overlaps=[.22,.73].some(dx=>[.22,.8].some(dy=>
         scope.elementsFromPoint(x+size*dx,top+size*dy).some(el=>el!==host&&el.closest?.(controls))));
       if(!overlaps)return top;
@@ -158,22 +208,35 @@
     const size=small?(work||currentDialog()?52:65):88,pad=phone?9:18;
     const bottom=phone&&work&&!currentDialog()?(video()?134:78):pad;
     const place=(node,x,y)=>{node.style.left=Math.round(x+ox)+'px';node.style.top=Math.round(y+oy)+'px'};
-    let x=side?pad+drift:w-size-pad-drift,y=h-size-bottom;
+    const edge=phone?2:5;
+    let x=side?edge:w-size-edge,y=clamp(level*h-size/2,pad,h-size-bottom);
+    let guiding=null;
     if(phone&&video()&&card.hidden&&!currentDialog()){
       const viewer=document.querySelector('#divasVideoDialog .dv-preview-wrap')?.getBoundingClientRect();
       if(viewer?.height>100)y=Math.min(y,viewer.bottom-oy-size-5);
     }
-    if(card.hidden&&!drift)y=clearCorner(x+ox,y+oy,size,oy)-oy;
+    if(card.hidden||!target)y=clearCorner(x+ox,y+oy,size,oy)-oy;
     robot.style.width=size+'px';
     ring.hidden=true;
     if(!card.hidden){
       card.style.width=Math.min(330,w-pad*2)+'px';
       card.style.maxHeight=Math.max(100,h-2*pad)+'px';
       const cw=card.offsetWidth,ch=card.offsetHeight;
-      let cx=side?pad:w-pad-cw,cy=Math.max(pad,y-ch-5);
+      const besideDock=w>=cw+size+3*pad;
+      let cx=side?pad:w-pad-cw,cy=y-ch-5;
+      if(besideDock){
+        cx=side?x+size+8:x-cw-8;
+        cy=y+(size-ch)/2;
+      }else if(cy<pad&&y+size+5+ch<=h-pad)cy=y+size+5;
       if(target&&shown(target)){
         const r=target.getBoundingClientRect(),l=r.left-ox,t=r.top-oy,b=r.bottom-oy,right=r.right-ox;
         if(t<h&&b>0&&l<w&&right>0){
+          guiding=target;
+          if(dockedTarget!==target){
+            const center=(l+right)/2;
+            dock(Math.abs(center-w/2)<8?side:center<w/2,(t+b)/(2*h));
+            dockedTarget=target;
+          }
           ring.hidden=false;place(ring,l-4,t-4);
           ring.style.width=r.width+8+'px';ring.style.height=r.height+8+'px';
           const above=t>h-b;
@@ -201,7 +264,7 @@
             }
           }
         }
-      }else if(cy+ch>y){y=cy-size+12;x=cx+cw-size-36}
+      }else if(!besideDock&&cy<pad){cy=pad;y=cy+ch+6}
       place(card,clamp(cx,pad,w-cw-pad),clamp(cy,pad,h-card.offsetHeight-pad));
     }
     x=clamp(x,0,w-size);y=clamp(y,0,h-size);
@@ -217,15 +280,14 @@
         y+size+margin>top && y-margin<Math.max(apps.bottom,end?.bottom||0)-oy &&
         top>=size+margin+pad)y=top-size-margin;
     }
-    if(!tip.hidden)place(tip,side?x+size+4:x-tip.offsetWidth-4,y+(size-tip.offsetHeight)/2);
-    robot.style.transform=`translate3d(${Math.round(x+ox)}px,${Math.round(y+oy)}px,0)`;
-    robot.classList.toggle('quiet',quiet);
+    if(!tip.hidden)place(tip,side?x+size+4:x-tip.offsetWidth-4,clamp(y+(size-tip.offsetHeight)/2,pad,h-tip.offsetHeight-pad));
+    position(x+ox,y+oy,size,guiding);
   }
 
-  function hideTip(){clearTimeout(tipTimer);tip.hidden=true;drift=0;clearTimeout(slideTimer);schedule()}
+  function hideTip(){clearTimeout(tipTimer);tip.hidden=true;stopPeek();schedule()}
   function speak(text){
     const focus=document.activeElement?.shadowRoot?.activeElement||document.activeElement;
-    if(quiet||document.hidden||!ready||host.hidden||!card.hidden||currentDialog()||
+    if(still()||document.hidden||!ready||host.hidden||!card.hidden||currentDialog()||
       focus?.matches('input,textarea,select,[contenteditable=true]')||
       document.querySelector('video:not([hidden])')?.paused===false)return;
     hideTip();
@@ -247,10 +309,30 @@
       '¿Buscas un regalo? Prueba escribir su nombre o valor en la galería.','La luna y el sol cambian entre el modo claro y el oscuro.'];
   }
   let tipIndex=0;
+  function resting(){
+    const focus=document.activeElement?.shadowRoot?.activeElement||document.activeElement;
+    return !still()&&!document.hidden&&!host.hidden&&card.hidden&&tip.hidden&&!currentDialog()&&
+      !robot.matches(':hover,:focus-visible')&&!focus?.matches('input,textarea,select,[contenteditable=true]')&&
+      performance.now()-lastInput>4200&&document.querySelector('video:not([hidden])')?.paused!==false;
+  }
   function stroll(){
-    if(quiet||document.hidden||host.hidden||!card.hidden||!tip.hidden||currentDialog()||canvas()||video()||robot.matches(':hover,:focus'))return;
-    drift=innerWidth<650?24:54;schedule();
-    slideTimer=setTimeout(()=>{drift=0;schedule()},1550);
+    if(!ride.animate||!resting())return;
+    const direction=side?1:-1;
+    // Una vez elegida o enseñada una herramienta se queda en ese costado.
+    if(pinned||canvas()||video()){
+      peek=ride.animate([{transform:'none'},{transform:`translateX(${-direction*21}%) rotate(${-direction*9}deg)`,offset:.34},
+        {transform:`translateX(${direction*7}%) rotate(${direction*9}deg)`,offset:.62},{transform:'none'}],
+        {duration:1500,easing:'ease-in-out'});
+      return;
+    }
+    peek=ride.animate([{transform:'none'},{transform:`translateX(${-direction*112}%) rotate(${-direction*14}deg)`}],
+      {duration:330,easing:'ease-in',fill:'forwards'});
+    peekTimer=setTimeout(()=>{
+      stopPeek();
+      if(!resting())return;
+      dock(!side,[.57,.76,.36,.88][visit++%4],false);
+      schedule();
+    },335);
   }
   function choices(){
     if(!can('support'))return account()?['Registrarme','Recuperar contraseña','No llegó el correo']:['Registrarme','WhatsApp','Ver las apps','Iniciar sesión'];
@@ -469,6 +551,7 @@
     const item=walk[index];
     if(!item||!can(topic))return close();
     step=index;
+    dockedTarget=null;
     target=shown(item.element)?item.element:null;
     if(target)target.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
     $('#follow').hidden=false;
@@ -521,7 +604,11 @@
     $('#copy').textContent=quiet?'Pausé los consejos y el paseo. Puedes seguir preguntándome cuando quieras.':'Volveré a darte consejos mientras recorres Divas.';
     schedule();
   };
-  $('#side').onclick=()=>{side=!side;close()};
+  $('#side').onclick=()=>{dock(!side,level);close()};
+  function active(){lastInput=performance.now();if(peek)stopPeek()}
+  for(const name of ['pointerdown','keydown','wheel','touchmove'])document.addEventListener(name,active,{capture:true,passive:true});
+  robot.addEventListener('pointerenter',active);
+  preferQuiet.addEventListener('change',()=>{hideTip();schedule()});
   // Los atajos del editor no reciben las teclas escritas en la pregunta.
   for(const type of ['input','click','keydown','keyup','submit','pointerdown'])root.addEventListener(type,e=>{
     e.stopPropagation();
@@ -565,7 +652,7 @@
     if(ready)return;
     ready=true;sync();
     setTimeout(()=>speak(greet),1700);
-    setInterval(stroll,17500);
+    setInterval(stroll,22000);
     setInterval(()=>{
       const tips=hints();
       speak(++tipIndex%4===0?greet:tips[(tipIndex-1)%tips.length]);

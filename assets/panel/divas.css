@@ -83,7 +83,10 @@ html[data-theme] #divasVideoDialog #dvEmpty .chooseCover{background:var(--da-car
 html[data-theme] #divasVideoDialog #dvEmpty .chooseCover:hover{background:var(--da-soft)}
 #divasVideoDialog .dv-preview-wrap{container-type:size}
 #divasVideoDialog .dv-topbar .dv-primary,#divasVideoDialog .dv-topbar [data-dv=export]{border-radius:26px}
-#divasVideoDialog #vxRail button{font-family:var(--divas-body);letter-spacing:-.02em;font-size:11px;line-height:1.26;overflow-wrap:anywhere}
+#divasVideoDialog #vxRail button{font-family:var(--divas-body);letter-spacing:-.02em;font-size:11px;line-height:1.26;padding-inline:0}
+#divasVideoDialog[data-shelf]{--vx-rail:96px}
+#divasVideoDialog #vxRail button:is([data-shelf=script],[data-shelf=transitions]) span{font-size:10.5px;letter-spacing:-.045em;white-space:nowrap}
+html[data-theme] #workspace #panelBody .grid2 button[data-action=addGoldText]{padding-inline:4px;font-size:12px}
 #divasVideoDialog .dv-timeline-head h2{color:var(--da-accent)}
 #divasVideoDialog .dv-timeline-guide{font-size:12px}
 @container (max-height:335px){
@@ -112,6 +115,8 @@ html[data-theme] #divasVideoDialog #dvEmpty .chooseCover:hover{background:var(--
   html[data-theme] #projects #projectsTitle{font-size:clamp(27px,7.8vw,36px);margin-block:9px 13px}
   #projects .projects-top p.ux-welcome{max-width:none;font-size:14px}
   #projects .projects-actions{max-width:100%;gap:6px;margin-top:15px}
+  html[data-theme] #projects .projects-actions button{font-size:12px;padding-inline:5px;gap:4px}
+  html[data-theme] body>header #accountButton{max-width:90px;padding-inline:9px}
   html[data-theme] #projects .projects-shortcuts{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-bottom:14px}
   html[data-theme] #projects .projects-shortcuts button{font-size:12px;padding-inline:10px;flex:1 1 auto}
   html[data-theme] #projects .projects-shortcuts .ux-bot-shortcut{flex:1 1 100%;border:0;background:transparent!important;min-height:36px;padding:5px}

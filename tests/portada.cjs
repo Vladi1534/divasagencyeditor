@@ -161,7 +161,33 @@ async function askBot(page,q,selector,photo,opts={}){
     await page.locator('#divasGuide').waitFor({state:'hidden'});
   }else await page.locator('#divasBot #exit').click();
 }
+async function testMascot(browser,base) {
+  const page=await browser.newPage({viewport:{width:390,height:840}});
+  try{
+    const state=await connect(page,base);
+    await page.clock.install();
+    await page.goto(base);
+    const robot=page.locator('#divasBot #robot');
+    await robot.waitFor();
+    assert.equal(await robot.getAttribute('data-edge'),'right');
+    await page.clock.fastForward(3000);
+    await page.clock.fastForward(8000);
+    await page.clock.fastForward(12000);
+    await page.clock.fastForward(1000);
+    await page.locator('#divasBot #robot[data-edge=left]').waitFor();
+    await picture(page,'asoma-390');
+    await page.reload();
+    await page.locator('#divasBot #robot[data-edge=left]').waitFor();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.clock.fastForward(26000);
+    assert.equal(await robot.getAttribute('data-edge'),'left');
+    assert.equal(await robot.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+    assert.deepEqual(state.errors,[]);
+    console.log('PASS DivasBot asoma por otro lado, conserva posición y respeta movimiento reducido');
+  }finally{await page.close()}
+}
 async function visit(page,base,width) {
+  if(width===390)await testMascot(page.context().browser(),base);
   const state = await connect(page,base);
   await page.goto(base);
   await page.locator('#divasBot #tip').waitFor();
@@ -190,6 +216,7 @@ async function visit(page,base,width) {
   await page.locator('#divasBot #pause').click();
   await page.locator('#divasBot #side').click();
   await page.reload();
+  await page.locator('#divasBot #robot[data-edge=left]').waitFor();
   await page.locator('#divasBot #robot').click();
   assert.equal(await page.locator('#divasBot #pause').textContent(),'Activar consejos');
   await page.locator('#divasBot #pause').click();
@@ -528,6 +555,12 @@ async function owner(page,base,width){
   assert.ok(await page.evaluate(()=>['400 36px DivasDisplay','400 45px DivasScript','400 15px DivasUI','700 15px DivasUI'].every(font=>document.fonts.check(font))));
   assert.ok(await page.locator('#divasPanel').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await picture(page,'duena-'+width);
+  if(width===390){
+    await page.setViewportSize({width:320,height:740});
+    await picture(page,'mini-'+width);
+    assert.ok(await page.locator('#divasPanel').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.setViewportSize({width,height:900});
+  }
   await page.locator('#quickInvite').click();
   await page.locator('#message:not(:empty)').waitFor();
   if(await page.locator('#inviteAddress').isVisible())assert.equal(await page.locator('#inviteAddress').inputValue(),'https://divas-agency.com/registro');
@@ -536,7 +569,16 @@ async function owner(page,base,width){
   assert.equal(state.decided,undefined);
   await page.locator('#main .back').click();
   await askBot(page,'Invitar a una emisora','#invite','bot-equipo-'+width);
+  const goal=await page.locator('#invite').boundingBox();
+  const dock=page.locator('#divasBot #robot');
+  await page.locator('#divasBot #robot:not([data-edge=guide])').waitFor();
+  const edge=await dock.getAttribute('data-edge');
+  if(Math.abs(goal.x+goal.width/2-width/2)>8)assert.equal(edge,goal.x+goal.width/2<width/2?'left':'right');
+  await picture(page,'acompanar-'+width);
   await page.locator('#main .back').click();
+  await page.locator('#launchEditor').waitFor();
+  assert.equal(await dock.getAttribute('data-edge'),edge);
+  assert.equal(await dock.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
   await askBot(page,'¿Cómo veo el rendimiento de una chica?','#searchStats','bot-report-'+width);
   await page.locator('[data-report]').click();
   await page.locator('#allStats').waitFor();

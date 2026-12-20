@@ -14,6 +14,8 @@ export function prepareEditor(source, access) {
   if (!appearance) throw new Error('Falta el control de apariencia');
   insert(appearance, '<script src="assets/panel/theme.js?v=55"></script>');
   insert(source.match(/<label class="appearance-option"><input type="radio" name="appearance" value="auto".*?<\/label>/)[0], '');
+  insert("signed?accountLabel+' ✓':A.request", "signed?'Mi cuenta':A.request");
+  insert("signed?accountLabel+': '+A.member.display_name","signed?'Mi cuenta. '+accountLabel+': '+A.member.display_name");
   insert('Sigue la apariencia de tu navegador.', 'Claro por defecto');
   insert('></svg>Día</span>', '></svg>Claro</span>');
   insert('></svg>Noche</span>', '></svg>Oscuro</span>');
@@ -29,7 +31,7 @@ export function prepareEditor(source, access) {
 <script src="assets/panel/guia.js?v=63"></script>
   <link rel="stylesheet" href="assets/panel/ia.css?v=58">
 <script src="assets/panel/ia.js?v=58"></script>
-<script defer src="assets/panel/bot.js?v=61"></script>
+<script defer src="assets/panel/bot.js?v=63"></script>
 <script src="assets/panel/gifts.js?v=60.1"></script>
 <script src="assets/portada/medios.js?v=61"></script>
 <script src="assets/panel/portada.js?v=61"></script>
