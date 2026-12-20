@@ -260,7 +260,7 @@ async function visit(page,base,width) {
     const c=document.createElement('canvas');c.width=233;c.height=276;
     const x=c.getContext('2d');x.fillStyle='#54acff';x.fillRect(0,0,233,276);
     x.fillStyle='#fff';x.beginPath();x.roundRect(26,22,179,179,14);x.fill();
-    x.fillStyle='#af2244';x.fillRect(32,78,169,44);x.fillRect(94,52,36,120);
+    x.fillStyle='#af2244';x.fillRect(32,98,169,44);x.fillRect(94,52,36,120);
     x.fillStyle='#fae49a';x.fillRect(134,164,70,28);x.fillStyle='#251901';x.fillText('x 10',148,179);
     const im=new Image();im.src=await window.DivasGiftReader.icon(c.toDataURL());await im.decode();
     c.width=im.width;c.height=im.height;x.drawImage(im,0,0);
