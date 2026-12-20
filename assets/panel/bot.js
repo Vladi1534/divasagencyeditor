@@ -158,6 +158,10 @@
     const bottom=phone&&work&&!currentDialog()?(video()?134:78):pad;
     const place=(node,x,y)=>{node.style.left=Math.round(x+ox)+'px';node.style.top=Math.round(y+oy)+'px'};
     let x=side?pad+drift:w-size-pad-drift,y=h-size-bottom;
+    if(phone&&video()&&card.hidden&&!currentDialog()){
+      const viewer=document.querySelector('#divasVideoDialog .dv-preview-wrap')?.getBoundingClientRect();
+      if(viewer?.height>100)y=Math.min(y,viewer.bottom-oy-size-5);
+    }
     if(card.hidden&&!drift)y=clearCorner(x+ox,y+oy,size,oy)-oy;
     robot.style.width=size+'px';
     ring.hidden=true;
@@ -314,7 +318,7 @@
     if(/rendimi|jornada|meta|\bhoras?\b|tiempo valido|monedas|estadistic|resultado|ganancia|transmisi|reporte/.test(q))return can('report')?'report':/meta|valida/.test(q)?'goals':'performance';
     if(/invita|registro|registrar.*(chica|emisora)|aprobar|rechaz|solicitud|emisora|chicas|equipo|enlace/.test(q))return 'team';
     if(/manual|documento|pdf|word/.test(q))return 'manuals';
-    if(/video|clip|audio|musica/.test(q))return /capa|audio|musica|recortar|clip/.test(q)?'videoLayers':'video';
+    if(/video|clip|audio|musica|subtitulo|transicion|transcrip/.test(q))return /capa|audio|musica|recortar|clip/.test(q)?'videoLayers':'video';
     if(/recurso|temporada/.test(q)&&can('resources'))return 'resources';
     if(/plantilla|recurso|temporada/.test(q))return 'templates';
     if(/colabor|compartid|coedit|otra persona/.test(q))return 'shared';
@@ -348,6 +352,11 @@
     let id=intent(q);
     if(id&&!can(id)&&!['theme','logout'].includes(id))return result('support',visible('.tile[data-page=support]',panel()),'Tu rango no incluye esa gestión. Puedes abrir Soporte y pedir ayuda al equipo.','Consulta con tu agencia');
     if(video()){
+      const section=/subtitulo|srt|vtt/.test(q)?'captions':/transcri/.test(q)?'script':/transicion/.test(q)?'transitions':/filtro/.test(q)?'filters':/efecto/.test(q)?'effects':/plantilla/.test(q)?'templates':/marca|logo/.test(q)?'brand':'';
+      if(section){
+        const item=visible('[data-shelf="'+section+'"]')||visible('#dvExplore');
+        if(item)return result('video',item,({captions:'Añade frases en el cabezal o importa SRT o VTT. Toca los tiempos para corregirlos.',script:'Transcribe la voz o abre los subtítulos. Toca el tiempo de una frase para ir al fotograma.',transitions:'Elige el clip que entra y una transición. Ajusta su duración y reproduce desde el corte.',filters:'Selecciona un clip y elige un estilo. Original retira el filtro.',effects:'Selecciona una foto o un clip y elige un efecto de movimiento o luz.',templates:'Elige un inicio editable. Se añade al final de tu secuencia.',brand:'Añade el logo de Divas como una capa. Puedes moverla en la vista previa.'})[section]);
+      }
       if(/export|descarg|guardar/.test(q))return result('video',visible('#dvExport,[data-dv=export]'),'Revisa el resultado y pulsa Exportar para crear un archivo que puedas compartir.','Exportar video');
       if(/audio|musica|volumen/.test(q))return result('videoLayers',visible('#dvVolume,[data-dv=audio],[data-tool=audio]')||visible('.dv-timeline-head'),'Añade música o selecciona una pista para regular su volumen. Reproduce el resultado antes de exportar.','Música y volumen');
       if(/capa|tiempo|recort|dividir/.test(q))return result('videoLayers',visible('.dv-timeline-head,[data-tool=layers],[data-tool=clip]')||visible('#dvEmpty [data-dv=media]'),'Selecciona el clip en la línea de tiempo para ajustar su inicio y su duración.');
@@ -385,7 +394,8 @@
       if(id==='support')return pageResult(id,'#view summary,#view .thread,#view .box h2,#view textarea',can('accounts')?'Abre una consulta en tu bandeja para leerla y responder.':'Abre la opción de contacto y explica en qué paso te quedaste. Vuelve a Soporte para leer la respuesta.');
       if(id==='logout')return pageResult('account','.foot [data-page=logout]','Guarda tu trabajo antes de pulsar «Cerrar sesión».','Cerrar sesión');
       if(['manager','home'].includes(id))return pageResult(id,'#guideButton','Aquí puedes consultar los pasos de cada sección y buscar más guías.');
-      return pageResult(id,'#launchEditor','Pulsa «Abrir editor». '+(id==='manuals'?'Elige «De tu manual a un flyer».':id.startsWith('video')?'Elige «Crear video».':id==='templates'?'Elige «Plantillas».':'Crea un diseño o abre uno de tus proyectos.')+' Puedo seguir guiándote allí.');
+      if(id.startsWith('video'))return pageResult(id,'#launchVideo','Pulsa Videos para abrir la línea de tiempo. Puedes retomar un proyecto desde Mis videos.');
+      return pageResult(id,'#launchEditor','Pulsa «Imágenes». '+(id==='manuals'?'Elige «De tu manual a un flyer».':id==='templates'?'Elige «Plantillas».':'Crea un diseño o abre uno de tus proyectos.')+' Puedo seguir guiándote allí.');
     }
     if(canvas()){
       const menu=(selector)=>{
@@ -412,7 +422,7 @@
     if(!id)return;
     if(id==='theme'||id==='logout')id='account';
     if(id==='manuals')return result(id,visible('.manual-home-entry'),'Pulsa aquí para buscar un manual y transformar una página en un flyer.');
-    if(id.startsWith('video'))return result(id,visible('[data-dv-new]'),'Pulsa «Crear video». En el estudio puedes añadir fotos, clips, música y texto.');
+    if(id.startsWith('video'))return result(id,visible('#projects .panel-return'),'Vuelve a Mi panel y pulsa Videos. Allí puedes añadir fotos, clips, música y texto.');
     if(id==='templates')return result(id,visible('.projects-shortcuts [data-action=templates]'),'Explora las plantillas y abre la que quieras personalizar.');
     if(id==='studio')return result(id,visible('#projectSearch'),'Escribe el nombre de un proyecto para retomarlo.');
     if(['flyer','layers','export','photo'].includes(id))return result(id,visible('#projects [data-action=newDesign],#home [data-action=blankStart]'),'Crea tu diseño o abre uno existente. Vuelve a preguntarme en el lienzo para ver la herramienta exacta.');
@@ -528,7 +538,7 @@
     if(records.some(r=>r.attributeName==='data-locked')&&!card.hidden)close(false);
     sync();
   });
-  observer.observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['open','data-panel','data-locked','data-studio']});
+  observer.observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['open','data-panel','data-locked','data-studio','data-inspector','data-shelf','data-mobile-empty','data-timeline-expanded']});
   for(const el of [window,window.visualViewport,panel()].filter(Boolean)){
     el.addEventListener('scroll',schedule,{capture:true,passive:true});
     el.addEventListener('resize',schedule);

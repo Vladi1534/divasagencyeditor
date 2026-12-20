@@ -76,58 +76,58 @@ window.DivasGuide=(()=>{
       ['Ordena el catálogo','Usa nombres fáciles de buscar y la categoría adecuada. En Temporadas, revisa las fechas y el estado de publicación.'],
       ['Comprueba la disponibilidad','Revisa la colección desde el selector del editor. Si falta un elemento, comprueba si quedó en borrador o fuera de fecha.']
     ],'templates'],
-    studio:['Editor creativo','Empezar un proyecto','Elige la herramienta según el material que ya tienes.',[
+    studio:['Editor de imágenes','Empezar un proyecto','Elige la herramienta según el material que ya tienes.',[
       ['Desde cero o con una base','Crear diseño permite elegir un formato y empezar en blanco. En Plantillas puedes adaptar un diseño de la agencia.'],
-      ['Si ya tienes archivos','Cargar mi imagen abre una foto. Abrir archivo recupera un proyecto editable. Crear video reúne fotos, clips, textos y audio.'],
+      ['Si ya tienes archivos','Cargar mi imagen abre una foto. Abrir archivo recupera un proyecto editable. Para editar clips, elige Editor de videos en Mi panel.'],
       ['Retoma tu trabajo','En Mis proyectos, filtra por diseños o videos y busca por nombre. Los videos quedan en este navegador y dispositivo.']
     ],'flyer'],
-    flyer:['Editor creativo','Crear mi primer flyer','Prueba un diseño sencillo con una imagen, un título y un regalo.',[
+    flyer:['Editor de imágenes','Crear mi primer flyer','Prueba un diseño sencillo con una imagen, un título y un regalo.',[
       ['Elige la proporción','En Crear diseño, toca Lienzo en blanco. Elige 1:1 para un post cuadrado o 9:16 para una historia vertical.'],
       ['Añade la imagen y el título','En Añadir, elige Imágenes o Texto. Selecciona cada pieza para cambiar su tamaño, color o posición. En el celular puedes separar dos dedos para acercar el lienzo.'],
       ['Hazlo tuyo','Desde el menú abre Regalos de BuzzCast. Busca un regalo y pulsa Añadir al flyer. Usa Elementos o Capas para colocarlo delante o detrás.'],
       ['Comparte','Revisa el texto y toca Descargar. Elige PNG para conservar la transparencia si el diseño tiene fondo transparente.']
     ],'layers'],
-    layers:['Editor creativo','Mover, ordenar y bloquear','Cada texto, foto o regalo ocupa una capa. Puedes cambiar una sin mover las demás.',[
+    layers:['Editor de imágenes','Mover, ordenar y bloquear','Cada texto, foto o regalo ocupa una capa. Puedes cambiar una sin mover las demás.',[
       ['Selecciona una pieza','Tócala en el lienzo. Si está detrás de otra, selecciónala en Elementos en el celular o Capas en la computadora.'],
       ['Ajusta el orden','Arrastra la pieza para moverla. Usa Subir para acercarla al frente o Bajar para enviarla detrás. El ojo permite ocultarla sin borrarla.'],
       ['Fija la posición','Pulsa el candado al terminar. Vuelve a pulsarlo para editar. Si algo sale mal, usa Deshacer.']
     ],'photo'],
-    photo:['Editor creativo','Recortar y quitar el fondo','Recortar ajusta el encuadre. Quitar fondo elimina un color de la imagen.',[
+    photo:['Editor de imágenes','Recortar y quitar el fondo','Recortar ajusta el encuadre. Quitar fondo elimina un color de la imagen.',[
       ['Selecciona la imagen','Entra a los ajustes de la foto. Si no responde, comprueba en Capas o Elementos que esté desbloqueada.'],
       ['Ajusta el recorte','Mueve los bordes del encuadre. Para quitar un fondo liso, abre Quitar fondo y toca el color que quieres retirar.'],
       ['Compara antes de aplicar','Revisa los bordes y las zonas del mismo color que quieres conservar. Aplica cuando te convenza el resultado o cancela para volver.']
     ],'export'],
-    templates:['Editor creativo','Usar plantillas y recursos','Parte de una propuesta ya diseñada o reutiliza solo algunas piezas.',[
+    templates:['Editor de imágenes','Usar plantillas y recursos','Parte de una propuesta ya diseñada o reutiliza solo algunas piezas.',[
       ['Busca una base','En Plantillas, filtra la colección o escribe el nombre. Revisa la vista previa antes de elegir.'],
       ['Elige cómo usarla','Empieza un diseño nuevo o, desde uno abierto, usa Insertar plantilla para sumar una composición o sus textos al flyer.'],
       ['Personaliza','Cambia nombres, horarios, fotos y colores. En Imágenes encontrarás los recursos de la agencia y los archivos de tu dispositivo.']
     ],'flyer'],
-    gifts:['Editor creativo','Usar regalos de BuzzCast','Descarga un PNG desde el panel o agrégalo directamente a un diseño abierto.',[
+    gifts:['Editor de imágenes','Usar regalos de BuzzCast','Descarga un PNG desde el panel o agrégalo directamente a un diseño abierto.',[
       ['Busca el regalo','Escribe el nombre o su valor exacto en diamantes. Desmarca Solo con imagen para consultar también las fichas sin PNG.'],
       ['Compara las versiones','Icono para flyer intenta separar el dibujo del fondo. Si el recorte pierde un detalle, cambia a Tarjeta original. Algunos originales incluyen un candado.'],
       ['Úsalo en tu diseño','Pulsa Descargar PNG o abre Regalos de BuzzCast desde el menú de tu flyer y elige Añadir al flyer. Podrás moverlo como cualquier capa.']
     ],'layers'],
-    manuals:['Editor creativo','Convertir un manual en flyer','Lleva el contenido de una página de la biblioteca a un diseño editable.',[
+    manuals:['Editor de imágenes','Convertir un manual en flyer','Lleva el contenido de una página de la biblioteca a un diseño editable.',[
       ['Abre un documento','Elige un manual y busca la página o sección que necesitas. Si tienes permiso, también puedes subir un documento.'],
       ['Revisa el texto','Comprueba nombres, cifras y fechas contra el original. Conserva solo el contenido que quieras compartir.'],
       ['Prepara el flyer','Elige el estilo y el formato. Revisa la vista previa y guarda el diseño para terminar de editarlo en el lienzo.']
     ],'flyer'],
-    video:['Divas Video','Armar mi primer video','Combina fotos, videos, texto y audio en una línea de tiempo.',[
+    video:['Divas Video','Armar mi primer video','En Multimedia añade fotos y clips. Pon los videos de chat o logos como capas sobre la secuencia.',[
       ['Importa tus archivos','Agrega primero la foto o el clip principal. Elige un formato vertical para historias o cuadrado para una publicación.'],
       ['Edita la secuencia','Ajusta la duración arrastrando los extremos de cada clip. Añade una capa si quieres mostrar dos elementos al mismo tiempo.'],
-      ['Reproduce y exporta','Revisa el encuadre y el volumen. Exportar crea el video para compartir. Los proyectos de video se guardan en este navegador. Descarga un respaldo para trasladarlos.']
+      ['Reproduce y exporta','Prueba Filtros, Transiciones y Subtítulos. Revisa el encuadre y el volumen. Exportar crea el video para compartir. Los proyectos de video se guardan en este navegador. Descarga un respaldo para trasladarlos.']
     ],'videoLayers'],
     videoLayers:['Divas Video','Combinar clips y audio','Controla qué se ve y qué se escucha en cada momento.',[
       ['Selecciona el elemento','Elige una escena o capa en la línea de tiempo. Mueve el cabezal al punto de corte y usa Dividir aquí si quieres separar un clip.'],
       ['Superpón los elementos','Las escenas se reproducen en orden. Una capa puede coincidir con otras. Ajusta su inicio y duración y comprueba la vista previa.'],
       ['Equilibra el sonido','En Audio revisa el volumen de las pistas. Reproduce el resultado antes de exportar.']
     ],'video'],
-    export:['Editor creativo','Guardar o descargar','Un proyecto se puede seguir editando. Una imagen exportada queda lista para compartir.',[
+    export:['Editor de imágenes','Guardar o descargar','Un proyecto se puede seguir editando. Una imagen exportada queda lista para compartir.',[
       ['Conserva tu diseño','Espera la confirmación de guardado en tu cuenta antes de cerrar el editor. Si aparece un error, guarda un respaldo editable.'],
       ['Elige el formato','Pulsa Descargar. PNG mantiene las transparencias del diseño y JPG sirve para una imagen con fondo. Revisa las medidas y la vista previa.'],
       ['Guarda una copia editable','Desde el menú elige Descargar respaldo editable. Para continuar después usa Abrir archivo en Mis proyectos.']
     ],'studio'],
-    shared:['Editor creativo','Trabajar con otra persona','Pide apoyo sobre un diseño y decide quién lo edita.',[
+    shared:['Editor de imágenes','Trabajar con otra persona','Pide apoyo sobre un diseño y decide quién lo edita.',[
       ['Busca a tu compañera','En Mi equipo revisa tus contactos y solicitudes. Confirma que elegiste a la persona correcta antes de invitarla.'],
       ['Coordinen los cambios','Usen el chat para explicar qué necesitan modificar. Quien tiene el control puede editar. Pide el control cuando quieras continuar.'],
       ['Termina la sesión','Revisa los cambios y el guardado antes de salir de la ayuda compartida y volver al proyecto.']
@@ -135,7 +135,7 @@ window.DivasGuide=(()=>{
   };
   const publicKeys=['start','access','recovery'];
   const common=['profile','account','support','studio','flyer','layers','photo','templates','gifts','manuals','video','videoLayers','export','shared'];
-  const panelTargets={profile:'profile',account:'account',performance:'performance',goals:'performance',report:'performance',team:'team',accounts:'accounts',landing:'landing',resources:'resources',support:'support',gifts:'gifts',studio:'editor',flyer:'editor',layers:'editor',photo:'editor',templates:'editor',manuals:'editor',video:'editor',videoLayers:'editor',export:'editor',shared:'editor'};
+  const panelTargets={profile:'profile',account:'account',performance:'performance',goals:'performance',report:'performance',team:'team',accounts:'accounts',landing:'landing',resources:'resources',support:'support',gifts:'gifts',studio:'editor',flyer:'editor',layers:'editor',photo:'editor',templates:'editor',manuals:'editor',video:'video',videoLayers:'video',export:'editor',shared:'editor'};
   let role='',dlg,body,opener,go=null,active,keepFocus;
   const el=id=>document.getElementById(id);
   const normalize=v=>v.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');

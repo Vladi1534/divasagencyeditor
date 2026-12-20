@@ -63,7 +63,14 @@ const divasPanel = window.createDivasPanel($('divasPanel'), {
   session: () => A,
   open: async page => {
     requireMember();
+    if(page==='video'){
+      divasPanel.hide();
+      try{await window.DivasVideo.open({fromPanel:true})}
+      catch(e){divasPanel.home();notify(e.message)}
+      return;
+    }
     if(page==='editor') {
+      PV.kind='design';
       divasPanel.hide();
       if(S.view==='editor') { updateShell(); requestAnimationFrame(fitCanvas); }
       else await showProjects();
