@@ -172,3 +172,54 @@ nav button{line-height:1.35}
 .hero .editorChoices .line{background:var(--da-card);color:var(--da-accent);border:1px solid var(--da-border)}
 #side nav [data-page=editor]{margin-top:6px}
 @media(max-width:640px){.editorChoices{flex-direction:column;gap:7px;align-items:flex-start}.hero .editorChoices button{width:min(100%,147px);padding-inline:9px}}
+
+/* Portada, encuadres y videos por plataforma */
+#coverTools{margin-bottom:28px}
+.coverHeading,.coverSizes,.coverLayout{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.coverHeading{flex-wrap:wrap;margin:0 0 16px}
+.coverHeading h2{margin:0}
+.coverLayout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,2.5vw,32px)}
+.coverSizes{padding:4px;gap:4px;background:var(--blush);border:1px solid var(--edge);border-radius:15px;margin-bottom:10px}
+.coverSizes button{flex:1;min-height:38px;font-size:14px;overflow-wrap:normal}
+.coverSizes [aria-pressed=true]{background:var(--surface);color:var(--rose);box-shadow:0 1px 6px #65133318}
+#coverStage{position:relative;isolation:isolate;aspect-ratio:1.47;overflow:hidden;border-radius:16px;background:linear-gradient(120deg,#ffe7ed,#f3a7c7);user-select:none}
+#coverStage.movable{cursor:grab;touch-action:none}
+#coverStage.movable:active{cursor:grabbing}
+#coverMask{position:absolute;inset:0;overflow:hidden;mask-image:linear-gradient(to right,transparent 4%,#0001 12%,#0008 24%,#000e 35%,#000 46%)}
+#coverImage{display:block;width:100%;height:100%;object-fit:cover;object-position:60% 32%;pointer-events:none}
+#coverStage .coverHeart{position:absolute;top:4%;left:16%;width:9%;pointer-events:none}
+#coverStage span{position:absolute;left:26%;top:22%;background:#ea2564;border:1px solid #fff;color:white;transform:rotate(-9deg);font-size:11px;letter-spacing:.06em;font-weight:700;border-radius:5px;padding:2px 6px;pointer-events:none}
+#coverStage[data-size=mobile]{aspect-ratio:1.37}
+#coverStage[data-size=mobile] #coverImage{object-position:78% 5%}
+#coverStage[data-size=mobile] #coverMask{mask-image:radial-gradient(ellipse 119% 107% at 59% 107%,#000 99.6%,transparent 100%)}
+#coverStage[data-size=mobile] span{left:11%}
+#coverStage[data-size=mobile] .coverHeart{left:76%;top:15%}
+#coverChoose{background:var(--rose);color:var(--surface);display:inline-flex;align-items:center;min-height:44px;gap:7px}
+#coverChoose::before{content:'↑';font-size:17px;line-height:1}
+.coverEdit small,.clip small,#coverState{display:block;color:var(--sub);font-size:14px;line-height:1.5}
+.coverEdit small{margin:10px 0}
+#coverState{margin:8px 0}
+#coverState.error{color:var(--rose)}
+#coverAdjust label{display:flex;justify-content:space-between;margin-bottom:3px}
+#coverZoom{margin:0;padding:0;border:0;accent-color:var(--rose);height:28px;cursor:pointer}
+#coverReset,.linkEdit a{color:var(--rose);padding-inline:0}
+#publishForm .pick{min-height:42px;display:inline-flex;align-items:center}
+#publishForm .clip .row{flex-wrap:wrap;gap:6px}
+#publishForm .clip .appInfo{flex:1 1 224px;flex-wrap:nowrap;gap:12px}
+#publishForm .appInfo small{max-width:none}
+#publishForm .clip button,#publishForm .clip .pick{padding-inline:12px}
+#publishForm .linkEdit{width:100%;border-radius:14px;padding:12px;background:var(--base)}
+#publishForm .linkEdit label{margin-top:0;margin-bottom:5px}
+.linkEdit a{font-size:14px;text-decoration:underline}
+#publishForm .linkEdit .row{margin-top:10px}
+#publishForm .sticky{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){
+  .coverLayout{grid-template-columns:minmax(0,1fr)}
+  .coverSizes button{padding-inline:2px}
+  #publishForm .clip .row:not(.appInfo){justify-content:flex-start}
+  #publishForm .clip button,#publishForm .clip .pick,.coverEdit .line,#coverChoose{font-size:13px;padding-inline:10px}
+  .coverEdit .row{gap:8px;flex-wrap:wrap}
+  .coverEdit small,.clip small,#coverState{font-size:13px}
+  #publishForm .sticky button{padding-inline:9px}
+}
+

@@ -38,12 +38,13 @@
   <link rel="preload" href="assets/portada/firma.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/portada/portada.css?v=50">
   <link rel="stylesheet" href="assets/panel/guia.css?v=55">
-  <script defer src="assets/panel/guia.js?v=60"></script>
-  <script defer src="assets/panel/bot.js?v=60"></script>
+  <script defer src="assets/panel/guia.js?v=61"></script>
+  <script defer src="assets/panel/bot.js?v=61"></script>
   <script defer src="assets/portada/portada.js?v=49"></script>
   <script defer src="assets/portada/visitas.js?v=51"></script>
-  <link rel="stylesheet" href="assets/portada/guias.css?v=55">
-  <script defer src="assets/portada/guias.js?v=52"></script>
+  <link rel="stylesheet" href="assets/portada/guias.css?v=61">
+  <script defer src="assets/portada/medios.js?v=61"></script>
+  <script defer src="assets/portada/guias.js?v=61"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -122,6 +123,7 @@
     </section>
     <section class="platforms" id="plataformas" aria-labelledby="platform-title">
       <h2 id="platform-title" class="eyebrow framed">Nuestras plataformas</h2>
+      <p id="playHint" hidden>Toca un logo para ver la guía en video</p>
       <ul class="apps">
         <li><img src="assets/portada/buzzcast.webp" alt="" width="56" height="56">BuzzCast</li>
         <li><img src="assets/portada/salsa.webp" alt="" width="56" height="56">Salsa</li>
@@ -169,7 +171,10 @@
   <footer class="wrap"><span>© Divas Agency</span><a href="#inicio">Volver al inicio <span aria-hidden="true">↑</span></a></footer>
   <dialog id="guideDialog" aria-labelledby="guideTitle">
     <div><strong id="guideTitle"></strong><button aria-label="Cerrar video" autofocus>×</button></div>
-    <p role="status"></p><video controls playsinline preload="none"></video>
+    <p role="status"></p>
+    <video hidden controls playsinline preload="none"></video>
+    <section id="tikPlayer" hidden></section>
+    <a id="tikSource" hidden target="_blank" rel="noopener noreferrer">Ver en TikTok ↗</a>
   </dialog>
 </body>
 </html>
