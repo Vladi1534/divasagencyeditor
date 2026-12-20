@@ -2,7 +2,7 @@
 window.createDivasPanel = function(host,bridge){
   const {esc,session,notify}=bridge;
   const root=host.attachShadow({mode:'open'});
-  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=59"><link rel="stylesheet" href="assets/panel/ia.css?v=57"><div id="panel"></div>';
+  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=61"><link rel="stylesheet" href="assets/panel/ia.css?v=57"><div id="panel"></div>';
   const $=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
   const icons={
     guide:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9h2m8 0h2M6 13h2m8 0h2',
@@ -25,7 +25,7 @@ window.createDivasPanel = function(host,bridge){
   };
   const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
   const names={performance:'Mi rendimiento',gifts:'Regalos de BuzzCast',home:'Mi panel',editor:'Editor de imágenes',video:'Editor de videos',profile:'Mi perfil',team:'Emisoras',support:'Soporte',landing:'Editar portada',accounts:'Cuentas y rangos',resources:'Recursos',account:'Mi cuenta',logout:'Cerrar sesión'};
-  const hints={performance:'Jornadas, horas, monedas y metas',gifts:'Buscar y descargar PNG para flyers',editor:'Fotos, flyers y plantillas',video:'Clips, música y subtítulos',profile:'Datos y plataformas',team:'Perfiles, invitaciones y solicitudes',support:'Consultas y respuestas',landing:'Textos, contacto y videos',accounts:'Permisos, contraseñas y visitas',resources:'Logos, fondos y plantillas'};
+  const hints={performance:'Jornadas, horas, monedas y metas',gifts:'Buscar y descargar PNG para flyers',editor:'Fotos, flyers y plantillas',video:'Clips, música y subtítulos',profile:'Datos y plataformas',team:'Perfiles, invitaciones y solicitudes',support:'Consultas y respuestas',landing:'Foto, videos, textos y contacto',accounts:'Permisos, contraseñas y visitas',resources:'Logos, fondos y plantillas'};
   const apps={buzzcast:'BuzzCast',salsa:'Salsa',cafe:'Café'};
   const date=s=>new Date(s).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
   let uid,identity,role,manager,admin,current,serial=0,dispose,dirty=false,busy=false;
@@ -396,16 +396,28 @@ window.createDivasPanel = function(host,bridge){
   }
   async function landing(t){
     const saved=await request(db().from('divas_landing').select('*').single(),t);
-    const bucket=db().storage.from('divas-guides');
-    const files={},local={},removed=new Set();
+    const bucket=db().storage.from('divas-guides'),covers=db().storage.from('divas-covers'),media=window.DivasMedia;
+    const files={},local={};
     const release=k=>{if(local[k])URL.revokeObjectURL(local[k]);delete local[k];delete files[k]};
-    dispose=()=>Object.keys(local).forEach(release);
+
     $('#view').innerHTML=`<form id="publishForm" class="box">
-      <h2>Videos de las plataformas</h2><p class="muted">MP4 o WebM, hasta 50 MB por video. Cada guía se abrirá al pulsar el logo. Los cambios se muestran al publicar.</p>
-      ${Object.entries(apps).map(([k,title])=>`<div class="clip item">
-        <div class="row"><img width="40" height="40" src="assets/portada/${k}.webp" alt=""><strong>${title}</strong><small id="state-${k}">${saved[k]?'Publicado':'Sin video'}</small></div>
-        <div class="row"><label class="pick">${saved[k]?'Reemplazar':'Elegir video'}<input type="file" data-video="${k}" aria-label="Video de ${title}" accept="video/mp4,video/webm"></label>
-        <button type="button" id="remove-${k}" class="line" ${saved[k]?'':'hidden'}>Quitar</button></div>
+      <section id="coverTools"></section>
+      <h2>Videos de las plataformas</h2>
+      <p class="muted">Al tocar un logo se abre su video. Usa una publicación de @divass_agency o sube un MP4 o WebM de hasta 50 MB.</p>
+      ${Object.entries(apps).map(([k,title])=>`<div class="clip item" id="clip-${k}">
+        <div class="row appInfo"><img width="42" height="42" src="assets/portada/${k}.webp" alt="">
+          <div><strong>${title}</strong><small id="state-${k}"></small></div></div>
+        <div class="row">
+          <button type="button" class="line" id="edit-${k}">TikTok</button>
+          <label class="pick">Subir video<input type="file" data-video="${k}" aria-label="Video de ${title}" accept="video/mp4,video/webm"></label>
+          <button type="button" id="remove-${k}">Quitar</button>
+        </div>
+        <div class="linkEdit" id="links-${k}" hidden>
+          <label>Enlace de TikTok para ${title}<input autocomplete="off" id="url-${k}" type="text" inputmode="url" placeholder="https://www.tiktok.com/@divass_agency/video/…" maxlength="900"></label>
+          <small>Abre el video en el navegador y copia la dirección completa de @divass_agency.</small>
+          <div class="row"><button type="button" class="line" id="suggest-${k}">Usar sugerido</button>
+            <a id="watch-${k}" target="_blank" rel="noopener noreferrer">Ver en TikTok ↗</a></div>
+        </div>
         <video hidden controls playsinline preload="metadata" id="local-${k}"></video>
       </div>`).join('')}
       <h2>Presentación</h2>
@@ -417,24 +429,45 @@ window.createDivasPanel = function(host,bridge){
       ${['¿Puedo empezar sin experiencia?','¿Qué plataforma me conviene?','¿Cómo puedo monetizar mis lives?'].map((q,i)=>field('faq'+(i+1),q,saved['faq'+(i+1)],400,true,true)).join('')}
       <div class="row sticky"><button type="button" class="line" id="preview">Vista previa</button>${save('Publicar cambios')}</div>
       </form>
-      <dialog id="previewBox"><div class="row"><strong>Vista previa</strong><button class="line" id="endPreview">Cerrar</button></div><iframe title="Vista previa de la portada"></iframe></dialog>`;
+      <dialog id="previewBox"><div class="row"><strong>Vista previa</strong><button class="line" id="endPreview">Cerrar</button></div><iframe allow="autoplay; fullscreen" title="Vista previa de la portada"></iframe></dialog>`;
     const form=$('#publishForm');
+    const cover=window.createCoverEditor({$,media,saved,bucket:covers,active:()=>usable(t),dirty:()=>dirty=true});
+    dispose=()=>{cover.close();Object.keys(local).forEach(release)};
+    const videoSources={};
     all('[data-video]').forEach(input=>{
       const k=input.dataset.video,player=$('#local-'+k),status=$('#state-'+k),remove=$('#remove-'+k);
+      const edit=$('#edit-'+k),links=$('#links-'+k),url=$('#url-'+k),watch=$('#watch-'+k);
+      const id=media.post(saved,k);
+      videoSources[k]=saved[k]?'file':id?'post':'off';
+      url.value=id?media.watch(id):'';
+      function describe(){
+        const kind=videoSources[k],post=media.parse(url.value);
+        status.textContent=kind==='file'?(files[k]?.name||'Archivo publicado'):kind==='off'?'Sin video':
+          !post?'Falta el enlace completo':post===media.defaults[k]?'TikTok · '+media.descriptions[k]:'TikTok · @divass_agency';
+        watch.hidden=!post;
+        if(post)watch.href=media.watch(post);else watch.removeAttribute('href');
+        remove.hidden=kind==='off';
+        edit.textContent=links.hidden?'TikTok':'Cerrar enlace';
+        edit.setAttribute('aria-expanded',String(!links.hidden));
+      }
+      function clearFile(){
+        release(k);input.value='';player.pause();player.removeAttribute('src');player.load();player.hidden=true;
+      }
+      function usePost(){clearFile();videoSources[k]='post';describe();dirty=true}
+      url.oninput=usePost;
+      edit.onclick=()=>{links.hidden=!links.hidden;describe();if(!links.hidden)url.focus()};
+      $('#suggest-'+k).onclick=()=>{url.value=media.watch(media.defaults[k]);usePost()};
       input.onchange=()=>{
-        const f=input.files[0];
-        if(!f)return;
+        const f=input.files[0];input.value='';if(!f)return;
         if(!['video/mp4','video/webm'].includes(f.type)||!f.size||f.size>50000000){
-          input.value='';message('Elige un video MP4 o WebM de hasta 50 MB.',true);return;
+          message('Elige un video MP4 o WebM de hasta 50 MB.',true);return;
         }
-        release(k);removed.delete(k);files[k]=f;local[k]=URL.createObjectURL(f);
-        status.textContent=f.name;player.hidden=false;player.src=local[k];remove.hidden=false;dirty=true;
+        release(k);files[k]=f;local[k]=URL.createObjectURL(f);videoSources[k]='file';
+        links.hidden=true;url.value='';player.hidden=false;player.src=local[k];dirty=true;describe();
         player.onerror=()=>{if(files[k]===f)message('Este navegador no puede reproducir '+apps[k]+'. Usa un MP4 compatible.',true)};
       };
-      remove.onclick=()=>{
-        release(k);input.value='';player.pause();player.removeAttribute('src');player.load();player.hidden=true;
-        removed.add(k);remove.hidden=true;status.textContent=saved[k]?'Se retirará al publicar':'Sin video';dirty=true;
-      };
+      remove.onclick=()=>{clearFile();links.hidden=true;url.value='';videoSources[k]='off';dirty=true;describe()};
+      describe();
     });
     function read(){
       if(!form.reportValidity())return;
@@ -448,15 +481,21 @@ window.createDivasPanel = function(host,bridge){
         if(local[k]&&(!$('#local-'+k).videoWidth||$('#local-'+k).error)){
           message('Comprueba que se reproduzca el video de '+apps[k]+' antes de continuar.',true);return;
         }
-        data[k]=removed.has(k)?null:saved[k];
+        const usePost=videoSources[k]==='post',url=$('#url-'+k);
+        data[k]=videoSources[k]==='file'?saved[k]||null:null;
+        data[k+'_tiktok']=usePost?media.parse(url.value):null;
+        if(usePost&&!data[k+'_tiktok']){
+          $('#links-'+k).hidden=false;$('#edit-'+k).textContent='Cerrar enlace';
+          message('Revisa el enlace de '+apps[k]+'. Usa el enlace completo del video de @divass_agency.',true);url.focus();return;
+        }
       }
-      return data;
+      if(cover.read(data))return data;
     }
     const box=$('#previewBox'), frame=$('iframe');
     $('#preview').onclick=()=>{
       const data=read();if(!data)return;
       all('video').forEach(v=>v.pause());
-      frame.onload=()=>frame.contentWindow.postMessage({type:'divas-preview',data,local},location.origin);
+      frame.onload=()=>frame.contentWindow.postMessage({type:'divas-preview',data,local:{...local,cover:cover.preview}},location.origin);
       frame.src='./?preview=1';box.showModal();
     };
     $('#endPreview').onclick=()=>box.close();
@@ -466,7 +505,15 @@ window.createDivasPanel = function(host,bridge){
       if(!data||!confirm('¿Publicar esta versión en la página de Divas Agency?'))return;
       void task(async token=>{
         const uploaded=[],old=[];
+        let newPhoto;
+        form.inert=true;
         try{
+          if(cover.blob){
+            const file=cover.blob,path='portada/'+crypto.randomUUID()+(file.type==='image/webp'?'.webp':'.jpg');
+            message('Subiendo la foto de portada…');
+            await request(covers.upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'}),token);
+            newPhoto=path;data.cover_photo=path;
+          }
           for(const k of Object.keys(apps)){
             if(files[k]){
               message('Subiendo '+apps[k]+'…');
@@ -481,12 +528,15 @@ window.createDivasPanel = function(host,bridge){
         }catch(error){
           // La política de borrado protege cualquier archivo que ya esté publicado.
           if(uploaded.length&&usable(token))await bucket.remove(uploaded).catch(()=>{});
+          if(newPhoto&&usable(token))await covers.remove([newPhoto]).catch(()=>{});
           throw error;
-        }
+        }finally{form.inert=false}
         const cleanup=old.length?await bucket.remove(old).catch(()=>({error:true})):null;
+        const oldCover=saved.cover_photo&&saved.cover_photo!==data.cover_photo?
+          await covers.remove([saved.cover_photo]).catch(()=>({error:true})):null;
         if(!usable(token))return;
         show('landing');
-        message(cleanup?.error?'Portada publicada. No se pudo retirar el archivo anterior.':'¡Portada publicada! Ya puedes verla en el sitio.');
+        message((cleanup?.error||oldCover?.error)?'Portada publicada. No se pudo retirar el archivo anterior.':'¡Portada publicada! Ya puedes verla en el sitio.');
       });
     };
   }

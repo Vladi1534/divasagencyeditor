@@ -26,6 +26,10 @@ async function connect(page, base) {
   await page.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url());
     if (url.origin === base) return route.continue();
+    if(url.origin==='https://www.tiktok.com'&&url.pathname.startsWith('/player/v1/')){
+      (state.players??=[]).push(req.url());
+      return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Video local</title><p>Vista de prueba</p>'});
+    }
     if (!url.hostname.endsWith('.supabase.co')) return route.abort();
     const api = url.pathname;
     state.requests.push(api);
@@ -63,6 +67,9 @@ async function connect(page, base) {
     if (api.endsWith('/divas_panel_roster')) return reply({members:[{id:user.id,name:'Isabel',active:true,created:'2026-12-01',profile:{alias:'Luna'}}],capacity:null,occupied:2});
     if (api.endsWith('/divas_panel_requests')) return reply({approved_by_me:1,requests:state.decided?[]:[{name:'Ana',id:'fake',email:'test@example.invalid',created:'2026-12-18',verified:true}]});
     if (api.endsWith('/divas_panel_decide')) {state.decided=req.postDataJSON();return reply(null)}
+    if (api.startsWith('/storage/v1/object/divas-covers/') && req.method()==='POST'){
+      state.photo=api;return reply({Key:api,Id:'photo-test'});
+    }
     if (api.startsWith('/storage/v1/object/divas-guides/') && req.method()==='POST'){
       state.upload = api;return reply({Key:api,Id:'file-test'});
     }
@@ -494,7 +501,36 @@ async function owner(page,base,width){
   await page.locator('#main .back').click();
   await page.locator('.tile[data-page=landing]').click();
   await page.locator('#publishForm [name=headline]').fill('En vivo');
+  await page.locator('#coverImage').evaluate(img=>img.decode());
   await picture(page,'personalizar-'+width);
+  assert.equal(state.photo,undefined);
+  const sample=path.join(__dirname,'../assets/portada/en-vivo.webp');
+  const loadCover=async()=>{
+    await page.locator('#coverUpload').setInputFiles(sample);
+    await page.locator('#coverAdjust').waitFor();
+    await page.locator('#coverImage').evaluate(img=>img.decode());
+  };
+  await loadCover();
+  await page.locator('#restoreCover').click();
+  assert.ok(await page.locator('#coverAdjust').isHidden());
+  await loadCover();
+  await page.locator('#coverZoom').press('ArrowRight');
+  await page.locator('#size-mobile').click();
+  await page.locator('#coverZoom').press('PageUp');
+  assert.equal(await page.locator('#coverZoom').inputValue(),'115');
+  await page.locator('#coverStage').press('ArrowUp');
+  await picture(page,'foto-'+width);
+  await page.locator('#size-cover').click();
+  assert.equal(await page.locator('#coverZoom').inputValue(),'101');
+  await page.locator('#edit-salsa').click();
+  await page.locator('#url-salsa').fill('https://example.com/video/123');
+  await page.locator('#preview').click();
+  await page.locator('#message').filter({hasText:'Revisa el enlace'}).waitFor();
+  assert.ok(!await page.locator('#previewBox').isVisible());
+  await page.locator('#suggest-salsa').click();
+  await page.locator('#edit-salsa').click();
+  assert.equal(state.photo,undefined);
+  assert.equal(state.players,undefined);
   const bytes = await page.evaluate(async()=>{
     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     const rec=new MediaRecorder(canvas.captureStream(10),{mimeType:'video/webm'});
@@ -507,7 +543,21 @@ async function owner(page,base,width){
   await page.locator('#preview').click();
   const preview=page.frameLocator('#previewBox iframe');
   await preview.locator('#headline').filter({hasText:/^En vivo$/}).waitFor();
-  assert.equal(await preview.locator('.app-guide').count(),2);
+  assert.equal(await preview.locator('.app-guide').count(),3);
+  const coverImg=preview.locator('.custom-cover img');
+  await coverImg.waitFor();
+  assert.equal(await coverImg.evaluate(img=>img.style.transform),width===390?'scale(1.15)':'scale(1.01)');
+  assert.equal(state.players,undefined);
+  await picture(page,'foto-previa-'+width);
+  await preview.getByRole('button',{name:'Ver video de Salsa'}).click();
+  await preview.locator('#tikPlayer iframe').waitFor();
+  const frameSrc=new URL(await preview.locator('#tikPlayer iframe').getAttribute('src'));
+  assert.equal(frameSrc.origin,'https://www.tiktok.com');
+  assert.equal(frameSrc.pathname,'/player/v1/7711179559965576469');
+  assert.equal(frameSrc.searchParams.get('autoplay'),'1');
+  await preview.locator('#guideDialog button').click();
+  await preview.locator('#tikPlayer iframe').waitFor({state:'detached'});
+  assert.equal(state.photo,undefined);
   await preview.getByRole('button',{name:'Ver video de Café'}).click();
   await preview.locator('#guideDialog video').waitFor();
   await preview.locator('#guideDialog button').click();
@@ -517,6 +567,14 @@ async function owner(page,base,width){
   await page.getByText('¡Portada publicada!',{exact:false}).waitFor();
   assert.equal(state.saved.headline,'En vivo');
   assert.equal(state.saved.buzzcast,null);
+  assert.equal(state.saved.buzzcast_tiktok,null);
+  assert.equal(state.saved.salsa_tiktok,'7711179559965576469');
+  assert.equal(state.saved.cafe_tiktok,null);
+  assert.equal(state.saved.cover_zoom,101);
+  assert.equal(state.saved.mobile_zoom,115);
+  assert.match(state.saved.cover_photo,/^portada\/[a-f0-9-]{36}\.(webp|jpg)$/);
+  assert.equal(state.photo,'/storage/v1/object/divas-covers/'+state.saved.cover_photo);
+  console.log('PASS encuadre, restaurar, vista previa, TikTok bajo demanda, archivo, publicación',width);
   assert.equal(state.upload,'/storage/v1/object/divas-guides/'+state.saved.cafe);
   await page.locator('#main .back').click();
   await page.locator('.tile[data-page=support]').click();

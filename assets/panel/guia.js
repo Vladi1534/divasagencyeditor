@@ -24,7 +24,7 @@ window.DivasGuide=(()=>{
     manager:['Mi panel','Gestiona tu agencia','Usa el panel para acompañar a las emisoras y actualizar la información pública.',[
       ['Gestiona los ingresos','En Emisoras, copia el enlace de registro o revisa solicitudes. Abre una ficha para consultar las plataformas y el horario.'],
       ['Acompaña a cada chica','En Rendimiento del equipo, elige plataforma y mes. Busca a una emisora y toca Ver rendimiento para consultar su historial.'],
-      ['Atiende y publica','Responde consultas en Soporte. En Editar portada puedes cambiar los textos y añadir videos antes de publicarlos.']
+      ['Atiende y publica','Responde consultas en Soporte. En Editar portada puedes cambiar la foto, los textos y los videos antes de publicarlos.']
     ],'team'],
     profile:['Mi panel','Completar mi perfil','Ayuda a la agencia a reconocer tu cuenta en cada app.',[
       ['Preséntate','Escribe tu nombre artístico, país y horario. Indica la zona horaria si transmites desde otro país.'],
@@ -62,7 +62,8 @@ window.DivasGuide=(()=>{
       ['Resuelve incidencias','Restablecer contraseña genera un enlace personal de un solo uso. Suspender conserva proyectos y permite reactivar la cuenta. Eliminar es permanente.']
     ],'team'],
     landing:['Tu agencia','Editar la portada y sus videos','Decide qué verán las visitantes antes de iniciar sesión.',[
-      ['Elige un video','Busca el logo correcto y elige un MP4 o WebM de hasta 50 MB. Reprodúcelo para comprobar imagen y sonido.'],
+      ['Cambia la foto','Elige Cambiar foto. Alterna Computador y Celular, arrastra la imagen y ajusta el zoom. Usar foto original recupera la imagen de Divas.'],
+      ['Elige un video','Pulsa TikTok y pega la dirección completa de un video de @divass_agency o sube un MP4 o WebM de hasta 50 MB. Usar sugerido recupera la guía de esa plataforma.'],
       ['Revisa la presentación','Actualiza los textos, el contacto y las preguntas frecuentes. Usa Vista previa y prueba los logos que tienen video.'],
       ['Publica cuando esté listo','Publicar cambios actualiza la portada para todas las visitantes. Para retirar una guía, pulsa Quitar y vuelve a publicar.']
     ],'support'],

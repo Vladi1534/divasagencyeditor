@@ -383,9 +383,11 @@
       }
       if(id==='landing'){
         const app=/salsa/.test(q)?'salsa':/cafe/.test(q)?'cafe':'buzzcast';
+        if(/foto|imagen|retrato|encuadre/.test(q))return pageResult(id,'#coverChoose','Elige tu foto. Revisa Computador y Celular, mueve la imagen y prueba la vista previa antes de publicar.');
+        if(/tiktok/.test(q)&&/video|app|plataforma|cafe|salsa|buzz/.test(q))return pageResult(id,'#edit-'+app,'Pulsa TikTok y pega el enlace completo de @divass_agency. Prueba el logo en Vista previa y luego publica.');
         if(/contacto|whatsapp|tiktok/.test(q))return pageResult(id,/tiktok/.test(q)?'[name=tiktok]':'[name=whatsapp]','Revisa tus datos de contacto y comprueba los enlaces en la vista previa.');
         if(/texto|presentacion|titulo/.test(q))return pageResult(id,'#publishForm [name=headline]','Edita la presentación. Revisa la vista previa antes de publicar.');
-        return pageResult(id,'.pick:has([data-video='+app+'])','Elige un MP4 o WebM de hasta 50 MB en la app correspondiente. Revisa el video antes de publicar.');
+        return pageResult(id,'.pick:has([data-video='+app+'])','Sube un MP4 o WebM de hasta 50 MB o usa TikTok. Prueba el logo en Vista previa antes de publicar.');
       }
       if(id==='report')return result(id,visible('#searchStats',panel())||visible('#platform',panel()),'Elige plataforma y mes. Busca por nombre, alias o ID y pulsa «Ver rendimiento» en la ficha.');
       if(id==='performance')return pageResult(id,'#addDay','Aquí registras las horas y monedas del día. Puedes pulsar «Registrar jornada» o seguir el recorrido para revisar los filtros.');
