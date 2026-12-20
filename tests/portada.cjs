@@ -68,9 +68,9 @@ async function connect(page, base, join) {
         if(api.endsWith('/divas_members'))return reply(r.accepted?[{user_id:other,active:true,role:'editor',account_title:'Emisora',display_name:r.name}]:[]);
         if(api.endsWith('/divas_access_requests'))return reply([{user_id:other,status:'pending',display_name:r.name}]);
       }else{
-        if(api.endsWith('/divas_panel_requests'))return reply({approved_by_me:Number(r.accepted),requests:r.accepted||!r.email?[]:[{id:r.id||other,name:r.name,email:r.email,created:'2026-12-20',verified:r.verified}]});
+        if(api.endsWith('/divas_panel_requests'))return reply({approved_by_me:Number(r.accepted),requests:r.accepted||!r.email?[]:[{id:other,name:r.name,email:r.email,created:'2026-12-20',verified:r.verified}]});
         if(api.endsWith('/divas_panel_decide')){
-          const body=req.postDataJSON();if(!r.verified||body.target!==(r.id||other)||body.verdict!=='approve')return reply({},403);
+          const body=req.postDataJSON();if(!r.verified||body.target!==other||body.verdict!=='approve')return reply({},403);
           r.accepted=true;return reply(null);
         }
       }
@@ -348,9 +348,12 @@ async function onboarding(browser,base,width){
     await controls('#checkApprovalButton').click();
     await controls('#accountStatus').filter({hasText:'pendiente'}).waitFor();
     assert.ok(!await controls('#projects').isVisible());
-    await owner.locator('#main .back').click();
-    await owner.locator('#pending').filter({hasText:'1 por revisar'}).click();
-    await approve.waitFor();assert.ok(await approve.isEnabled());
+    const search=owner.locator('.team [type=search]');
+    await search.fill('Luna');
+    await owner.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await owner.locator('#requests [data-verdict=approve]:enabled').waitFor();
+    assert.equal(await search.inputValue(),'Luna');
+    assert.ok(await approve.isEnabled());
     owner.once('dialog',d=>d.accept());await approve.click();
     await owner.getByText('No hay solicitudes pendientes.').waitFor();
     assert.equal(record.accepted,true);
@@ -371,138 +374,7 @@ async function onboarding(browser,base,width){
     await picture(applicant,'error-alta-'+width);await picture(owner,'error-duena-'+width);throw e;
   }finally{await applicant.close();await managerContext.close()}
 }
-// Ensayo único, autorizado por el responsable de Divas. Solo en la rama de QA.
-// El navegador de gestión usa la sesión de prueba. La solicitante usa el sitio real.
-// La revisión se procesa por separado en Supabase. Nunca se entrega a CI una clave de administración.
-// Buzón desechable de https://mail.tm/ para esta única solicitud.
-async function pruebaAltaReal(browser,base){
-  const {randomUUID,randomBytes}=require('node:crypto');
-  const password=()=>randomBytes(25).toString('base64url')+'A!9r';
-  const pw=password(),mailPassword=password(),prefix='divasqa'+randomUUID().replaceAll('-','');
-  const name='Prueba Divas '+process.env.GITHUB_RUN_ID,site='https://divas-agency.com';
-  const issuer='https://nmwdjakqzssccceedfif.supabase.co';
-  const first=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-  const manager=await browser.newPage({viewport:{width:1440,height:900}});
-  const r={attempts:0,verified:false,accepted:false,name},ownerState=await connect(manager,base,{record:r,manager:true});
-  ownerState.title='Dueña';
-  let stage='inicio',mailToken,mailID,done=false;
-  const log=s=>console.log('E2E',stage=s);
-  const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
-  async function box(endpoint,body,method=body?'POST':'GET'){
-    const res=await fetch('https://api.mail.tm/'+endpoint,{method,redirect:'error',
-      headers:{'Content-Type':'application/json',...(mailToken?{Authorization:'Bearer '+mailToken}:{})},
-      body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(18000)});
-    if(!res.ok){console.log('E2E mail status',res.status);throw Error('mail')}
-    return res.status===204?null:res.json();
-  }
-  try{
-    log('panel de gestión');
-    await manager.context().grantPermissions(['clipboard-write','clipboard-read']);
-    await manager.goto(base+'/editor.html');await signIn(manager);
-    await manager.bringToFront();await manager.locator('#quickInvite').click();
-    const link=await manager.evaluate(()=>navigator.clipboard.readText());
-    assert.equal(link,site+'/registro');log('enlace copiado');
-    first.setDefaultTimeout(15000);
-    await first.bringToFront();const response=await first.goto(link);
-    console.log('E2E sitio',response.status());await first.locator('#registerForm').waitFor();
-    for(let i=0;i<6&&await first.locator('#joinMail').count()===0;i++){
-      await wait(10000);await first.goto(link);await first.locator('#registerForm').waitFor();
-    }
-    assert.equal(new URL(first.url()).origin,site);
-    assert.equal(await first.locator('#joinMail').count(),1);
-    log('formulario real en teléfono');
-    log('buzón de prueba https://mail.tm/');
-    const domain=(await box('domains'))['hydra:member'].find(x=>x.isActive&&!x.isPrivate).domain;
-    const email=prefix+'@'+domain;
-    const cred={address:email,password:mailPassword};
-    mailID=(await box('accounts',cred)).id;
-    mailToken=(await box('token',cred)).token;
-    log('registro');
-    await first.locator('#registerName').fill(name);
-    await first.locator('#registerEmail').fill(email);
-    await first.locator('#registerPassword').fill(pw);
-    await first.locator('#registerRepeat').fill(pw);
-    const req=first.waitForResponse(res=>res.url().startsWith(issuer+'/auth/v1/signup')&&res.request().method()==='POST');
-    await first.locator('#registerSubmit').click();
-    const sent=await req;console.log('E2E registro estado',sent.status());assert(sent.ok());
-    r.id=(await sent.json()).id;assert.match(r.id,/^[a-f0-9-]{36}$/);
-    await first.locator('#joinMail').waitFor();
-    r.email=email;
-    await manager.reload();await manager.locator('#pending').filter({hasText:'1 por revisar'}).click();
-    const approve=manager.locator('#requests [data-verdict=approve]');
-    await approve.waitFor();assert.ok(await approve.isDisabled());
-    log('pendiente sin confirmar, botón de aprobación bloqueado');
-    let message;
-    for(let i=0;i<30;i++){
-      const inbox=await box('messages');
-      const m=inbox['hydra:member'].find(x=>x.from.address.toLowerCase()==='acceso@correo.divas-agency.com');
-      if(m){message=await box('messages/'+m.id);break}
-      await wait(3000);
-    }
-    assert(message);
-    log('correo recibido de Divas Agency');
-    console.log('E2E asunto en español',/confirma tu correo/i.test(message.subject));
-    const html=[message.html,message.text].flat().join(' ').replaceAll('&amp;','&');
-    const confirm=Array.from(html.matchAll(/https:\/\/nmwdjakqzssccceedfif\.supabase\.co\/auth\/v1\/verify\?[^"'<> \r\n]+/g),m=>new URL(m[0])).find(u=>u.origin===issuer&&u.searchParams.get('type')==='signup'&&u.searchParams.get('redirect_to')===site+'/editor');
-    assert(confirm);
-    await first.goto(confirm.href);
-    await first.locator('#accountStatus').filter({hasText:'Correo confirmado'}).waitFor();
-    assert.equal(await first.locator('#loginEmail').inputValue(),email);
-    assert(!first.url().includes('#'));
-    log('confirmación leída, entrar antes de la aprobación');
-    await signIn(first,pw,email);
-    await first.locator('#accountPending').waitFor();
-    assert(!await first.locator('#projects').isVisible());
-    log('pendiente sin acceso a la agencia');
-    r.verified=true;
-    await manager.locator('#main .back').click();
-    await manager.locator('#pending').filter({hasText:'1 por revisar'}).click();
-    await approve.waitFor();assert(await approve.isEnabled());
-    manager.once('dialog',d=>d.message().includes(name)?d.accept():d.dismiss());
-    await approve.click();
-    await manager.getByText('No hay solicitudes pendientes.').waitFor();
-    assert.equal(r.accepted,true);
-    log('botón Aprobar verificado en la sesión de gestión de prueba, esperando revisión en Supabase');
-    await first.bringToFront();
-    // Esta segunda sesión real de la misma solicitante marca que la prueba llegó a la revisión.
-    await wait(9000);
-    const otherTab=await browser.newPage({viewport:{width:390,height:844}});
-    try{
-      await otherTab.goto(site+'/editor');
-      await signIn(otherTab,pw,email);await otherTab.locator('#accountPending').waitFor();
-      await otherTab.locator('#accountPending [data-action=logout]').click();
-      await otherTab.waitForURL(site+'/');
-    }finally{await otherTab.close()}
-    await first.bringToFront();
-    await first.locator('#quickDay').waitFor({timeout:220000});
-    assert.equal(await first.locator('#quickInvite').count(),0);
-    assert.equal(await first.locator('#pending').count(),0);
-    log('la cuenta entra al panel de emisora tras la aprobación');
-    async function salir(){
-      log('panel recibido, comprobando acceso al editor y rol');
-      await first.locator('#launchEditor').click();await first.locator('#projects').waitFor();
-      await first.locator('#accountButton').click();await first.locator('#accountRole').filter({hasText:'Emisora'}).waitFor();
-      log('salir de la cuenta');await first.locator('#accountSession [data-action=logout]').click();await first.waitForURL(site+'/');
-    }
-    await salir();
-    log('cerrar sesión y volver a entrar desde la portada');
-    await first.locator('.login').click();await first.locator('#loginForm').waitFor();await signIn(first,pw,email);
-    await first.locator('#quickDay').waitFor();
-    assert.equal(await first.locator('#quickInvite').count(),0);
-    await salir();
-    log('segundo ingreso, rol Emisora y cierre verificados');done=true;
-  }catch(e){console.log('E2E revisión necesaria',stage,e.name)}
-  finally{
-    if(mailToken&&mailID)try{await box('accounts/'+mailID,null,'DELETE');console.log('E2E buzón temporal retirado')}catch{console.log('E2E revisar buzón temporal')}
-    await first.close();await manager.close();
-  }
-  if(!done)throw Error('Revisar fase del ensayo de alta');
-}
-
 async function visit(page,base,width) {
-  if(width===1440 && process.env.GITHUB_RUN_NUMBER==='43' && process.env.GITHUB_RUN_ATTEMPT==='1' && process.env.GITHUB_REF==='refs/heads/codex/qa-portada-divas-v49'){
-    await pruebaAltaReal(page.context().browser(),base);
-  }
   await onboarding(page.context().browser(),base,width);
   await testDrag(page.context().browser(),base,width);
   if(width===390)await testMascot(page.context().browser(),base);
