@@ -81,7 +81,7 @@ window.DivasGiftReader=(()=>{
   }
   // Vista no destructiva de las capturas de BuzzCast. Los distintivos y los candados
   // superpuestos se conservan. Nunca se sobrescribe el PNG de la ficha original.
-  async function icon(src){
+  async function icon(src,legacy=false){
     const img=new Image();img.src=src;await img.decode();
     const w=img.naturalWidth,h=img.naturalHeight;
     if(w<60||h<68||w>900||h>900)return src;
@@ -108,7 +108,13 @@ window.DivasGiftReader=(()=>{
     const potion=base[2]>175&&base[1]>70&&base[0]<172&&rows[floor(.32*h)].white>.3;
     if(potion){
       // La tarjeta promocional tiene un marco azul y un recuadro blanco.
-      top=floor(.095*h);cut=floor(.66*h);left=floor(w*.12);right=w-left;
+      if(legacy){
+        top=floor(.095*h);cut=floor(.66*h);left=floor(w*.12);right=w-left;
+      }else{
+        // Margen interior de la ficha promocional. El dibujo de las alas llega
+        // hasta el borde blanco. La etiqueta de cantidad empieza a su derecha.
+        top=floor(.145*h);cut=floor(.646*h);left=Math.ceil(w*.124);right=floor(.868*w);
+      }
     }else if(Math.max(...base)<90){
       // Buscar el espacio entre el dibujo y el rótulo blanco. Se excluye la fila de precio.
       let peak=floor(.71*h),score=0;
@@ -127,6 +133,10 @@ window.DivasGiftReader=(()=>{
       const bg=potion?[255,255,255]:rows[y].bg.map((v,i)=>Math.abs(v-base[i])>22?base[i]:v);
       for(let x=left;x<right;x++){
         const i=4*(y*w+x);
+        if(potion&&!legacy&&x>=.57*w&&y>=.581*h){
+          data[i+3]=0;
+          continue;
+        }
         const diff=Math.max(Math.abs(data[i]-bg[0]),Math.abs(data[i+1]-bg[1]),Math.abs(data[i+2]-bg[2]));
         const t=Math.max(0,Math.min(1,(diff-(potion?13:16))/(potion?36:45)));
         const alpha=t*t*(3-2*t);

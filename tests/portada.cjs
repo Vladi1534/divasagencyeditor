@@ -255,6 +255,19 @@ async function visit(page,base,width) {
   const crop=await page.locator('#giftGrid img').evaluate(i=>[i.naturalWidth,i.naturalHeight]);
   console.log('Icono PNG',crop);
   assert.ok(crop.every(n=>n>85&&n<110),crop.join('x'));
+  // Ficha promocional con esquinas redondeadas y contador superpuesto.
+  const promo=await page.evaluate(async()=>{
+    const c=document.createElement('canvas');c.width=233;c.height=276;
+    const x=c.getContext('2d');x.fillStyle='#54acff';x.fillRect(0,0,233,276);
+    x.fillStyle='#fff';x.beginPath();x.roundRect(26,22,179,179,14);x.fill();
+    x.fillStyle='#af2244';x.fillRect(32,78,169,44);x.fillRect(94,52,36,120);
+    x.fillStyle='#fae49a';x.fillRect(134,164,70,28);x.fillStyle='#251901';x.fillText('x 10',148,179);
+    const im=new Image();im.src=await window.DivasGiftReader.icon(c.toDataURL());await im.decode();
+    c.width=im.width;c.height=im.height;x.drawImage(im,0,0);
+    const d=x.getImageData(0,0,c.width,c.height).data;
+    return [im.width,im.height,d.filter((v,i)=>i%4===3&&v>0).length];
+  });
+  assert.deepEqual(promo,[173,124,169*44+36*(120-44)]);
   const giftFormat=mode=>page.locator('#giftMode [data-value="'+mode+'"]').click();
   await page.locator('#giftOther').click();
   await page.getByText('Falta foto',{exact:true}).waitFor();
@@ -352,6 +365,22 @@ async function visit(page,base,width) {
   console.log('PASS regalos: tres versiones, PNG en alta resolución, categoría, deshacer y reemplazo en la misma capa',width);
   await picture(page,'capas-'+width);
   console.log('PASS flyer gift layer '+width);
+  if(width===1440){
+    const backup=async()=>{
+      const file=page.waitForEvent('download',{timeout:8000});
+      if(!await page.locator('#mainMenu [data-action=save]').isVisible())await page.locator('#mainMenu summary').first().click();
+      await page.locator('#mainMenu [data-action=save]').click();
+      return fs.readFile(await (await file).path());
+    };
+    const doc=await backup(),savedGift=data=>JSON.parse(data.toString()).capas.find(p=>p.id===sameLayer)?.buzzGift;
+    assert.equal(savedGift(doc).mode,'price');
+    await page.locator('#projectInput').setInputFiles({name:'Regalo.json',mimeType:'application/json',buffer:doc});
+    await page.locator('#importOpen').click();
+    await page.locator('#importDialog').waitFor({state:'hidden'});
+    const reopened=await backup();
+    assert.deepEqual(savedGift(reopened),savedGift(doc));
+    console.log('PASS respaldo de regalo, precio y tarjeta original al reabrir');
+  }
   await page.locator('#mainMenu summary').first().click();
   await page.locator('#mainMenu [data-action=home]').click();
   await page.locator('#projects').waitFor();
