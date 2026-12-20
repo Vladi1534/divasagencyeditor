@@ -79,7 +79,7 @@ window.DivasGuide=(()=>{
     ],'templates'],
     studio:['Editor de imágenes','Empezar un proyecto','Elige la herramienta según el material que ya tienes.',[
       ['Desde cero o con una base','Crear diseño permite elegir un formato y empezar en blanco. En Plantillas puedes adaptar un diseño de la agencia.'],
-      ['Si ya tienes archivos','Cargar mi imagen abre una foto. Abrir archivo recupera un proyecto editable. Para editar clips, elige Editor de videos en Mi panel.'],
+      ['Si ya tienes archivos','Usar imagen abre una foto o un logo. Abrir archivo recupera un proyecto editable. Para editar clips, elige Editor de videos en Mi panel.'],
       ['Retoma tu trabajo','En Mis proyectos, filtra por diseños o videos y busca por nombre. Los videos quedan en este navegador y dispositivo.']
     ],'flyer'],
     flyer:['Editor de imágenes','Crear mi primer flyer','Prueba un diseño sencillo con una imagen, un título y un regalo.',[

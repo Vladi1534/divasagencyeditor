@@ -194,6 +194,7 @@ export function prepareEditor(source, access) {
   insert('<p id="storageNotice"', '</div><p id="storageNotice"');
   insert("const filtered=search||filter!=='todos'||PV.kind!=='todos',", "const filtered=search||filter!=='todos'||(all.length>0&&PV.kind!=='todos'),");
   insert("$('projectCount').textContent=loading?", "$('projects').classList.toggle('firstDesign',!all.length&&!filtered&&!PV.error);$('projectCount').textContent=loading?");
+  insert('</svg>Cargar mi imagen</button></div>', '</svg>Usar imagen</button></div>');
   insert('Tu próximo proyecto empieza aquí','Aquí verás tus proyectos');
   insert('Crea un diseño o un vídeo. Ambos aparecerán aquí para retomarlos cuando quieras.', 'Cuando guardes tu primer diseño, podrás volver aquí para seguir editándolo.');
   insert('<p class="layer-dock-hint">De delante hacia atrás</p>',

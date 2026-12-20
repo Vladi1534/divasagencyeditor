@@ -189,8 +189,8 @@
     const scope=inPanel()&&!currentDialog()?panel():document;
     if(!scope?.elementsFromPoint)return y;
     const controls='a,button,select,input,label,textarea,summary,.apps li,.dv-transport,.dv-playerbar,[role=button],[role=slider]';
-    const panelUI=scope!==document;
-    const avoid=panelUI?controls+',.metric,.muted,h1,h2,h3,p,small,strong,.bar':controls;
+    const panelUI=scope!==document||(!currentDialog()&&!!bridge()&&!canvas()&&!video());
+    const avoid=panelUI?controls+',.metric,.muted,h1,h2,h3,p,small,strong,.bar,.projects-top':controls;
     // No dejar la mascota encima de una acción o de los datos de una emisora.
     // En pantallas llenas, asomarse un poco menos sin alejarse de la última guía.
     let space,fit;
@@ -222,7 +222,14 @@
       const viewer=document.querySelector('#divasVideoDialog .dv-preview-wrap')?.getBoundingClientRect();
       if(viewer?.height>100)y=Math.min(y,viewer.bottom-oy-size-5);
     }
-    if(card.hidden||!target){
+    // Al lado de una columna de herramientas, reservar espacio real bajo la última opción.
+    if(card.hidden)document.documentElement.toggleAttribute('data-bot-rail',!!(side&&work));
+    const rail=side&&work&&!currentDialog()&&document.documentElement.hasAttribute('data-bot-rail')
+      ?find(video()?'#vxRail':'#toolRail')?.getBoundingClientRect():null;
+    if(rail?.height&&rail.bottom+size+4<=oy+h&&rail.left>=ox){
+      x=rail.left-ox+5;y=rail.bottom-oy+4;
+      robot.classList.remove('narrow');
+    }else if(card.hidden||!target){
       const limit=phone&&video()&&!currentDialog()?y:h-size-bottom;
       y=clearCorner(x+ox,y+oy,size,oy,limit+oy)-oy;
     }
@@ -648,6 +655,7 @@
   },150);
   const observer=new MutationObserver(records=>{
     if(records.some(r=>r.attributeName==='data-locked')&&!card.hidden)close(false);
+    if(records.some(r=>r.attributeName==='data-shelf'||r.attributeName==='data-studio'))observeTools();
     sync();
   });
   observer.observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['open','data-panel','data-locked','data-studio','data-inspector','data-shelf','data-mobile-empty','data-timeline-expanded']});
@@ -659,7 +667,10 @@
   document.addEventListener('visibilitychange',hideTip);
   document.addEventListener('divas-theme',schedule);
   window.addEventListener('pageshow',sync);
-  new ResizeObserver(schedule).observe(card);
+  const sizeObserver=new ResizeObserver(schedule);
+  sizeObserver.observe(card);
+  const observeTools=()=>{for(const node of document.querySelectorAll('#vxRail,#toolRail'))sizeObserver.observe(node)};
+  observeTools();
   if(platforms)new ResizeObserver(schedule).observe(platforms);
   function init(){
     if(ready)return;

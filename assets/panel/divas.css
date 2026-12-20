@@ -87,6 +87,10 @@ html[data-theme] #divasVideoDialog #dvEmpty .chooseCover:hover{background:var(--
 #divasVideoDialog .dv-topbar .dv-primary,#divasVideoDialog .dv-topbar [data-dv=export]{border-radius:26px}
 #divasVideoDialog #vxRail button{font-family:var(--divas-body);letter-spacing:-.02em;font-size:11px;line-height:1.26;padding-inline:0}
 #divasVideoDialog[data-shelf]{--vx-rail:96px}
+html[data-bot-rail] :is(#workspace #toolRail,#divasVideoDialog #vxRail){margin-bottom:60px}
+@media(max-width:760px) and (min-height:601px){
+  html[data-bot-rail] #divasVideoDialog[data-shelf=open][data-mobile-empty=false] #vxRail{height:calc(var(--vx-sheet) - 60px)}
+}
 #divasVideoDialog #vxRail button:is([data-shelf=script],[data-shelf=transitions]) span{font-size:10.5px;letter-spacing:-.045em;white-space:nowrap}
 html[data-theme] #workspace #panelBody .grid2 button[data-action=addGoldText]{padding-inline:4px;font-size:12px}
 #divasVideoDialog .dv-timeline-head h2{color:var(--da-accent)}
