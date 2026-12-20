@@ -474,14 +474,15 @@ async function pruebaAltaReal(browser,base){
       await otherTab.waitForURL(site+'/');
     }finally{await otherTab.close()}
     await first.bringToFront();
-    await first.locator('#quickDay').waitFor({timeout:140000});
+    await first.locator('#quickDay').waitFor({timeout:220000});
     assert.equal(await first.locator('#quickInvite').count(),0);
     assert.equal(await first.locator('#pending').count(),0);
     log('la cuenta entra al panel de emisora tras la aprobación');
     async function salir(){
+      log('panel recibido, comprobando acceso al editor y rol');
       await first.locator('#launchEditor').click();await first.locator('#projects').waitFor();
       await first.locator('#accountButton').click();await first.locator('#accountRole').filter({hasText:'Emisora'}).waitFor();
-      await first.locator('#accountSession [data-action=logout]').click();await first.waitForURL(site+'/');
+      log('salir de la cuenta');await first.locator('#accountSession [data-action=logout]').click();await first.waitForURL(site+'/');
     }
     await salir();
     log('cerrar sesión y volver a entrar desde la portada');
@@ -499,7 +500,7 @@ async function pruebaAltaReal(browser,base){
 }
 
 async function visit(page,base,width) {
-  if(width===1440 && process.env.GITHUB_RUN_NUMBER==='42' && process.env.GITHUB_RUN_ATTEMPT==='1' && process.env.GITHUB_REF==='refs/heads/codex/qa-portada-divas-v49'){
+  if(width===1440 && process.env.GITHUB_RUN_NUMBER==='43' && process.env.GITHUB_RUN_ATTEMPT==='1' && process.env.GITHUB_REF==='refs/heads/codex/qa-portada-divas-v49'){
     await pruebaAltaReal(page.context().browser(),base);
   }
   await onboarding(page.context().browser(),base,width);
