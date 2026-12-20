@@ -686,6 +686,8 @@
   }
   robot.addEventListener('pointerdown',e=>{
     if(drag||!e.isPrimary||e.button!==0)return;
+    // No iniciar el arrastre nativo de un enlace o de una imagen que quede debajo.
+    if(e.pointerType==='mouse')e.preventDefault();
     suppressTap=false;
     const r=robot.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
     const x=mx/r.width,y=my/r.height;
@@ -694,6 +696,7 @@
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,size:r.width,mx,my,grip,threshold:e.pointerType==='touch'?8:5};
     robot.style.setProperty('--dir',x<.5?'-1':'1');
   });
+  robot.addEventListener('dragstart',e=>e.preventDefault());
   robot.addEventListener('pointermove',moveDrag);
   robot.addEventListener('pointerup',e=>finishDrag(e));
   for(const type of ['pointercancel','lostpointercapture'])robot.addEventListener(type,e=>finishDrag(e,true));

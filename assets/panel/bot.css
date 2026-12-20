@@ -61,6 +61,7 @@ p{margin:0 0 14px;color:var(--da-muted);font-size:14px}
 #iaOpen{width:100%;margin-top:10px;font-size:14px;min-height:42px}
 
 /* El gesto es exclusivo de la mascota. El resto del editor conserva el desplazamiento táctil. */
+#robot,#robot *{-webkit-user-drag:none}
 #robot{touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #robot[data-edge=top]{--turn:0;--peek:-19%}
 #robot[data-edge=bottom]{--turn:0;--peek:23%}
