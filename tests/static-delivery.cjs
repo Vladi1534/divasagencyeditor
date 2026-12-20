@@ -25,7 +25,7 @@ const server = http.createServer(async (req, res) => {
   const base = 'http://127.0.0.1:' + server.address().port;
   let browser;
   try {
-    for (const name of ['assets/divas-video-scrub.mjs','assets/divas-studio.css','assets/divas-video-route.js','assets/divas-video-mobile.js','assets/divas-video-mobile.css','assets/divas-flyer-layouts.js','assets/divas-navidad-art.js','assets/divas-navidad.js','assets/divas-navidad.css','assets/app-logos/divas.png','assets/app-logos/salsa.png','assets/app-logos/cafe.png','assets/app-logos/buzzcast.png','assets/divas-documents.js', 'assets/divas-documents.css', 'assets/divas-video.js', 'assets/divas-video.css', 'assets/divas-video-export.mjs', 'assets/divas-video-render.mjs', 'assets/vendor/pdfjs/pdf.min.mjs', 'assets/vendor/pdfjs/pdf.worker.min.mjs', 'assets/vendor/mediabunny/mediabunny.min.mjs', 'assets/vendor/pdfjs/wasm/openjpeg.wasm']) {
+    for (const name of ['assets/divas-video-studio.js','assets/divas-video-studio.css','assets/divas-video-scrub.mjs','assets/divas-studio.css','assets/divas-video-route.js','assets/divas-video-mobile.js','assets/divas-video-mobile.css','assets/divas-flyer-layouts.js','assets/divas-navidad-art.js','assets/divas-navidad.js','assets/divas-navidad.css','assets/app-logos/divas.png','assets/app-logos/salsa.png','assets/app-logos/cafe.png','assets/app-logos/buzzcast.png','assets/divas-documents.js', 'assets/divas-documents.css', 'assets/divas-video.js', 'assets/divas-video.css', 'assets/divas-video-export.mjs', 'assets/divas-video-render.mjs', 'assets/vendor/pdfjs/pdf.min.mjs', 'assets/vendor/pdfjs/pdf.worker.min.mjs', 'assets/vendor/mediabunny/mediabunny.min.mjs', 'assets/vendor/pdfjs/wasm/openjpeg.wasm']) {
       const response = await fetch(base + '/' + name + '?deployment-check=1');
       assert.equal(response.status, 200, name);
       assert.ok(response.headers.get('Content-Type').startsWith(types[path.extname(name)]), name);
@@ -54,15 +54,18 @@ const server = http.createServer(async (req, res) => {
           continue;
         }
         await visit(page,base,width);
-        await page.getByRole('button', {name:'▷ Crear video', exact:true}).click();
+        await page.locator('#projects .panel-return').click();
+        await page.locator('#launchVideo').click();
         await page.locator('#divasVideoDialog').waitFor({state:'visible'});
         assert.ok(await page.locator('#dvCanvas').isVisible());
         assert.equal(await page.locator('#divasVideoDialog').evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
         await picture(page,'video-'+width);
         await askBot(page,'¿Cómo agrego un clip?','#dvEmpty [data-dv=media]','bot-video-'+width);
         await guide(page,'#divasVideoDialog .dgTrigger:visible','Armar mi primer video');
+        await require('./studio59.cjs')(page,width,picture);
         await page.locator('[data-dv=close]').click();
         await page.locator('#divasVideoDialog').waitFor({state:'hidden'});
+        await page.locator('#launchEditor').click();
         await page.locator('.manual-home-entry').click();
         await page.locator('#manualDialog').waitFor({state:'visible'});
         await picture(page,'manuales-'+width);

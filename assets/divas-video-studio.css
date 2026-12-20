@@ -1,0 +1,125 @@
+
+/* Divas Video · Biblioteca, visor, ajustes y pistas */
+#divasVideoDialog[data-shelf]{--vx-rail:86px;--vx-library:clamp(234px,20vw,316px);--vx-editor:clamp(266px,21vw,326px);font-family:Inter,"Segoe UI",system-ui,sans-serif}
+#divasVideoDialog[data-shelf] .dv-tool-rail,#divasVideoDialog[data-shelf=closed] #vxShelf{display:none!important}
+#divasVideoDialog[data-shelf] :is(#vxShelf,#vxRail,.dv-inspector-scroll,.dv-timeline-scroll){scrollbar-width:thin;scrollbar-color:var(--dv-line) transparent}
+#divasVideoDialog :is([data-vx],#vxShelf button,#vxRail button) svg{width:17px;height:17px;flex:none;pointer-events:none}
+#vxRail,#vxShelf{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--dv-surface);border-right:1px solid var(--dv-line);overflow:hidden}
+#vxRail{overflow-y:auto;overscroll-behavior:contain;padding:6px 3px;gap:3px;scrollbar-width:none!important}
+#vxRail button{flex:1 0 auto;min-height:44px;max-height:66px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:4px 0;border:0;font-size:10.5px;font-weight:550;line-height:1.15;letter-spacing:-.15px}
+#divasVideoDialog #vxRail svg{width:20px;height:20px}
+#divasVideoDialog :is(#vxRail,#vxShelf,.vx-adjust) [aria-pressed=true]{color:var(--dv-accent);background:var(--dv-soft);font-weight:700}
+#divasVideoDialog .vx-head{padding:10px 12px 9px 15px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--dv-line)}
+#vxShelf .vx-head h2{font:700 16px/1.3 inherit;font-size:16px}
+#vxShelf .vx-head button{border:0;padding:5px;min-height:30px}
+#vxShelf button,.vx-timeline-tools button,#dvExplore{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px;font-size:12px;font-weight:550;line-height:1.3;min-width:0}
+.vx-content{overflow:auto;min-height:0;padding:13px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--dv-line) transparent}
+.vx-content>*{flex:none}
+.vx-content h3{margin-top:8px}
+.vx-content h3:first-child{margin-top:0}
+#vxShelf p,#vxShelf label{display:block;color:var(--dv-muted);font-size:12px;line-height:1.48;overflow-wrap:anywhere}
+#vxShelf label :is(select,input){display:block;margin-top:3px}
+#vxShelf select{padding:6px 2px 6px 6px}
+#vxShelf .vx-upload{display:grid;justify-items:center;text-align:center;gap:8px;padding:23px 13px;background:var(--dv-bg);border:1px dashed var(--dv-line);border-radius:14px}
+#vxShelf .vx-upload svg{width:37px;height:37px;color:var(--dv-accent)}
+.vx-row{display:flex;align-items:center;gap:6px}
+.vx-row>*{flex:1;min-width:0}
+.vx-grid{display:grid;gap:10px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#vxShelf .vx-preset,#vxShelf .vx-asset>button:first-child{width:100%;display:flex;flex-direction:column;padding:3px 3px 6px;gap:6px;overflow:hidden;font-size:11px;border-color:transparent}
+#vxShelf .vx-preset:is(:hover,[aria-pressed=true]),#vxShelf .vx-asset:hover>button:first-child{border-color:var(--dv-accent)}
+#vxShelf .vx-grid img,.vx-sample,.vx-poster{width:100%;object-fit:cover;aspect-ratio:1.36;position:relative;border-radius:7px;overflow:hidden;display:block}
+#vxShelf .vx-poster,#vxShelf .vx-poster img{aspect-ratio:200/252}
+#vxShelf .vx-poster b{position:absolute;left:6%;right:6%;top:50%;transform:translateY(-50%);font-size:clamp(12px,1.1vw,17px);line-height:1.05;text-shadow:0 2px 3px #1b0f2188;overflow-wrap:anywhere}
+#vxShelf .vx-asset{background:var(--dv-bg);display:flex;flex-direction:column;justify-content:space-between;border-radius:9px;overflow:hidden}
+#vxShelf .vx-asset small{width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#vxShelf .vx-asset [data-vx=over]{min-height:30px;padding:4px;color:var(--dv-accent);background:var(--dv-bg);border:0}
+#vxShelf .vx-asset [data-vx=reuse]{cursor:grab}
+#vxShelf .vx-asset [data-vx=reuse] svg{width:32px;height:52px;color:var(--dv-accent)}
+#vxShelf .vx-asset [data-vx=reuse] img{object-fit:contain;background:#1f1521}
+#vxShelf .vx-stickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#vxShelf .vx-stickers button{font-size:28px;border:none;min-height:52px}
+#vxShelf .vx-title{background:linear-gradient(135deg,#301c37,#14171f);min-height:62px;font-size:20px;color:#fff}
+#vxShelf .vx-gold{color:#ffdb84;text-shadow:0 1px 10px #f6af3a8f}
+#vxShelf .vx-glow{text-shadow:0 0 9px #ff6d9c}
+#vxShelf .vx-neon{text-shadow:0 0 3px #f0c8ef,0 0 10px #ff13e4,0 0 15px #fc43cc;color:#ffd9ec}
+#vxShelf .vx-plate{background:#bd175d}
+#vxShelf .vx-palette{display:flex;align-items:center;gap:6px}
+#vxShelf .vx-palette button{padding:0;flex:1;min-height:30px;border-radius:50px}
+#vxShelf .vx-logo{flex-direction:column;padding:12px}
+#vxShelf .vx-logo img{max-width:90%;height:86px;object-fit:contain}
+#vxShelf .vx-sound{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--dv-line);padding-bottom:8px}
+#vxShelf .vx-sound button:first-child{justify-content:flex-start;text-align:left;flex:1;padding:4px;border:0}
+#vxShelf .vx-sound button:last-child{background:var(--dv-soft);color:var(--dv-accent);border:0;min-height:32px}
+#vxShelf .vx-sound small{color:var(--dv-muted);font-size:10px}
+#vxShelf .vx-cue{border:1px solid var(--dv-line);border-radius:10px;padding:8px;background:var(--dv-bg);display:grid;gap:6px}
+#vxShelf .vx-cue.vx-active,#vxShelf .vx-cue:focus-within{border-color:var(--dv-accent)}
+#vxShelf .vx-cue span{text-align:center;font-size:11px;color:var(--dv-muted)}
+#vxShelf .vx-cue .vx-row button{flex:none;padding:4px 6px;min-height:32px;border:0;color:var(--dv-accent)}
+#vxShelf .vx-cue input{padding:5px}
+.vx-sample:is([data-effect=glitter],[data-effect=snow],[data-effect=dream])::after{content:"✦   ·✧";color:white;font-size:26px;position:absolute;inset:0;text-shadow:2px 12px 2px #ffdeae,12px 34px 0 white;background:linear-gradient(130deg,#ffe4be9c,transparent)}
+.vx-sample[data-effect=vignette]::after{content:"";position:absolute;inset:0;background:radial-gradient(transparent 30%,#120812df)}
+.vx-sample:is([data-effect=shake],[data-effect=prism]) img{filter:hue-rotate(38deg) saturate(2);transform:rotate(-8deg) scale(1.2)}
+.vx-sample[data-effect=shine] img{filter:brightness(1.4)}
+.vx-sample:is([data-effect=grain],[data-effect=retro])::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0005,transparent 3px)}
+@media(prefers-reduced-motion:no-preference){
+ .vx-sample[data-effect=iris] img{clip-path:circle(37%)}
+ #vxShelf .vx-preset:hover .vx-sample[data-effect=iris] img{clip-path:circle(72%);transition:clip-path .7s}
+ #vxShelf .vx-preset:hover .vx-sample:is([data-effect=dissolve],[data-effect=fade]) img{animation:vx-fade 1.2s ease both}
+ #vxShelf .vx-preset:hover .vx-sample:is([data-effect=slide],[data-effect=wipe],[data-effect=curtain]) img{animation:vx-slide 1s ease both}
+ #vxShelf .vx-preset:hover .vx-sample:is([data-effect=pulse],[data-effect=zoomIn]) img{animation:vx-zoom .9s ease both}
+ @keyframes vx-zoom{50%{transform:scale(1.4)}}
+ @keyframes vx-slide{from{transform:translateX(-100%)}}
+ @keyframes vx-fade{from{opacity:.1}}
+}
+#divasVideoDialog .vx-adjust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:7px;gap:3px;border-bottom:1px solid var(--dv-line)}
+#divasVideoDialog .vx-adjust button{border:0;padding:5px 1px;font-size:11px;min-height:30px}
+#divasVideoDialog .vx-timeline-tools{display:flex;gap:4px;align-items:center;padding-left:8px;border-left:1px solid var(--dv-line)}
+#divasVideoDialog .vx-timeline-tools button{min-height:32px;border:0;padding:6px}
+#divasVideoDialog .vx-caption-track{min-height:29px}
+#divasVideoDialog .vx-caption-track .dv-track-lane{height:29px;position:relative}
+#divasVideoDialog .vx-caption-track button{position:absolute;top:2px;min-height:24px;height:24px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#ffe1a8;color:#543000;border:1px solid #ecbd68;padding:2px 4px;border-radius:5px}
+#divasVideoDialog .dv-scene[style*="background-image"]{background-size:auto 100%;background-position:left center;background-repeat:repeat-x;color:#fff;text-shadow:0 1px 4px #000;border-radius:6px;padding:5px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+#divasVideoDialog .dv-scene[style*="background-image"] small{color:white}
+#divasVideoDialog .dv-scene[style*="background-image"] img{display:none}
+@media(min-width:761px){
+ #divasVideoDialog[data-shelf]{width:100vw;height:100dvh;border:0;border-radius:0}
+ #divasVideoDialog[data-shelf] #dvBody{display:grid;grid-template-columns:var(--vx-rail) var(--vx-library) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #divasVideoDialog[data-shelf=open][data-inspector=open] #dvBody{grid-template-columns:var(--vx-rail) var(--vx-library) minmax(0,1fr) var(--vx-editor)}
+ #divasVideoDialog[data-shelf=closed] #dvBody{grid-template-columns:var(--vx-rail) minmax(0,1fr)}
+ #divasVideoDialog[data-shelf=closed][data-inspector=open] #dvBody{grid-template-columns:var(--vx-rail) minmax(0,1fr) var(--vx-editor)}
+ #divasVideoDialog[data-shelf] .dv-inspector{min-width:0;padding:0;gap:0;min-height:0;max-height:none}
+ #divasVideoDialog[data-shelf] .dv-inspector-scroll{padding:10px 13px}
+ #divasVideoDialog[data-shelf] .dv-inspector-head{padding:7px 12px}
+ #divasVideoDialog[data-shelf] .dv-stage{padding:9px 15px 13px;gap:8px}
+ #divasVideoDialog[data-shelf] .dv-preview-wrap{min-height:0}
+ #divasVideoDialog[data-shelf] .dv-topbar{border-bottom:1px solid var(--dv-line)}
+ #divasVideoDialog[data-shelf] .dv-timeline-head h2{font-size:13px}
+ #divasVideoDialog[data-shelf] .dv-timeline{padding-block:6px}
+ #divasVideoDialog[data-shelf] .dv-drop-slot:not(:hover){min-height:12px;padding-block:0;height:13px;font-size:9px;border:0}
+ #divasVideoDialog[data-shelf][data-compact=false] .dv-timeline-scroll{max-height:clamp(145px,23vh,280px)}
+ #divasVideoDialog[data-shelf] .dv-stage-head{flex-wrap:wrap}
+}
+@media(min-width:761px) and (max-width:1139px){
+ #divasVideoDialog[data-shelf]{--vx-rail:80px;--vx-library:212px;--vx-editor:260px}
+ #divasVideoDialog[data-shelf] .dv-stage{padding:7px}
+ #divasVideoDialog .vx-timeline-tools [data-vx=mute],#divasVideoDialog .dv-timeline-head h2{display:none}
+}
+@media(max-width:760px),(max-width:1000px) and (max-height:520px) and (pointer:coarse){
+ #divasVideoDialog[data-shelf] #dvBody{display:flex!important;flex-direction:column}
+ #divasVideoDialog[data-shelf] .vx-adjust,#divasVideoDialog[data-shelf] .vx-timeline-tools,#divasVideoDialog[data-shelf=closed] #vxRail{display:none!important}
+ #divasVideoDialog[data-shelf] #dvExplore{color:var(--dv-accent);background:var(--dv-soft);border:0;min-height:34px;padding:6px 8px;font-size:11px;gap:4px}
+ #divasVideoDialog[data-shelf=open] :is(#vxRail,#vxShelf){position:absolute;top:calc(54px + env(safe-area-inset-top));bottom:0;z-index:21;padding-bottom:env(safe-area-inset-bottom)}
+ #divasVideoDialog[data-shelf=open] #vxRail{left:0;width:82px}
+ #divasVideoDialog[data-shelf=open] #vxShelf{left:82px;right:0;border:none}
+ #divasVideoDialog[data-shelf=open] .dv-mobile-dock{visibility:hidden}
+ #divasVideoDialog[data-shelf=open] .dv-footer{z-index:22;pointer-events:none}
+ #vxShelf .vx-content{padding:12px 10px 24px}
+ #vxShelf button{min-height:42px}
+ #vxShelf .vx-grid{grid-template-columns:repeat(auto-fit,minmax(min(99px,45%),1fr))}
+ #vxShelf .vx-grid button{max-width:170px}
+ #vxShelf .vx-sound button:first-child{font-size:11px}
+ #vxShelf .vx-row>button{font-size:11px;padding:6px 3px}
+ #vxShelf .vx-head button{min-width:40px;min-height:38px}
+ #vxShelf .vx-cue textarea,#vxShelf input[type=search]{font-size:16px}
+ #vxRail button{min-height:50px}
+}

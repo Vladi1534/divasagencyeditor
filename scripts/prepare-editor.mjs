@@ -26,12 +26,12 @@ export function prepareEditor(source, access) {
 <link rel="stylesheet" href="assets/panel/shell.css?v=56">
 <link rel="stylesheet" href="assets/panel/guia.css?v=55">
 <link rel="stylesheet" href="assets/panel/estilo.css?v=55">
-<script src="assets/panel/guia.js?v=56"></script>
+<script src="assets/panel/guia.js?v=59"></script>
   <link rel="stylesheet" href="assets/panel/ia.css?v=58">
 <script src="assets/panel/ia.js?v=58"></script>
-<script defer src="assets/panel/bot.js?v=58"></script>
+<script defer src="assets/panel/bot.js?v=59"></script>
 <script src="assets/panel/gifts.js?v=55"></script>
-<script src="assets/panel/panel.js?v=57"></script>
+<script src="assets/panel/panel.js?v=59"></script>
 <style>html[data-locked] body > :not(#accountDialog,#recoveryDialog,#acceso,#toast,#divasGuide,#divasBot){display:none!important}</style>
 </head>`);
   insert('<body>', `<body>
@@ -143,7 +143,7 @@ export function prepareEditor(source, access) {
   insert('data-ux-tab="bot"><span class="bot-nav-mark" aria-hidden="true">✧</span>Divas Bot', 'data-ux-tab="bot" aria-label="Divas Bot"><span class="bot-nav-mark" aria-hidden="true">🤖</span>DivasBot💋');
   insert('<h2><span aria-hidden="true">✧</span> Divas Bot</h2>', '<h2>'+botName+'</h2>');
   insert('bot:"Divas Bot"', 'bot:'+JSON.stringify(botName));
-  insert('Tu próxima gran idea.', 'Tu estudio creativo');
+  insert('Tu próxima gran idea.', 'Editor de imágenes');
   insert('DIVAS · TU ESTUDIO CREATIVO','DIVAS AGENCY');
   insert('Un poco de ti. Mucho estilo.', 'Empieza con un diseño nuevo o usa una foto que ya tienes.');
   insert('Elige una imagen de la plantilla o sube tu archivo original.', 'Cambia una imagen de tu diseño o añade otra desde tu dispositivo.');
@@ -156,5 +156,15 @@ export function prepareEditor(source, access) {
   insert('const HELP_LABELS={','const HELP_LABELS={buzzGifts:"Regalos de BuzzCast",');
   insert('assets/divas-video-mobile.js?v=47','assets/divas-video-mobile.js?v=55');
   insert('assets/divas-documents.js?v=38','assets/divas-documents.js?v=55');
+  // Cada editor vuelve al punto de entrada. Los proyectos de video siguen en su biblioteca local.
+  insert('function enterVideoView(){', 'function enterVideoView(fromPanel=false){');
+  insert('videoOrigin={view:origin,scroll:window.scrollY};','videoOrigin={view:origin,scroll:window.scrollY,fromPanel};');
+  insert("return origin==='editor'?'mi flyer'", "return fromPanel?'Mi panel':origin==='editor'?'mi flyer'");
+  insert("if(!gallery)window.scrollTo(0,old?.scroll||0);","if(old?.fromPanel&&!gallery)divasPanel.home();else if(!gallery)window.scrollTo(0,old?.scroll||0);");
+  insert('<button data-dv-open data-dv-new>▷ Crear video</button>','');
+  insert('p=allProjectSummaries().sort(', "p=allProjectSummaries().filter(item=>PV.kind==='todos'||item.kind===PV.kind).sort(");
+  insert('assets/divas-video-model.js?v=47','assets/divas-video-model.js?v=59');
+  insert('<script src="assets/divas-video.js?v=47"></script>', '<script src="assets/divas-video-studio.js?v=59"></script><script src="assets/divas-video.js?v=59"></script>');
+  insert('</head>', '<link rel="stylesheet" href="assets/divas-video-studio.css?v=59"></head>');
   return source;
 }

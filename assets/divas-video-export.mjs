@@ -10,7 +10,7 @@ export async function probe({w,h}){
 export async function encode({project,assets,canvas,render,progress,cancelled,config}){
  const M=window.DivasVideoModel,rows=M.rows(project).filter(r=>!r.scene.hidden),seconds=M.total(project),fps=30,frames=Math.ceil(seconds*fps),inputs=new Map(),tracks=new Map(),iterators=new Map();
  const check=()=>{if(cancelled())throw Error('Exportación cancelada. El proyecto sigue guardado.');};
- const yieldUI=()=>new Promise(r=>setTimeout(r,0));let output;
+ const yieldUI=()=>new Promise(r=>setTimeout(r,0));let output,lastBase;
  try{
   check();progress(0,'Preparando capas y audio…');
   for(const a of assets){if(a.kind==='image')continue;check();const input=new Input({formats:ALL_FORMATS,source:new BlobSource(a.blob)});inputs.set(a.id,input);if(a.kind==='video'){const track=await input.getPrimaryVideoTrack();if(!track||!await track.canDecode())throw Error('No se puede exportar «'+a.name+'» en este navegador. Usa otro MP4 o WebM.');tracks.set(a.id,track);}}
@@ -33,6 +33,15 @@ export async function encode({project,assets,canvas,render,progress,cancelled,co
    for(const row of active){const c=row.scene;if(c.kind!=='video')continue;let iterator=iterators.get(c.id);
     if(!iterator){const a=assets.find(a=>a.id===c.assetId),sink=new CanvasSink(tracks.get(c.assetId),{width:Math.min(a.width,1920),poolSize:2}),end=Math.min(frames,Math.ceil((row.end-1e-8)*fps)),timestamps=Array.from({length:end-frame},(_,i)=>M.sourceTime(c,(frame+i)/fps-row.start));iterator=sink.canvasesAtTimestamps(timestamps);iterators.set(c.id,iterator);}
     const sample=await iterator.next();if(sample.done||!sample.value)throw Error('No se pudo leer un fotograma del clip. Prueba otro archivo.');images.set(c.id,sample.value.canvas);
+   }
+   for(const row of M.visibleFrames(project,time)){
+    if(row.held&&row.scene.kind==='video'&&lastBase?.id===row.scene.id)images.set(row.scene.id,lastBase.frame);
+   }
+   const base=M.at(project,time),next=M.at(project,time+1/fps);
+   if(base&&base!==next&&base.scene.id!==next?.scene.id&&base.scene.kind==='video'&&images.has(base.scene.id)){
+    const frame=images.get(base.scene.id),copy=document.createElement('canvas');
+    copy.width=frame.width;copy.height=frame.height;copy.getContext('2d').drawImage(frame,0,0);
+    lastBase={id:base.scene.id,frame:copy};
    }
    render(time,images);await video.add(time,Math.min(1/fps,seconds-time));if(frame%5===0){progress(8+frame/frames*89,'Exportando '+Math.round(frame/frames*100)+'% · '+config.extension.toUpperCase());await yieldUI();}
   }
