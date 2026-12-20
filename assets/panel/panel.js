@@ -2,9 +2,10 @@
 window.createDivasPanel = function(host,bridge){
   const {esc,session,notify}=bridge;
   const root=host.attachShadow({mode:'open'});
-  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=53"><div id="panel"></div>';
+  root.innerHTML='<link rel="stylesheet" href="assets/panel/panel.css?v=55"><div id="panel"></div>';
   const $=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
   const icons={
+    guide:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9h2m8 0h2M6 13h2m8 0h2',
     gifts:'M3 10h18V6H3zM5 10v11h14V10M12 6v15M12 6Q3-3 5 5L12 6Q21-3 19 5Z',
     performance:'M3 3v18h18M8 17v-5M13 17V5M18 17V9',
     home:'M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
@@ -23,7 +24,7 @@ window.createDivasPanel = function(host,bridge){
   };
   const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
   const names={performance:'Mi rendimiento',gifts:'Regalos de BuzzCast',home:'Mi panel',editor:'Editor creativo',profile:'Mi perfil',team:'Emisoras',support:'Soporte',landing:'Editar portada',accounts:'Cuentas y rangos',resources:'Recursos',account:'Mi cuenta',logout:'Cerrar sesión'};
-  const hints={performance:'Jornadas, horas, monedas y metas',gifts:'Buscar y descargar PNG para flyers',editor:'Crear flyers y videos',profile:'Datos y plataformas',team:'Registro y solicitudes',support:'Consultas y respuestas',landing:'Textos, contacto y videos',accounts:'Accesos, permisos y visitas',resources:'Logos, fondos y plantillas'};
+  const hints={performance:'Jornadas, horas, monedas y metas',gifts:'Buscar y descargar PNG para flyers',editor:'Crear flyers y videos',profile:'Datos y plataformas',team:'Perfiles, invitaciones y solicitudes',support:'Consultas y respuestas',landing:'Textos, contacto y videos',accounts:'Permisos, contraseñas y visitas',resources:'Logos, fondos y plantillas'};
   const apps={buzzcast:'BuzzCast',salsa:'Salsa',cafe:'Café'};
   const date=s=>new Date(s).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
   let uid,identity,role,manager,admin,current,serial=0,dispose,dirty=false,busy=false;
@@ -35,6 +36,7 @@ window.createDivasPanel = function(host,bridge){
   function theme(){
     if(!$('#theme'))return;
     const dark=document.documentElement.dataset.theme==='dark';
+    host.dataset.skin=dark?'dark':'light';
     $('#theme').innerHTML=icon(dark?'sun':'moon')+'<span>'+(dark?'Modo claro':'Modo oscuro')+'</span>';
     $('#theme').title=dark?'Cambiar a modo claro':'Cambiar a modo oscuro';
     $('#theme').setAttribute('aria-label',$('#theme').title);
@@ -47,14 +49,15 @@ window.createDivasPanel = function(host,bridge){
     $('#panel').innerHTML=`<div class="bar">
       <button id="mobile" aria-label="Abrir menú del panel" aria-expanded="false">${icon('menu')}</button>
       <a class="brand" href="./" aria-label="Ver portada de Divas Agency"><img src="assets/portada/divas.webp" alt="Divas Agency"></a>
-      <button id="theme"></button><button data-page="account" class="badge" title="Mi cuenta"><b>${esc(session().member.display_name.trim()[0]||'D')}</b><span>${label}<small>${role}</small></span></button>
+      <button id="guideButton" aria-label="Guía rápida de esta sección" title="Guía rápida de esta sección">${icon('guide')}<span>Guía rápida</span></button><button id="theme"></button><button data-page="account" class="badge" title="Mi cuenta"><b>${esc(session().member.display_name.trim()[0]||'D')}</b><span>${label}<small>${role}</small></span></button>
     </div>
-    <div class="frame"><aside id="side">
+    <div id="shade" hidden></div><div class="frame"><aside id="side">
       <nav aria-label="Panel de Divas">${sections.map(id=>navBtn(id)).join('')}</nav>
       <div class="bottom"><a href="./" target="_blank" rel="noopener">Ver portada ${icon('next')}</a>${navBtn('logout')}</div>
     </aside><main tabindex="-1" id="main"></main></div>`;
     theme();
   }
+  matchMedia('(max-width:950px)').addEventListener('change',()=>{if($('#side'))menu(false)});
   function cleanup(){serial++;dispose?.();dispose=null;dirty=false;busy=false}
   function hide(){cleanup();host.hidden=true;document.documentElement.removeAttribute('data-panel');$('#panel').replaceChildren()}
   function home(){
@@ -66,17 +69,19 @@ window.createDivasPanel = function(host,bridge){
     const key=next?[next,member.role,member.account_title,session().epoch].join('|'):'';
     if(key===identity)return;
     identity=key;uid=next;hide();
-    if(!uid)return;
+    if(!uid){window.DivasGuide.bind('');return}
     admin=member.role==='admin';
     manager=admin||member.account_title==='Dueña';
     names.performance=manager?'Rendimiento del equipo':'Mi rendimiento';
     hints.performance=manager?'Resultados por emisora, mes y app':'Jornadas, horas, monedas y metas';
     role=admin?'Administrador':manager?'Dueña':'Emisora';
+    window.DivasGuide.bind(role);
     if(!/^#video(?:\/|$)/.test(location.hash))home();
   }
   function menu(on){
     $('#side').classList.toggle('open',on);
     $('#mobile').setAttribute('aria-expanded',String(on));
+    $('#shade').hidden=!on;
     $('#mobile').setAttribute('aria-label',on?'Cerrar menú del panel':'Abrir menú del panel');
     $('#mobile').innerHTML=icon(on?'close':'menu');
   }
@@ -122,10 +127,11 @@ window.createDivasPanel = function(host,bridge){
     $('#main').removeAttribute('aria-busy');
     all('nav [data-page]').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'));
     $('#main').innerHTML=`${page==='home'?'':`<div class="heading"><div><button class="back" data-page="home">‹ Mi panel</button><h1>${names[page]}</h1></div>
-      ${['team','support'].includes(page)?'<button data-page="'+page+'" class="line">'+icon('refresh')+' Actualizar</button>':''}</div>`}
+      ${['team','support','performance'].includes(page)?'<button data-page="'+page+'" class="line">'+icon('refresh')+' Actualizar</button>':''}</div>`}
       <div role="status" id="message"></div><div id="view" class="${page}"></div>`;
     host.scrollTop=0;$('#main').focus({preventScroll:true});
     if(page==='home')return dashboard();
+    if(page==='performance')$('.heading .line').onclick=e=>{e.stopPropagation();if(!dirty||confirm('¿Descartar los cambios pendientes y actualizar?'))show(page,id)};
     $('#view').innerHTML='<p class="muted">Cargando…</p>';
     void task(async token=>{
       try {await ({team,profile,landing,support,performance:performancePage})[page](token,id)}
@@ -133,15 +139,17 @@ window.createDivasPanel = function(host,bridge){
     });
   }
   function dashboard(){
-    const entries=manager?['performance','team',...(admin?['accounts']:[]),'landing','support','gifts',...(admin?['resources']:[]),'profile']:['performance','gifts','profile','support'];
+    const groups=manager?[
+      ['Gestiona tu agencia',['team','performance',...(admin?['accounts']:[]),'support','landing']],
+      ['Herramientas y perfil',['gifts',...(admin?['resources']:[]),'profile']]
+    ]:[['Tu espacio',['performance','gifts','profile','support']]];
     const first=session().member.display_name.trim().split(/\s+/)[0];
     $('#view').innerHTML=`<div class="hero">
       <div class="welcome"><p class="eyebrow">${role} · Divas</p>
       <h1>Hola, <em>${esc(first)}</em></h1>
       <p>${manager?'Tu equipo y tus herramientas, en un solo lugar.':'Tu espacio para crear, aprender y pedir ayuda.'}</p>
       <button data-page="editor" class="primary" id="launchEditor">${icon('editor')} Abrir editor ${icon('next')}</button></div></div>
-      <div id="quickStats"></div><h2>${manager?'Gestiona tu agencia':'Tu espacio'}</h2>
-      <div class="tiles">${entries.map(id=>`<button class="tile" data-page="${id}"><i>${icon(id)}</i><span><strong>${names[id]}</strong><small>${hints[id]}</small></span>${icon('next')}</button>`).join('')}</div>
+      <div id="quickStats"></div>${groups.map(([title,entries])=>`<section><h2>${title}</h2><div class="tiles">${entries.map(id=>`<button class="tile" data-page="${id}"><i>${icon(id)}</i><span><strong>${names[id]}</strong><small>${hints[id]}</small></span>${icon('next')}</button>`).join('')}</div></section>`).join('')}
       <div class="foot">${navBtn('account')} ${navBtn('logout')}</div>`;
     if(!manager)void welcomeSummary(serial);
   }
@@ -478,13 +486,25 @@ window.createDivasPanel = function(host,bridge){
   }
   root.addEventListener('input',e=>{if(e.target.closest('form'))dirty=true});
   root.addEventListener('click',e=>{
+    if(e.target.id==='shade'){menu(false);$('#mobile').focus();return}
     const b=e.target.closest('button');
     if(!b)return;
-    if(b.id==='mobile')return menu(!$('#side').classList.contains('open'));
+    if(b.id==='mobile'){const on=!$('#side').classList.contains('open');menu(on);if(on)$('nav [aria-current=page]')?.focus();return}
+    if(b.id==='guideButton'){
+      menu(false);
+      const topic=current==='home'&&manager?'manager':current==='performance'&&manager?'report':current;
+      window.DivasGuide.show(topic,b,{label:p=>names[p],open:p=>{if(p!==current)void open(p).catch(e=>message(fail(e),true))}});
+      return;
+    }
     if(b.id==='theme')return window.DivasTheme.choose(document.documentElement.dataset.theme==='dark'?'light':'dark');
     if(b.dataset.page)void open(b.dataset.page).catch(e=>message(fail(e),true));
   });
-  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side')?.classList.contains('open'))menu(false)});
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side')?.classList.contains('open')){menu(false);$('#mobile').focus()}});
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
-  return {home,bind,hide};
+  return {home,bind,hide, get page(){return current},get loading(){return busy},
+    // Sólo navegación de lectura. Un borrador nunca se descarta desde la ayuda.
+    async guideTo(page){
+      if(!sessionOK()||host.hidden||busy||dirty||!['home','team','profile','support','landing','performance','accounts','resources','gifts','account'].includes(page))return;
+      if(page!==current)await open(page);
+    }};
 };

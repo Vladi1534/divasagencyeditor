@@ -10,3 +10,8 @@
 #guideDialog button{font-size:28px;border:none;background:#ffe4ef;color:var(--berry);border-radius:50%;height:42px;width:42px}
 #guideDialog video{width:100%;max-height:75dvh;border-radius:13px;background:#161016;vertical-align:top}
 @media(max-width:760px){.join-register{margin-inline:auto}.app-guide::after{left:calc(50% + .4em);width:1.18em;height:1.18em;top:1.54em}}
+
+html body .platforms button.dgTrigger{display:flex;margin:24px auto 0;background:#fff3f7}
+html body .questions button.dgTrigger{margin:0 0 18px}
+#guideDialog video:not([hidden]){display:block}
+@media(max-width:760px){html body .platforms button.dgTrigger{margin-top:18px;font-size:13px}}

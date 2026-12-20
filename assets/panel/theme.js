@@ -5,7 +5,7 @@
     const root=document.documentElement;
     root.dataset.theme=theme;
     root.style.colorScheme=theme;
-    document.getElementById('browserThemeColor')?.setAttribute('content',dark?'#18151c':'#fff7fa');
+    document.getElementById('browserThemeColor')?.setAttribute('content',dark?'#20151d':'#fff8fa');
     document.querySelectorAll('[name="appearance"]').forEach(el=>el.checked=el.value===theme);
     const message=document.getElementById('appearanceStatus');
     if(message) message.textContent=dark?'Tema oscuro':'Tema claro';

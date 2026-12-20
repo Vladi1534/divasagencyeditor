@@ -156,7 +156,7 @@ window.createDivasGifts=function({session,admin,esc,insert}){
     const ok=()=>gen===generation&&dialog.open&&session().user?.id===uid&&session().member?.active&&session().epoch===epoch;
     let catalog=[],shown=[],start=0,query=0,queue=[],missing=[],cache=new Map();
     const note=s=>{if(ok())$('#giftStatus').textContent=s};
-    dialog.innerHTML=`<div class="dialog-head"><div><h2 id="giftTitle">Regalos de BuzzCast</h2><small>${canAdd?'Añade una capa a tu diseño o descarga el PNG.':'Descarga un PNG o abre Regalos desde tu diseño.'}</small></div><button id="giftClose">Cerrar</button></div>
+    dialog.innerHTML=`<div class="dialog-head"><div><h2 id="giftTitle">Regalos de BuzzCast</h2><small>${canAdd?'Añade una capa a tu diseño o descarga el PNG.':'Descarga un PNG o abre Regalos desde tu diseño.'}</small></div><button class="dgTrigger" type="button" data-guide="gifts" aria-label="Guía de regalos" title="Guía de regalos"></button><button id="giftClose">Cerrar</button></div>
     <div class="dialog-body">${admin()?`<details id="giftAdmin"><summary>Importar catálogo de Tropical</summary>
       <p>El navegador lee los archivos en este equipo. Se guardan solo código, nombre, valor y PNG de los regalos de BuzzCast. Puedes añadir las fichas sin imagen por separado.</p>
       <label>Imágenes de Storage (.zip)<input id="giftStorage" type="file" accept=".zip"></label>

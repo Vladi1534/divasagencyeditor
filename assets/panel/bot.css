@@ -1,0 +1,53 @@
+:host{font:400 14px/1.45 DM,system-ui,sans-serif;color:var(--da-ink);text-align:left;letter-spacing:normal;text-transform:none}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,input{font:inherit;color:var(--da-ink)}
+button{background:var(--da-soft);color:var(--da-accent);cursor:pointer;border:0;border-radius:15px;font-weight:700;line-height:1.2;padding:10px 12px;min-height:38px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--da-accent);outline-offset:2px}
+button:hover{filter:brightness(.95)}
+#robot,#card,#tip,#ring{position:absolute;pointer-events:auto;z-index:2}
+#ring{border:3px solid #d61060;box-shadow:0 0 0 2px #fff,0 0 0 6px #f4146826,0 4px 18px #860b3330;pointer-events:none;border-radius:16px;z-index:1;animation:reveal .5s ease-out}
+#robot{left:0;top:0;aspect-ratio:1;background:none;border:0;min-height:0;padding:0;border-radius:40%;transition:transform .68s cubic-bezier(.27,.73,.33,1);outline-offset:1px}
+.ride,.ride svg{display:block;width:100%;height:100%;overflow:visible}
+.ride{filter:drop-shadow(0 4px 4px #6c103b35)}
+.head,.wave,.eyes{transform-box:fill-box}
+.head{transform-origin:50% 95%;animation:nod 5.3s ease-in-out infinite}
+.wave{transform-origin:0% 90%;animation:hello 6s infinite}
+.led{filter:drop-shadow(0 0 3px #9ff6ffad)}
+.eyes{transform-origin:center;animation:blink 4.2s ease-in-out infinite}
+.lamps{filter:drop-shadow(0 0 4px #ffba31)}
+#robot:hover .wave,#robot[aria-expanded=true] .wave{animation:wave 1s ease-in-out infinite alternate}
+#robot:hover .head{transform:rotate(-6deg)}
+#robot.quiet *{animation:none}
+#robot.quiet{transition:none}
+#card,#tip{background:var(--da-card);color:var(--da-ink);border:1px solid var(--da-border);border-radius:22px;box-shadow:0 10px 36px #63103526,0 2px 6px #63103512}
+#tip{border-radius:18px;padding:10px 14px;font-size:13px;font-weight:600;line-height:1.4;pointer-events:none;animation:appear .36s ease-out}
+#card{z-index:3;overflow:auto;overscroll-behavior:contain;padding:12px 17px 16px;animation:appear .24s ease-out}
+header,#question,#suggest,#follow,.foot{display:flex;align-items:center;gap:7px}
+header,.foot{justify-content:space-between}
+header strong{font-weight:700;color:var(--da-accent);font-size:12px;letter-spacing:1.3px;text-transform:uppercase}
+header strong:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--da-accent);margin:0 8px 1px 0;box-shadow:0 0 0 4px var(--da-soft)}
+#exit{margin:-4px -5px 0 0;border-radius:50%;width:36px;min-height:36px;padding:0;font-size:22px}
+h2{font:400 22px/1.18 DivasTitle,Georgia,serif;margin:4px 0 8px;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:0 0 14px;color:var(--da-muted);font-size:14px}
+#question input{font-size:16px;border-radius:14px;border:1px solid var(--da-input);background:var(--da-bg);color:var(--da-ink);padding:10px 12px;min-width:0;width:100%;height:44px}
+#question input::placeholder{color:var(--da-muted)}
+.primary{background:var(--da-action);color:white}
+#question button{height:44px;width:44px;flex:none;padding:10px}
+#question svg{width:24px;height:24px}
+#suggest{margin-top:14px;flex-wrap:wrap}
+#suggest button{padding:8px 10px;font-size:13px}
+#follow button{font-size:13px;flex:1;min-height:42px}
+.foot{border-top:1px solid var(--da-border);margin:14px 0 -8px;padding-top:4px}
+.foot button{font-size:12px;color:var(--da-muted);padding:6px 0;background:none;text-decoration:underline;text-underline-offset:3px}
+@keyframes nod{0%,48%,100%{transform:rotate(-2deg)}25%{transform:rotate(3deg) translateY(-2px)}65%{transform:translateY(2px)}}
+@keyframes hello{0%,60%,88%,100%{transform:none}66%,79%{transform:rotate(-12deg)}72%{transform:rotate(5deg)}}
+@keyframes wave{to{transform:rotate(-13deg)}}
+@keyframes blink{0%,43%,48%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
+@keyframes reveal{from{opacity:.1}}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:500px){#card{padding:8px 12px}h2{font-size:18px;margin:0 0 4px}p{font-size:13px;margin-bottom:9px}}
+#steps{display:flex;align-items:center;justify-content:space-between;color:var(--da-muted);margin:-4px 0 10px;border-block:1px solid var(--da-border);font-size:12px}
+#steps button{padding:0 4px;background:transparent;font-size:13px}
+#steps button:disabled{cursor:default;color:var(--da-muted);opacity:.56}
