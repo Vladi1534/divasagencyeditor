@@ -23,11 +23,17 @@ module.exports=async function testStudio(page,width,picture){
  assert.equal(await el('#vxRail button').count(),11);
  await tab('templates');await picture(page,'plantillas-'+width);
  await click('[data-vx=poster][data-key="0"]');await ready();
- await el('.dv-scene').first().waitFor({timeout:6000});
+ await el('#dvTitle').waitFor({state:'visible',timeout:6000});
  assert.equal(await el('#dvTitle').inputValue(),'Gala Divas');
  await picture(page,'video-titulo-'+width);
  if(width<761)await click('.dv-inspector-head [data-dv=closeInspector]');
- await tab('filters');await click('[data-vx=filter][data-key=peach]');
+ await el('.dv-scene').first().waitFor({state:'visible',timeout:6000});
+ await tab('filters');
+ if(width<761){
+  const canvas=await el('#dvCanvas').boundingBox(),sheet=await el('#vxShelf').boundingBox();
+  assert.ok(canvas.height>80 && canvas.y+canvas.height<=sheet.y+2,'El visor debe quedar sobre la biblioteca');
+ }
+ await click('[data-vx=filter][data-key=peach]');
  await el('[data-vx=filter][data-key=peach][aria-pressed=true]').waitFor({timeout:4000});
  await tab('transitions');await click('[data-vx=transition][data-key=iris]');
  await tab('effects');await click('[data-vx=effect][data-key=snow]');
