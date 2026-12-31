@@ -357,7 +357,12 @@ async function onboarding(browser,base,width){
     owner.once('dialog',d=>d.accept());await approve.click();
     await owner.getByText('No hay solicitudes pendientes.').waitFor();
     assert.equal(record.accepted,true);
-    await controls('#checkApprovalButton').click();await controls('#quickDay').waitFor();
+    // Approval can reach the applicant automatically while the owner view refreshes.
+    try { await controls('#checkApprovalButton').click({timeout: 3000}); }
+    catch (error) {
+      if (error.name !== 'TimeoutError' || !await controls('#quickDay').isVisible()) throw error;
+    }
+    await controls('#quickDay').waitFor();
     assert.equal(await controls('#quickInvite').count(),0);
     await applicant.goto(base+'/registro');
     await controls('#joinSession').waitFor();await controls('#staySigned').click();

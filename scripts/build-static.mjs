@@ -1,4 +1,5 @@
 import { prepareEditor } from './prepare-editor.mjs';
+import { buildSecurityHeaders } from './security-headers.mjs';
 import { cp, mkdir, readFile, writeFile, readdir, rm, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,6 +49,7 @@ await writeFile(join(output, 'registro.html'), '<!doctype html><html lang="es"><
 for (const name of ['plantilla-divas.json', 'assets']) {
   await cp(join(root, name), join(output, name), { recursive: true });
 }
+await writeFile(join(output, '_headers'), await buildSecurityHeaders(output));
 for (const name of required) {
   if (!(await stat(join(output, name))).isFile()) throw new Error(`El paquete quedó incompleto: ${name}`);
 }

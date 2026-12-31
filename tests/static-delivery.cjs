@@ -8,13 +8,16 @@ const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'public');
 const { askBot,visit,picture,adminStats,owner,guide } = require('./portada.cjs');
 const { testVisits } = require('./visitas.cjs');
+const { loadHeaders, checkHeaders } = require('./security-headers.cjs');
+const headers = loadHeaders(output);
 const types = { '.ico':'image/x-icon', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.webp':'image/webp', '.html':'text/html', '.js':'application/javascript', '.mjs':'application/javascript', '.css':'text/css', '.json':'application/json', '.wasm':'application/wasm', '.png':'image/png' };
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     const file = path.resolve(output, '.' + (pathname === '/' ? '/index.html' : pathname==='/registro'?'/registro.html':pathname));
-    if (!file.startsWith(output + path.sep)) throw new Error('Outside build');
+    if (!file.startsWith(output + path.sep) || file === path.join(output, '_headers')) throw new Error('Outside build');
     const bytes = await fs.readFile(file);
+    for (const [name, value] of headers) res.setHeader(name, value);
     res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
     res.end(bytes);
   } catch { res.writeHead(404); res.end(); }
@@ -31,10 +34,18 @@ const server = http.createServer(async (req, res) => {
       assert.ok(response.headers.get('Content-Type').startsWith(types[path.extname(name)]), name);
       assert.deepEqual(Buffer.from(await response.arrayBuffer()), await fs.readFile(path.join(root, name)), name);
     }
-    for (const name of ['supabase/13-divas-documentos.sql', 'tests/mock-documents.js', 'wrangler.jsonc', '.git/config']) {
+    for (const name of ['_headers', 'supabase/13-divas-documentos.sql', 'tests/mock-documents.js', 'wrangler.jsonc', '.git/config']) {
       assert.equal((await fetch(base + '/' + name)).status, 404, name);
     }
     browser = await chromium.launch({ ...(process.env.DIVAS_TEST_BROWSER ? {executablePath:process.env.DIVAS_TEST_BROWSER} : {}), args:['--no-sandbox','--disable-dev-shm-usage'] });
+    const violations = [];
+    browser.on('context', context => context.on('console', message => {
+      if (/content security policy|permissions policy violation/i.test(message.text())) {
+        violations.push(message.text().slice(0, 300));
+        console.error('POLICY', violations.at(-1));
+      }
+    }));
+    await checkHeaders(browser, base, output);
     await import('./ia.mjs');
     await testVisits(browser);
     for (const width of [390,1440]) {
@@ -81,6 +92,7 @@ const server = http.createServer(async (req, res) => {
         throw error;
       } finally { await page.close(); }
     }
-    console.log('PASS runtime files match sources, query strings work, development files excluded');
+    assert.deepEqual(violations, []);
+    console.log('PASS security policies, runtime files match sources, query strings work, development files excluded');
   } finally { if (browser) await browser.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

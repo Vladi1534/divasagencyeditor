@@ -1,7 +1,8 @@
 const fs=require('fs'),http=require('http'),path=require('path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),qa=path.join(root,'test-output'),source=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const html=source.replace('boot().catch(error=>notify(error.message));',`coLobby=async()=>{};coSchedule=()=>{};globalThis.e={A,S,P,C,H,TEAM,CO,loadImage,createMission,activateDocument,clearSelection,refresh,normalizeProject,fitWrappedText,updateAccountUI,updateBrandLogo,clearCloudMemory,updateShell};`);
+// Mirror the showDialog adapter installed by prepare-editor for the member page.
+const html=source.replace('window.DivasDocuments?.init({','window.DivasDocuments?.init({show:showDialog,').replace('boot().catch(error=>notify(error.message));',`coLobby=async()=>{};coSchedule=()=>{};globalThis.e={A,S,P,C,H,TEAM,CO,loadImage,createMission,activateDocument,clearSelection,refresh,normalizeProject,fitWrappedText,updateAccountUI,updateBrandLogo,clearCloudMemory,updateShell};`);
 fs.mkdirSync(qa,{recursive:true});
 const template=JSON.parse(fs.readFileSync(path.join(root,'plantilla-divas.json'),'utf8'));const data={logo:template.capas.find(p=>p.nombre==='Logo divas').src,background:template.capas.find(p=>p.nombre==='Imagen de fondo').src};
 const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.bcmap':'application/octet-stream','.pfb':'application/octet-stream','.ttf':'font/ttf','.woff2':'font/woff2'};
